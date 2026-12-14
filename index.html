@@ -350,6 +350,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
         </div>
       </div>
       <div id="aErr" class="err" role="alert"></div>
+      <div id="aNewBox" class="stack" hidden><label class="f" for="aNewPass">كلمة مرور جديدة (٦ خانات على الأقل)<input id="aNewPass" type="password" autocomplete="new-password" placeholder="كلمة جديدة"></label></div>
       <button class="btn primary" type="submit" id="aGo">أنشئ الحساب</button>
       <p class="small muted">الحساب وبياناتك محفوظة على هذا الجهاز وهذا المتصفح. ما في استرجاع لكلمة المرور، فاحفظها.</p>
     </form>
@@ -626,7 +627,45 @@ function getAcc(){try{return JSON.parse(lsGet(AK))||{}}catch(e){return {}}}
 function setAcc(a){return lsSet(AK,JSON.stringify(a))}
 function normNick(n){return String(n).trim().replace(/\s+/g,' ').toLowerCase()}
 function loadUser(k){try{var r=lsGet(DK+k);if(r){var o=JSON.parse(r),d=defaults();for(var x in o)d[x]=o[x];if(!d.pledge||!d.pledge.items)d.pledge=defaults().pledge;if(!d.exams)d.exams={};return d}}catch(e){}return defaults()}
-function save(){if(CUR)lsSet(DK+CUR,JSON.stringify(S))}
+function save(){if(CUR){S._ts=Date.now();lsSet(DK+CUR,JSON.stringify(S));cSched()}}
+/* ---------- cloud accounts: Supabase Auth + user_data/presence (RLS) ---------- */
+var CLOUD={url:'https://rtzpkzjubwkcpllildms.supabase.co',key:'sb_publishable_iIr7vKv7O70DEC6_rHj4Sw_ng_zigG6'};
+var CSK='ahd-cloud-v1';
+var cloud={sess:null,pushT:null,lastSent:''};
+function cLoad(){if(cloud.sess)return cloud.sess;try{cloud.sess=JSON.parse(lsGet(CSK)||'null')}catch(e){cloud.sess=null}return cloud.sess}
+function cloudOut(){cloud.sess=null;lsDel(CSK)}
+function cErr(j){var m=String((j&&(j.msg||j.error_description||j.message||j.error))||''),e=new Error(m);e.code=/invalid login|invalid_grant|invalid credentials/i.test(m)?'badcred':/already|registered/i.test(m)?'exists':/at least|short/i.test(m)?'short':/confirm/i.test(m)?'confirm':'api';return e}
+function cHead(tok){var h={'apikey':CLOUD.key,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;return h}
+function cSaveSess(j,key){cloud.sess={tok:j.access_token,ref:j.refresh_token,uid:j.user.id,key:key,exp:Date.now()+(j.expires_in||3600)*1000};lsSet(CSK,JSON.stringify(cloud.sess));return cloud.sess}
+function cMail(key){return hashPw(key,'ahd-mail').then(function(h){return 'u'+String(h).slice(0,28)+'@ahd.app'})}
+function cPost(path,body){return fetch(CLOUD.url+'/auth/v1/'+path,{method:'POST',headers:cHead(),body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){var j=t?JSON.parse(t):{};if(!r.ok)throw cErr(j);return j})})}
+function cSignUp(em,pw,key){return cPost('signup',{email:em,password:pw}).then(function(j){if(!j.access_token){var c=new Error('confirm');c.code='confirm';throw c}return cSaveSess(j,key)})}
+function cAuthPw(em,pw,key){return cPost('token?grant_type=password',{email:em,password:pw}).then(function(j){return cSaveSess(j,key)})}
+function cToken(){var s=cLoad();if(!s||!s.tok)return Promise.reject(new Error('nosess'));if(Date.now()<s.exp-60000)return Promise.resolve(s.tok);
+  return cPost('token?grant_type=refresh_token',{refresh_token:s.ref}).then(function(j){return cSaveSess(j,s.key).tok},function(e){if(e.code==='badcred'||e.code==='api')cloudOut();throw e})}
+function cReq(method,path,body,prefer,keep){return cToken().then(function(tok){var h=cHead(tok);if(prefer)h.Prefer=prefer;return fetch(CLOUD.url+'/rest/v1/'+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!keep})}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||'db');return t?JSON.parse(t):null})})}
+function localPut(key,pw){var salt=rndSalt();return hashPw(pw,salt).then(function(h){var a=getAcc();a[key]={salt:salt,hash:h,created:(a[key]&&a[key].created)||dk()};setAcc(a)})}
+function localOk(u,pw){return hashPw(pw,u.salt).then(function(h){return h===u.hash})}
+function cPull(){return cReq('GET','user_data?select=data&user_id=eq.'+cLoad().uid,null,null).then(function(rows){return rows&&rows[0]?rows[0].data:null})}
+function cMerge(base,remote){
+  if(!remote)return base;
+  var win=(remote._ts||0)>=(base._ts||0)?remote:base,oth=win===remote?base:remote,out=JSON.parse(JSON.stringify(win)),L=out.log=out.log||{};
+  Object.keys(oth.log||{}).forEach(function(d){var b=oth.log[d],a=L[d];if(!a){L[d]=JSON.parse(JSON.stringify(b));return}
+    a.sec=Math.max(a.sec||0,b.sec||0);a.p=Math.max(a.p||0,b.p||0);a.by=a.by||{};Object.keys(b.by||{}).forEach(function(s){a.by[s]=Math.max(a.by[s]||0,b.by[s])})});
+  out.tasks=out.tasks||[];var ids={};out.tasks.forEach(function(x){ids[x.id]=1});(oth.tasks||[]).forEach(function(x){if(!ids[x.id]){out.tasks.push(x);ids[x.id]=1}});
+  out.doneCount=Math.max(out.doneCount||0,oth.doneCount||0);out.pomos=Math.max(out.pomos||0,oth.pomos||0);out.rank=Math.max(out.rank||0,oth.rank||0);
+  out.unlocked=Object.assign({},oth.unlocked||{},out.unlocked||{});
+  return out;
+}
+function cEnter(k,d){CUR=k;S=d;cloud.lastSent='';save();lsSet(SK,k);$('#aPass').value='';$('#aNewPass').value='';$('#aNewBox').hidden=true;$('#aGo').disabled=false;boot();cFlush();cPresence()}
+function cSched(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;clearTimeout(cloud.pushT);cloud.pushT=setTimeout(cPush,4000)}
+function cPush(){var s=cLoad();cloud.pushT=null;if(!s||!CUR||s.key!==CUR)return Promise.resolve();var body=JSON.stringify(S);if(body===cloud.lastSent)return Promise.resolve();
+  return cReq('POST','user_data?on_conflict=user_id',{user_id:s.uid,data:S,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){cloud.lastSent=body}).catch(function(){})}
+function cFlush(){clearTimeout(cloud.pushT);return cPush()}
+function cPresence(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;cReq('POST','presence?on_conflict=user_id',{user_id:s.uid,studying:!!(FR.on||T().running),last_seen:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',false).catch(function(){})}
+function stuNowBox(){var el=$('#v-timer');if(!el||!cLoad())return;
+  if(!$('#stuNow'))el.insertAdjacentHTML('afterbegin','<div id="stuNow" class="chip" style="display:block;width:max-content;margin:0 auto 8px;cursor:default;min-height:30px"></div>');
+  cReq('POST','rpc/studying_now',{},null,false).then(function(n){var b=$('#stuNow');if(b&&typeof n==='number')b.textContent=n>0?n+' طالب يدرسون الآن':'كن أول من يدرس الآن'}).catch(function(){var b=$('#stuNow');if(b)b.remove()})}
 function hashPw(pw,salt){
   var data=salt+'|'+pw;
   try{if(window.crypto&&crypto.subtle&&window.TextEncoder){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(data)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}}catch(e){}
@@ -635,7 +674,7 @@ function hashPw(pw,salt){
 }
 function rndSalt(){try{var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}catch(e){return String(Math.random()).slice(2)}}
 function startSession(k){CUR=k;S=loadUser(k);lsSet(SK,k)}
-function logout(){save();sndStop();if(orec.mr){orec.cancel=true;try{orec.mr.stop()}catch(e){}oEnd()}CUR=null;S=defaults();lsDel(SK);wakeOff();boot()}
+function logout(){save();cFlush();sndStop();if(orec.mr){orec.cancel=true;try{orec.mr.stop()}catch(e){}oEnd()}CUR=null;S=defaults();lsDel(SK);cloudOut();wakeOff();boot()}
 
 var toastT;
 function toast(msg){var el=$('#toast');el.innerHTML='<div>'+esc(msg)+'</div>';clearTimeout(toastT);toastT=setTimeout(function(){el.innerHTML=''},3200)}
@@ -726,7 +765,7 @@ function go(v){
   
   window.scrollTo(0,0);
 }
-function render(v){({home:function(){renderHome();homeExtra();$('#v-home').insertAdjacentHTML('beforeend',sigHtml());if(dreamDue())setTimeout(dreamOverlay,400)},timer:function(){renderTimer();if(S.dream.title)$('#v-timer').insertAdjacentHTML('afterbegin','<p class="small muted" style="margin:0 4px">حلمك: <b>'+esc(S.dream.title)+'</b>. كمّل.</p>');var rg=$('#v-timer .ring'),cd=rg&&rg.closest('.card');if(cd)cd.insertAdjacentHTML('afterend',gardenHtml());else $('#v-timer').insertAdjacentHTML('beforeend',gardenHtml());gardenCheck()},ahd:renderAhd,tasks:renderTasks,more:renderMore,sched:renderSched,exams:renderExams,prayer:renderPrayer,dua:renderDua,books:renderBooks,tasbih:renderTasbih,comm:renderComm,oath:render_oath,dream:render_dream,coach:render_coach,sim:render_sim,draw:render_draw,share:render_share,mem:render_mem,mist:render_mist,cards:render_cards,units:render_units,marks:render_marks,plan:render_plan,sound:render_sound,quran:render_quran,breath:render_breath,mood:render_mood,room:render_room,guide:render_guide,backup:render_backup,notes:render_notes,week:render_week,set:renderSet})[v||view]()}
+function render(v){({home:function(){renderHome();homeExtra();$('#v-home').insertAdjacentHTML('beforeend',sigHtml());if(dreamDue())setTimeout(dreamOverlay,400)},timer:function(){renderTimer();stuNowBox();if(S.dream.title)$('#v-timer').insertAdjacentHTML('afterbegin','<p class="small muted" style="margin:0 4px">حلمك: <b>'+esc(S.dream.title)+'</b>. كمّل.</p>');var rg=$('#v-timer .ring'),cd=rg&&rg.closest('.card');if(cd)cd.insertAdjacentHTML('afterend',gardenHtml());else $('#v-timer').insertAdjacentHTML('beforeend',gardenHtml());gardenCheck()},ahd:renderAhd,tasks:renderTasks,more:renderMore,sched:renderSched,exams:renderExams,prayer:renderPrayer,dua:renderDua,books:renderBooks,tasbih:renderTasbih,comm:renderComm,oath:render_oath,dream:render_dream,coach:render_coach,sim:render_sim,draw:render_draw,share:render_share,mem:render_mem,mist:render_mist,cards:render_cards,units:render_units,marks:render_marks,plan:render_plan,sound:render_sound,quran:render_quran,breath:render_breath,mood:render_mood,room:render_room,guide:render_guide,backup:render_backup,notes:render_notes,week:render_week,set:renderSet})[v||view]()}
 function backBtn(){return '<button class="btn sm" data-a="nav" data-v="more" style="align-self:flex-start">رجوع</button>'}
 function flame(on,w){return '<svg class="flame '+(on?'on':'off')+'" width="'+w+'" height="'+Math.round(w*1.25)+'" viewBox="0 0 64 80" aria-hidden="true"><path class="fo" d="M32 3c5 15 21 23 21 43a21 21 0 01-42 0c0-9 4-15 9-19 0 7 3 11 6 12-3-15-1-27 6-36z"/><path class="fi" d="M32 40c3 7 10 10 10 19a10 10 0 01-20 0c0-5 3-8 5-10 0 3 1 5 3 6-1-6 0-11 2-15z"/></svg>'}
 function ring(p,size,inner){p=Math.max(0,Math.min(1,p));return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="'+(p*100).toFixed(1)+' 100"/></svg><div class="mid">'+inner+'</div></div>'}
@@ -1918,28 +1957,49 @@ $('#aStream').addEventListener('change',fillSpecs);
 $('#aSpec').addEventListener('change',specChange);
 $('#authForm').addEventListener('submit',function(e){
   e.preventDefault();
-  var nick=$('#aNick').value.trim().replace(/\s+/g,' '),pw=$('#aPass').value,err=$('#aErr'),key=normNick(nick),acc=getAcc();
-  err.textContent='';
-  if(nick.length<2){err.textContent='اكتب اسم مستعار من حرفين على الأقل';return}
-  if(pw.length<4){err.textContent='كلمة المرور لازم تكون ٤ خانات على الأقل';return}
-  if(authMode==='login'){
-    var u=acc[key];if(!u){err.textContent='ما في حساب بهذا الاسم على هذا الجهاز';return}
-    hashPw(pw,u.salt).then(function(h){if(h!==u.hash){err.textContent='كلمة المرور غلط';return}startSession(key);$('#aPass').value='';boot();toast('أهلاً '+S.user.name)});
-  }else{
-    if(acc[key]){err.textContent='الاسم مستخدم، جرّب اسم ثاني أو سجّل دخول';return}
+  var nick=$('#aNick').value.trim().replace(/\s+/g,' '),pw=$('#aPass').value,npw=$('#aNewPass').value,key=normNick(nick),acc=getAcc(),u=acc[key],btn=$('#aGo');
+  function fail(m){$('#aErr').textContent=m;btn.disabled=false}
+  function authErr(x){var c=x&&x.code;
+    if(c==='exists')return fail('الاسم مستخدم، جرّب اسم ثاني أو سجّل دخول');
+    if(c==='confirm')return fail('لازم تعطّل تأكيد الإيميل من Supabase: Authentication ← Sign In / Providers ← Email');
+    if(c==='short')return fail('كلمة المرور لازم تكون ٦ خانات على الأقل');
+    if(c==='api')return fail(x.message||'خطأ من السيرفر');
+    return fail('تعذر الاتصال. تأكد من الإنترنت');}
+  $('#aErr').textContent='';
+  if(nick.length<2)return fail('اكتب اسم مستعار من حرفين على الأقل');
+  if(!pw)return fail('اكتب كلمة المرور');
+  btn.disabled=true;
+  if(authMode==='signup'){
+    if(pw.length<6)return fail('كلمة المرور لازم تكون ٦ خانات على الأقل');
+    if(u)return fail('الاسم مستخدم، جرّب اسم ثاني أو سجّل دخول');
     var stream=$('#aStream').value,spec='',b=BRANCHES[stream];
-    if(b&&b.specs){spec=$('#aSpec').value;if(spec==='أخرى'){spec=$('#aSpecOther').value.trim();if(!spec){err.textContent='اكتب اسم التخصص';return}}}
-    var salt=rndSalt();
-    hashPw(pw,salt).then(function(h){
-      acc[key]={salt:salt,hash:h,created:dk()};
-      if(!setAcc(acc)){err.textContent='ما قدرت أحفظ الحساب. تأكد إن التخزين مفعّل في المتصفح';return}
+    if(b&&b.specs){spec=$('#aSpec').value;if(spec==='أخرى'){spec=$('#aSpecOther').value.trim();if(!spec)return fail('اكتب اسم التخصص')}}
+    cMail(key).then(function(em){return cSignUp(em,pw,key)}).then(function(){return localPut(key,pw)}).then(function(){
       var d=defaults();d.user={name:nick,stream:stream,spec:spec};d.avatar=selAv;
       d.subjects=subjectsFor(stream,spec);d.timer.subject=d.subjects[0]||'';
       var s0=d.subjects[0],s1=d.subjects[1]||s0,ts=Date.now();
       d.tasks=[{id:uid(),text:'مراجعة ملخص آخر وحدة',subject:s0,done:false,ts:ts},{id:uid(),text:'حل ٣ أسئلة من دورات سابقة',subject:s1,done:false,ts:ts-1}];
-      CUR=key;S=d;save();lsSet(SK,key);$('#aPass').value='';boot();toast('أهلاً '+nick+'، الله يوفقك');
-    });
+      cEnter(key,d);toast('أهلاً '+nick+'، الله يوفقك');
+    }).catch(authErr);
+    return;
   }
+  localOk(u||{salt:'',hash:''},pw).then(function(lok){
+    lok=!!u&&lok;
+    return cMail(key).then(function(em){return cAuthPw(em,pw,key)}).then(function(){
+      return cPull().then(function(rem){cEnter(key,cMerge(u?loadUser(key):defaults(),rem));return localPut(key,pw)});
+    }).catch(function(x){
+      if(x.code==='badcred'&&lok){
+        if(pw.length<6&&!npw){$('#aNewBox').hidden=false;return fail('كلمة مرورك القديمة أقصر من ٦ خانات. اكتب كلمة جديدة بالحقل اللي ظهر واضغط ادخل')}
+        var np=pw.length>=6?pw:npw;
+        if(np.length<6)return fail('الكلمة الجديدة لازم تكون ٦ خانات على الأقل');
+        return cMail(key).then(function(em){return cSignUp(em,np,key)}).then(function(){return localPut(key,np)}).then(function(){cEnter(key,loadUser(key))})
+          .catch(function(y){if(y.code==='exists')return fail('كلمة المرور غلط');return authErr(y)});
+      }
+      if(x.code==='badcred')return fail(u?'كلمة المرور غلط':'ما في حساب بهذا الاسم أو كلمة المرور غلط');
+      if(!x.code&&lok){cEnter(key,loadUser(key));toast('أنت أوفلاين، بتشتغل محلياً لحد ما ترجع النت');return}
+      return authErr(x);
+    });
+  });
 });
 
 /* ---------- events ---------- */
@@ -2039,6 +2099,7 @@ function boot(){
   go('home');
 }
 var sk=lsGet(SK);if(sk&&getAcc()[sk]){CUR=sk;S=loadUser(sk)}
+setInterval(function(){cPresence();if(view==='timer')stuNowBox()},60000);cPresence();window.addEventListener('pagehide',cFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)cFlush()});
 boot();
 })();
 </script>

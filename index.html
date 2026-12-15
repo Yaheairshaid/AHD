@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#9B2421">
+<meta name="theme-color" content="#3B4870">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,26 +18,26 @@
 /* Layout: dawn-gradient header with avatar, soft rounded cards, floating pill tab bar. Boldness lives in the dawn header and the streak flame. */
 :root{
   --a:226; --a2:241; --b:12; --p:158;
-  --bg:hsl(var(--a) 40% 96%); --surface:#FFFFFF; --surface2:hsl(var(--a) 36% 93%); --fg:hsl(var(--a) 58% 13%); --muted:hsl(var(--a) 18% 38%); --line:hsl(var(--a) 32% 89%);
-  --primary:hsl(var(--p) 62% 29%); --primary-fg:#FFFFFF; --accent:#E8791E; --danger:#B3261E;
-  --h1:hsl(var(--a) 58% 14%); --h2:hsl(var(--a2) 44% 30%); --h3:hsl(var(--b) 78% 56%); --hfg:#FFFFFF;
-  --shadow:0 1px 2px rgba(15,27,51,.06),0 10px 28px rgba(15,27,51,.07);
+  --bg:hsl(var(--a) 28% 97%); --surface:#FFFFFF; --surface2:hsl(var(--a) 26% 94%); --fg:hsl(var(--a) 34% 20%); --muted:hsl(var(--a) 14% 41%); --line:hsl(var(--a) 22% 90%);
+  --primary:hsl(var(--p) 40% 31%); --primary-fg:#FFFFFF; --accent:#D4782A; --danger:#B3261E;
+  --h1:hsl(var(--a) 36% 28%); --h2:hsl(var(--a2) 32% 38%); --h3:hsl(var(--b) 48% 58%); --hfg:#FFFFFF;
+  --shadow:0 1px 2px rgba(15,27,51,.04),0 8px 24px rgba(15,27,51,.05);
   --glow:rgba(240,138,18,.55);
   --r:22px;
   --f-display:'Reem Kufi','IBM Plex Sans Arabic',system-ui,sans-serif;
   --f-body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:hsl(var(--a) 45% 8%); --surface:hsl(var(--a) 38% 14%); --surface2:hsl(var(--a) 34% 20%); --fg:hsl(var(--a) 60% 95%); --muted:hsl(var(--a) 22% 70%); --line:hsl(var(--a) 30% 25%);
-  --primary:hsl(var(--p) 52% 52%); --primary-fg:hsl(var(--p) 70% 7%); --accent:#F59A3E; --danger:#F27C73;
-  --h1:hsl(var(--a) 62% 8%); --h2:hsl(var(--a2) 48% 22%); --h3:hsl(var(--b) 60% 42%);
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  --bg:hsl(var(--a) 24% 10%); --surface:hsl(var(--a) 20% 15%); --surface2:hsl(var(--a) 18% 21%); --fg:hsl(var(--a) 24% 92%); --muted:hsl(var(--a) 14% 68%); --line:hsl(var(--a) 16% 26%);
+  --primary:hsl(var(--p) 38% 56%); --primary-fg:hsl(var(--p) 60% 8%); --accent:#E8A262; --danger:#F27C73;
+  --h1:hsl(var(--a) 30% 14%); --h2:hsl(var(--a2) 26% 24%); --h3:hsl(var(--b) 32% 40%);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:hsl(var(--a) 45% 8%); --surface:hsl(var(--a) 38% 14%); --surface2:hsl(var(--a) 34% 20%); --fg:hsl(var(--a) 60% 95%); --muted:hsl(var(--a) 22% 70%); --line:hsl(var(--a) 30% 25%);
-  --primary:hsl(var(--p) 52% 52%); --primary-fg:hsl(var(--p) 70% 7%); --accent:#F59A3E; --danger:#F27C73;
-  --h1:hsl(var(--a) 62% 8%); --h2:hsl(var(--a2) 48% 22%); --h3:hsl(var(--b) 60% 42%);
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  --bg:hsl(var(--a) 24% 10%); --surface:hsl(var(--a) 20% 15%); --surface2:hsl(var(--a) 18% 21%); --fg:hsl(var(--a) 24% 92%); --muted:hsl(var(--a) 14% 68%); --line:hsl(var(--a) 16% 26%);
+  --primary:hsl(var(--p) 38% 56%); --primary-fg:hsl(var(--p) 60% 8%); --accent:#E8A262; --danger:#F27C73;
+  --h1:hsl(var(--a) 30% 14%); --h2:hsl(var(--a2) 26% 24%); --h3:hsl(var(--b) 32% 40%);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   color-scheme:dark}
 :root[data-skin="night"]{--a:240;--a2:255;--b:280;--p:175}
 :root[data-skin="emerald"]{--a:165;--a2:178;--b:38;--p:150}
@@ -295,7 +295,7 @@ textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:
 .nrx button{border:1px solid rgba(0,0,0,.18);background:rgba(255,255,255,.55);border-radius:99px;padding:2px 8px;font:inherit;cursor:pointer;color:inherit;min-height:28px}
 .nrx button.on{background:#1d1d1f;color:#fff}
 .nrx .rep{background:transparent;border:0;text-decoration:underline;opacity:.7}
-#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(165deg,hsl(var(--a) 55% 9%),hsl(var(--a2) 50% 26%) 70%,hsl(var(--p) 60% 40%));color:#fff;transition:opacity .6s ease,visibility .6s;padding:24px;text-align:center}
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(165deg,hsl(var(--a) 32% 22%),hsl(var(--a2) 30% 34%) 70%,hsl(var(--p) 32% 42%));color:#fff;transition:opacity .6s ease,visibility .6s;padding:24px;text-align:center}
 #splash.out{opacity:0;visibility:hidden}
 #splash svg{animation:spIn 1s ease both}
 #splash b{font-family:var(--f-display);font-size:2rem;animation:spIn 1s .15s ease both}

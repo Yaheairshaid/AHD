@@ -84,3 +84,7 @@ grant select, insert, delete on table public.reactions to authenticated;
 grant insert on table public.reports to authenticated;
 
 -- للنشر: من Table Editor ← posts ← غيّر status من pending إلى approved
+
+-- دوال التريغر ما لازم تنستدعى من برّا
+revoke execute on function public.posts_before_insert() from public, anon, authenticated;
+revoke execute on function public.reports_after_insert() from public, anon, authenticated;

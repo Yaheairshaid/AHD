@@ -34,3 +34,7 @@ as $$
 $$;
 revoke all on function public.studying_now() from public;
 grant execute on function public.studying_now() to authenticated;
+
+-- صلاحيات الجداول للمستخدمين المسجّلين (المشاريع الجديدة ما بتمنحها تلقائياً)
+grant select, insert, update on table public.user_data to authenticated;
+grant select, insert, update, delete on table public.presence to authenticated;

@@ -78,4 +78,9 @@ drop trigger if exists reports_ai on public.reports;
 create trigger reports_ai after insert on public.reports
   for each row execute function public.reports_after_insert();
 
+-- صلاحيات الجداول للمستخدمين المسجّلين (المشاريع الجديدة ما بتمنحها تلقائياً)
+grant select, insert, delete on table public.posts to authenticated;
+grant select, insert, delete on table public.reactions to authenticated;
+grant insert on table public.reports to authenticated;
+
 -- للنشر: من Table Editor ← posts ← غيّر status من pending إلى approved

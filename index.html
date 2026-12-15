@@ -123,6 +123,40 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--
 .ring .tr{stroke:var(--surface2)}
 .ring .pr{stroke:var(--primary)}
 .ring .mid{position:absolute;text-align:center}
+.tmcard{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 16px 22px}
+.phases{display:flex;gap:6px;background:var(--surface2);border-radius:999px;padding:4px}
+.phases span{padding:6px 14px;border-radius:999px;font-size:.82rem;color:var(--muted);transition:background .3s,color .3s}
+.tm[data-phase=focus] .phases [data-p=focus],.tm[data-phase=short] .phases [data-p=short],.tm[data-phase=long] .phases [data-p=long]{background:var(--surface);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tm[data-mode=free] .phases,.tm[data-mode=free] .dots,.tm[data-mode=free] .presets,.tm[data-mode=free] #tSkip{display:none}
+.tmring circle{stroke-width:7}
+.tmring .tr{stroke:var(--surface2)}
+.tmring .pr{stroke:var(--primary);transition:stroke .4s,stroke-dasharray .45s linear}
+.tmring .big{font-size:3.1rem;font-family:var(--f-display);line-height:1.1;letter-spacing:.02em}
+.tm[data-phase=short] .tmring .pr,.tm[data-phase=long] .tmring .pr{stroke:var(--accent)}
+.tmring.run svg{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--primary) 38%,transparent))}
+.tm[data-phase=short] .tmring.run svg,.tm[data-phase=long] .tmring.run svg{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 38%,transparent))}
+.tmring.run .mid{animation:tmBreath 4s ease-in-out infinite}
+@keyframes tmBreath{50%{transform:scale(1.03)}}
+.dots{display:flex;gap:10px}
+.dots i{width:11px;height:11px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);transition:background .3s,transform .3s}
+.dots i.on{background:var(--primary);border-color:var(--primary)}
+.dots i.cur{transform:scale(1.25);border-color:var(--primary)}
+.tmsg{color:var(--muted);font-size:.9rem;text-align:center;min-height:1.5em;margin:0}
+.tctl{display:flex;align-items:center;justify-content:center;gap:22px}
+.gobtn{width:78px;height:78px;border-radius:50%;border:0;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 22px color-mix(in srgb,var(--primary) 35%,transparent);transition:transform .15s}
+.gobtn:active{transform:scale(.94)}
+.gobtn svg{width:32px;height:32px;fill:currentColor;stroke:none}
+.rbtn{width:60px;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:.78rem;padding:4px 0}
+.rbtn svg{width:46px;height:46px;padding:12px;border-radius:50%;background:var(--surface2)}
+.presets{flex-wrap:wrap;justify-content:center;overflow:visible}
+#pSet summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+#pSet summary::after{content:"+";font-size:1.3rem;color:var(--muted)}
+#pSet[open] summary::after{content:"−"}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tstats div{background:var(--surface2);border-radius:18px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.tstats b{font-size:1.15rem;font-family:var(--f-display)}
+.tstats span{font-size:.75rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.tmring.run .mid{animation:none}.tmring .pr{transition:none}}
 
 /* week */
 .wk{position:relative;height:116px}
@@ -412,34 +446,37 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
   <main class="wrap">
     <section id="v-home" class="view"></section>
 
-    <section id="v-timer" class="view" hidden>
+    <section id="v-timer" class="view tm" hidden>
       <div class="seg" role="group" aria-label="نوع المؤقت">
         <button data-a="mode" data-v="pomo" aria-pressed="true">بومودورو</button>
         <button data-a="mode" data-v="free" aria-pressed="false">عداد حر</button>
       </div>
-      <label class="f" for="tSubject">المادة<select id="tSubject"></select></label>
-      <div class="card stack" style="align-items:center">
-        <div id="phaseLbl" class="label"></div>
-        <div class="ring" id="tRing" style="width:230px;height:230px">
-          <svg width="230" height="230" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="tArc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg>
-          <div class="mid"><div class="big" id="tTime" style="font-size:3rem">25:00</div><div class="label" id="tSub"></div></div>
+      <div class="card tmcard">
+        <div class="phases" id="tPhases" aria-hidden="true"><span data-p="focus">تركيز</span><span data-p="short">راحة قصيرة</span><span data-p="long">راحة طويلة</span></div>
+        <div class="ring tmring" id="tRing">
+          <svg width="250" height="250" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="tArc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg>
+          <div class="mid"><div class="big num" id="tTime">25:00</div><div class="label" id="tSub"></div></div>
         </div>
-        <div class="row" style="justify-content:center">
-          <button class="btn primary" id="tGo" data-a="tstart" style="min-width:130px">ابدأ</button>
-          <button class="btn" data-a="tfinish">إنهاء وحفظ</button>
-          <button class="btn" id="tSkip" data-a="tskip">تخطي</button>
+        <div class="dots" id="tDots" aria-hidden="true"></div>
+        <p class="tmsg" id="tMsg"></p>
+        <div class="tctl">
+          <button class="rbtn" id="tSkip" data-a="tskip" aria-label="تخطي المرحلة"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM19 5v14"/></svg><span>تخطي</span></button>
+          <button class="gobtn" id="tGo" data-a="tstart" aria-label="ابدأ"></button>
+          <button class="rbtn" data-a="tfinish" aria-label="إنهاء وحفظ"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>إنهاء</span></button>
         </div>
       </div>
-      <div class="card stack" id="pSet">
-        <h2>أوقات البومودورو</h2>
-        <div class="grid2" style="grid-template-columns:repeat(3,1fr)">
+      <div class="chips presets" id="tPresets" role="group" aria-label="فترات جاهزة"></div>
+      <label class="f" for="tSubject">المادة<select id="tSubject"></select></label>
+      <details class="card" id="pSet">
+        <summary>تخصيص الأوقات</summary>
+        <div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
           <label class="f" for="pF">تركيز (د)<input id="pF" type="number" inputmode="numeric" min="1" max="120"></label>
           <label class="f" for="pS">راحة (د)<input id="pS" type="number" inputmode="numeric" min="1" max="60"></label>
           <label class="f" for="pL">راحة طويلة<input id="pL" type="number" inputmode="numeric" min="1" max="90"></label>
         </div>
-        <p class="small muted">بعد كل ٤ جلسات تركيز بتيجي راحة طويلة.</p>
-      </div>
-      <div class="card flat" id="tToday"></div>
+        <p class="small muted" style="margin-top:10px">بعد كل ٤ جلسات تركيز بتيجي راحة طويلة.</p>
+      </details>
+      <div class="tstats" id="tToday"></div>
     </section>
 
     <section id="v-ahd" class="view" hidden></section>
@@ -933,20 +970,27 @@ function completePhase(){
   t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();
   beep();toast(wasFocus?'انتهت جلسة التركيز، خذ راحة':'انتهت الراحة، يلا نركز');checkAch();updateTimer();
 }
+var PRESETS=[[25,5,15,'كلاسيكي'],[50,10,20,'تركيز عميق'],[15,3,10,'خفيف'],[90,15,30,'ماراثون']];
+var PL_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',PL_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+var TTL='عهد التوجيهي';
+function tPresetsHtml(){var p=S.pset;return PRESETS.map(function(x){return '<button class="chip" data-a="tpreset" data-v="'+x[0]+','+x[1]+','+x[2]+'" aria-pressed="'+(p.focus===x[0]&&p.short===x[1]&&p.long===x[2])+'">'+x[0]+' / '+x[1]+' · '+x[3]+'</button>'}).join('')}
 function updateTimer(){
-  var t=T(),isP=t.mode==='pomo';
+  var t=T(),isP=t.mode==='pomo',run=!!t.running,v=$('#v-timer');
   $$('#v-timer .seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===t.mode)});
+  v.dataset.mode=t.mode;v.dataset.phase=isP?t.phase:'focus';
   var el=elapsed(),len=phaseLen();
   if(isP)$('#tTime').textContent=mmss(len-el);else{var s=Math.floor(el);$('#tTime').textContent=(s>=3600?pad(Math.floor(s/3600))+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
   $('#tArc').setAttribute('stroke-dasharray',(isP?Math.min(100,el/len*100):((el%3600)/3600*100)).toFixed(1)+' 100');
-  $('#phaseLbl').textContent=isP?(t.phase==='focus'?'وقت التركيز':t.phase==='short'?'راحة قصيرة':'راحة طويلة'):'عداد مذاكرة حر';
-  $('#tSub').textContent=isP?('جلسة '+((S.pomos%4)+1)+' من 4'):'بدون حد';
-  $('#tGo').textContent=t.running?'إيقاف مؤقت':(el>0?'أكمل':'ابدأ');
-  $('#tSkip').hidden=!isP;
-  $('#tArc').style.stroke=(isP&&t.phase!=='focus')?'var(--accent)':'';
-  $('#pSet').hidden=!isP;
-  var l=L(dk());
-  $('#tToday').innerHTML='<div class="row" style="justify-content:space-between"><span>مذاكرة اليوم</span><b class="num">'+fmt(l.sec)+'</b></div><div class="row" style="justify-content:space-between"><span>جلسات بومودورو اليوم</span><b class="num">'+(l.p||0)+'</b></div>';
+  $('#tRing').classList.toggle('run',run);
+  $('#tSub').textContent=isP?(t.phase==='focus'?'جلسة '+((S.pomos%4)+1)+' من 4':(t.phase==='short'?'راحة قصيرة':'راحة طويلة')):'بدون حد';
+  var done=S.pomos%4,cyc=(t.phase==='long'&&S.pomos>0&&done===0)?4:done;
+  $('#tDots').innerHTML=[0,1,2,3].map(function(i){return '<i class="'+(i<cyc?'on':'')+(t.phase==='focus'&&i===cyc?' cur':'')+'"></i>'}).join('');
+  var msg=!isP?'ذاكر براحتك، وأنا بحسب الوقت عنك':(t.phase==='focus'?(run?'ركّز على شي واحد بس، وسيب الجوال':'جاهز؟ اضغط ابدأ وخلّينا نشتغل'):(run?'قوم، اشرب مي، وريّح عيونك':'استاهلت راحة، اضغط ابدأ للاستراحة'));
+  $('#tMsg').textContent=msg;
+  var go=$('#tGo');go.innerHTML=run?PL_PAUSE:PL_PLAY;go.setAttribute('aria-label',run?'إيقاف مؤقت':(el>0?'أكمل':'ابدأ'));
+  $('#tPresets').innerHTML=tPresetsHtml();
+  var l=L(dk()),gp=S.goalMin?Math.min(100,Math.round(l.sec/60/S.goalMin*100)):0;
+  $('#tToday').innerHTML='<div><b class="num">'+fmt(l.sec)+'</b><span>مذاكرة اليوم</span></div><div><b class="num">'+(l.p||0)+'</b><span>جلسات اليوم</span></div><div><b class="num">'+gp+'%</b><span>من هدفك</span></div>';
 }
 function renderTimer(){
   var t=T();
@@ -2216,6 +2260,7 @@ document.addEventListener('click',function(e){
   else if(a==='theme'){S.theme=isDark()?'light':'dark';applyTheme();save()}
   else if(a==='avpick'){if(b.closest('#sAv')){S.avatar=v;save();setHdrAv();$('#sAv').innerHTML=avGrid(v)}else{selectAv(v,$('#avPick'))}}
   else if(a==='mode'){if(v!==T().mode){tfinish();T().mode=v;save();updateTimer()}}
+  else if(a==='tpreset'){var q=v.split(',').map(Number);if(T().running){toast('أوقف المؤقت أولاً');return}S.pset={focus:q[0],short:q[1],long:q[2]};$('#pF').value=q[0];$('#pS').value=q[1];$('#pL').value=q[2];save();updateTimer()}
   else if(a==='tstart')tstart();
   else if(a==='tfinish')tfinish();
   else if(a==='tskip')tskip();
@@ -2293,6 +2338,7 @@ setInterval(function(){
   var t=T();if(!S.user)return;
   if(t.running&&t.mode==='pomo'&&elapsed()>=phaseLen())completePhase();
   if(view==='timer')updateTimer();
+  document.title=(t.running&&t.mode==='pomo')?(mmss(phaseLen()-elapsed())+' · '+TTL):TTL;
 },500);
 setInterval(updatePrayerTile,30000);
 

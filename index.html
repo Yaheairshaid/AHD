@@ -376,6 +376,7 @@ textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:
 .cbtns{display:flex;gap:10px}.cbtns .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}.cbtns .btn.primary{color:#fff}
 .sig a{color:inherit}
 .bars{display:flex;gap:6px;align-items:flex-end;height:150px}.bcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.bcol .bt{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--surface2);border-radius:10px;overflow:hidden}.bcol .bt i{display:block;width:100%;background:var(--primary);border-radius:10px;min-height:3px;opacity:.75}.bcol .bt i.ok{background:#3aa56b;opacity:1}.bcol.now small{font-weight:700;color:var(--primary)}.bcol.fut{opacity:.45}.bcol small{color:var(--muted);font-size:.68rem}
+.introov{position:fixed;inset:0;z-index:300;background:rgba(14,19,38,.72);display:grid;place-items:center;padding:16px}.ibox{background:var(--surface);color:var(--fg);border-radius:24px;padding:22px;width:min(420px,100%);max-height:94vh;position:relative}.ibox video{width:100%;max-height:74vh;border-radius:16px;background:#000;display:block}.ibox .x{position:absolute;top:8px;inset-inline-start:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .lsr{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:14px;padding:0 12px}.lsr .i{color:var(--muted);width:20px;height:20px;flex:none}.lsr input{border:0;background:transparent;flex:1;min-height:44px;font:inherit;color:inherit;outline:0}
 .lit{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.lit.dn .grow b{opacity:.55;text-decoration:line-through}.lit .lopen{color:inherit;text-decoration:none}
 .lacts{display:flex;gap:2px;flex:none}.ib{border:0;background:transparent;color:var(--muted);width:36px;height:36px;border-radius:10px;display:grid;place-items:center;cursor:pointer}.ib .i{width:19px;height:19px}.ib.on{color:var(--accent);background:var(--surface2)}
@@ -1196,6 +1197,20 @@ function bdDraw(){
   }
   h+='</div>';
   $('#v-board').innerHTML=h}
+
+/* ---------- فيديو تعريفي ---------- */
+function introOverlay(play){
+  if($('#introOv'))return;S.introSeen=true;save();
+  var el=document.createElement('div');el.id='introOv';el.className='introov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','فيديو تعريفي');
+  function close(){var v=el.querySelector('video');if(v)v.pause();el.remove();document.removeEventListener('keydown',kd)}
+  function kd(e){if(e.key==='Escape')close()}
+  function player(){el.innerHTML='<div class="ibox"><button class="x" id="iX" aria-label="إغلاق">×</button><video controls playsinline preload="metadata" src="ahd-intro.mp4" id="iVid"></video><p class="small muted" style="margin:8px 0 0;text-align:center">فيديو (5 دقائق) تعرّف فيه الشخصية «عهد» على ميزات التطبيق. بتحتاج إنترنت لتشغيله.</p></div>';
+    $('#iX').onclick=close;var v=$('#iVid');v.play().catch(function(){});v.onerror=function(){toast('تعذر تشغيل الفيديو. تأكد من الإنترنت.')}}
+  function ask(){el.innerHTML='<div class="ibox" style="text-align:center"><svg width="46" height="52" viewBox="0 0 26 30" aria-hidden="true" style="color:var(--primary)"><path d="M4 2v26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M6 4h16l-4 6 4 6H6z" fill="currentColor"/></svg><h2 style="margin:10px 0 4px">تحب نعرّفك على التطبيق؟</h2><p class="muted" style="margin:0 0 14px;line-height:1.7">أنا عهد، وبدي أوريك الميزات بفيديو قصير. وبتقدر تشوفه لاحقاً من الإعدادات.</p><button class="btn primary" id="iYes" style="width:100%">شاهد الفيديو التوضيحي</button><button class="btn" id="iNo" style="width:100%;margin-top:8px">كمّل بدون فيديو</button></div>';
+    $('#iYes').onclick=player;$('#iNo').onclick=close}
+  document.body.appendChild(el);document.addEventListener('keydown',kd);
+  el.addEventListener('click',function(e){if(e.target===el)close()});
+  if(play)player();else ask()}
 
 /* ---------- schedule ---------- */
 var selDay=wIdx(new Date());
@@ -2171,7 +2186,8 @@ var ACT={
  ldel:function(v){if(!confirm('تحذف هذا المصدر؟'))return;S.lib=S.lib.filter(function(x){return x.id!==v});(S.libDel=S.libDel||[]).push(v);if(S.libDel.length>200)S.libDel.shift();save();render_lib()},
  ftog:function(v){S.feats=S.feats||{};S.feats[v]=!fOn(v);save();applyFeats();render_feat()},
  fpre:function(v){fSet(v==='all'?'all':v==='study'?FP_STUDY:v==='soul'?FP_SOUL:[]);save();applyFeats();render_feat()},
- fdone:function(){var w=featOnb;featOnb=false;S.featSet=true;save();applyFeats();go(w?'home':'more')},
+ fdone:function(){var w=featOnb;featOnb=false;S.featSet=true;save();applyFeats();go(w?'home':'more');if(w&&!S.introSeen)setTimeout(function(){introOverlay(false)},500)},
+ intro:function(){introOverlay(true)},
  fx:function(v){fxSet(v)},
  wnew:function(v){WALL.newCat=v;WALL.draft=(($('#wTxt')||{}).value)||WALL.draft;wallRender()},
  wfilter:function(v){WALL.cat=v;WALL.draft=(($('#wTxt')||{}).value)||WALL.draft;wallRender()},
@@ -2276,7 +2292,7 @@ document.addEventListener('change',function(e){var el=e.target;
 document.addEventListener('input',function(e){if(e.target.id==='sVol'){snd.vol=e.target.value/100;if(snd.gain)snd.gain.gain.value=snd.vol*(snd.mul||.5)}});
 
 /* ---------- settings ---------- */
-function renderSet(){if(!$('#sUid')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<p id="sUid" class="small muted" style="text-align:center;user-select:all">معرّف الحساب: <span dir="ltr">'+esc(cLoad().uid)+'</span></p>');if(!$('#v-set .sig'))$('#v-set').insertAdjacentHTML('beforeend',sigHtml());
+function renderSet(){if(!$('#sIntro'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sIntro" class="mrow" data-a="intro" style="margin-top:10px"><span class="grow"><b>فيديو تعريفي بالتطبيق</b><span class="s">الشخصية «عهد» تشرح لك كل ميزة (5 دقائق)</span></span></button>');if(!$('#sUid')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<p id="sUid" class="small muted" style="text-align:center;user-select:all">معرّف الحساب: <span dir="ltr">'+esc(cLoad().uid)+'</span></p>');if(!$('#v-set .sig'))$('#v-set').insertAdjacentHTML('beforeend',sigHtml());
   $('#sName').value=S.user.name;$('#sShow').checked=!S.hideStudy;$('#sGoal').value=S.goalMin;$('#sTheme').value=S.theme;
   $('#sAv').innerHTML=avGrid(S.avatar);$('#sSkins').innerHTML=skGrid(S.skin);
   $('#sSubs').innerHTML=S.subjects.map(function(s,i){return '<span class="chip">'+dot(s)+esc(s)+' <button class="x" style="min-width:30px;min-height:30px" data-a="rmsub" data-v="'+i+'" aria-label="حذف '+esc(s)+'">×</button></span>'}).join('')||'<span class="muted small">ما في مواد</span>';

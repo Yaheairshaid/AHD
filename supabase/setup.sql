@@ -52,3 +52,6 @@ as $$
 $$;
 revoke all on function public.studying_list() from public, anon;
 grant execute on function public.studying_list() to authenticated;
+
+-- لوحة التقدم والإدارة (انظر migration weekly_board_and_admin)
+-- weekly_stats(user_id, week_start, minutes, streak, nick, joined) + leaderboard() + admins + is_admin() + admin_pending() + admin_set_status()

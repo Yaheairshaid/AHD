@@ -50,9 +50,9 @@ with sync_playwright() as pw:
     check('إرسال رابط للبنك نجح',pg2.locator('#mqUrl').count()==0,pg2.inner_text('#toast')[:80])
     # دالة الإشعارات: المفتاح العام + مسار الإرسال (ما في اشتراكات مستحقة بالفحص)
     try:
-        rq=urllib.request.Request(SBU+'/functions/v1/push/pubkey',headers={'apikey':os.environ.get('SB_KEY','sb_publishable_iIr7vKv7O70DEC6_rHj4Sw_')})
+        rq=urllib.request.Request(SBU+'/functions/v1/push/pubkey')
         pj=json.load(urllib.request.urlopen(rq,timeout=30));check('مفتاح الإشعارات يرد',len(pj.get('pub',''))>80,pj)
-        rq=urllib.request.Request(SBU+'/functions/v1/push/send',data=b'{}',method='POST',headers={'apikey':os.environ.get('SB_KEY','sb_publishable_iIr7vKv7O70DEC6_rHj4Sw_'),'Content-Type':'application/json'})
+        rq=urllib.request.Request(SBU+'/functions/v1/push/send',data=b'{}',method='POST',headers={'Content-Type':'application/json'})
         sj=json.load(urllib.request.urlopen(rq,timeout=30));check('مسار الإرسال شغّال',sj.get('ok') is True,sj)
     except Exception as e: check('دالة الإشعارات',False,e)
     c2.close()

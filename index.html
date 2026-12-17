@@ -1330,14 +1330,14 @@ function pushInsert(){var v=$('#v-set');if(!v)return;if(!$('#sPush'))v.insertAdj
 function pushEnable(){var hint=pushHint();if(hint){toast(hint);return Promise.resolve(false)}
   if(!cLoad()){toast('سجّل دخول بحسابك أول');return Promise.resolve(false)}
   return Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('perm');return navigator.serviceWorker.ready}).then(function(reg){
-    return fetch(CLOUD.url+'/functions/v1/push/pubkey',{headers:{apikey:CLOUD.key}}).then(function(r){return r.json()}).then(function(j){if(!j.pub)throw new Error('nokey');return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushU8(j.pub)})})})
+    return fetch(CLOUD.url+'/functions/v1/push/pubkey').then(function(r){return r.json()}).then(function(j){if(!j.pub)throw new Error('nokey');return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushU8(j.pub)})})})
   }).then(function(sub){return pushRpc(sub,true)}).then(function(){S.push={on:true,t:pushT()};save();toast('تم تفعيل الإشعارات');return true}).catch(function(e){toast(e&&e.message==='perm'?'ما انسمح بالإشعارات':'تعذر تفعيل الإشعارات، جرّب لاحقاً');return false})}
 function pushDisable(){S.push={on:false,t:pushT()};save();
   return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub)return;return cReq('POST','rpc/push_off',{ep:sub.endpoint},null,false).catch(function(){}).then(function(){return sub.unsubscribe()})}).catch(function(){})}
 function pushSync(){if(!(S.push&&S.push.on)||!pushSupported()||!cLoad()||Notification.permission!=='granted')return;
   navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub)return pushRpc(sub,true)}).catch(function(){})}
 function pushTest(){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub){toast('فعّل الإشعارات أول');return}
-  return fetch(CLOUD.url+'/functions/v1/push/send',{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify({test:sub.endpoint})}).then(function(r){return r.json()}).then(function(j){toast(j.ok?'انبعت لك إشعار، بيوصل خلال ثواني':'تعذر الإرسال، جرّب تعطّل التفعيل وتفعّله من جديد')})}).catch(function(){toast('تعذر الإرسال')})}
+  return fetch(CLOUD.url+'/functions/v1/push/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:sub.endpoint})}).then(function(r){return r.json()}).then(function(j){toast(j.ok?'انبعت لك إشعار، بيوصل خلال ثواني':'تعذر الإرسال، جرّب تعطّل التفعيل وتفعّله من جديد')})}).catch(function(){toast('تعذر الإرسال')})}
 document.addEventListener('change',function(e){if(e.target.id==='pushT'&&e.target.value){S.push=S.push||{on:false};S.push.t=e.target.value;save();if(S.push.on){pushSync();toast('انحفظ وقت التذكير')}}});
 setTimeout(pushSync,6000);
 

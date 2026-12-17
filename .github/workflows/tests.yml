@@ -18,6 +18,7 @@ jobs:
       - run: python tests/mcq_mock.py
       - run: python tests/flow_mock.py
       - run: python tests/push_mock.py
+      - run: python tests/count_mock.py
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

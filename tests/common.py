@@ -5,4 +5,4 @@ def launch(pw):
     return pw.chromium.launch(executable_path=CHROME,args=['--no-sandbox']) if CHROME else pw.chromium.launch(args=['--no-sandbox'])
 def rnd(n=6): return ''.join(random.choice(string.ascii_lowercase+string.digits) for _ in range(n))
 def dismiss(pg):
-    pg.evaluate("(function(){['recOk','iNo'].forEach(function(i){var b=document.getElementById(i);if(b)b.click()})})()")
+    pg.evaluate("(function(){['recOk','iNo','instLater'].forEach(function(i){var b=document.getElementById(i);if(b)b.click()})})()")

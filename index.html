@@ -1259,11 +1259,36 @@ function recShow(code){
   $('#recCp').onclick=function(){try{navigator.clipboard.writeText(code).then(function(){toast('اننسخ الرمز')},function(){toast('انسخه يدوياً')})}catch(e){toast('انسخه يدوياً')}};
   $('#recOk').onclick=function(){el.remove()}}
 
+/* ---------- تثبيت التطبيق على الشاشة الرئيسية ---------- */
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',function(){deferredInstall=null;S.instSeen=true;try{save()}catch(e){}var o=document.getElementById('instOv');if(o)o.remove();toast('تم تثبيت التطبيق، بتلاقيه على شاشتك الرئيسية')});
+function isStandalone(){try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}}
+function instPlatform(){var u=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|\bwv\b|; wv\)/i.test(u);
+  if(inapp)return 'inapp';if(ios)return /CriOS|FxiOS|EdgiOS/.test(u)?'ios-other':'ios';if(/Android/i.test(u))return 'android';return 'desktop'}
+function instOverlay(manual){
+  if(document.getElementById('instOv'))return;
+  if(isStandalone()){if(manual)toast('التطبيق مثبّت عندك فعلاً');return}
+  S.instSeen=true;save();
+  var pf=instPlatform(),steps=[],title='ثبّت التطبيق على شاشتك',lead='بتفتحه بضغطة وحدة مثل أي تطبيق، وبيشتغل بدون شريط المتصفح.';
+  var ic={share:'<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;vertical-align:-3px"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/></svg>',dots:'<b style="font-size:1.1em">⋮</b>'};
+  if(pf==='ios')steps=['اضغط على زر المشاركة '+ic.share+' أسفل شاشة سفاري','مرّر لتحت واختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة» وبيظهر التطبيق على شاشتك'];
+  else if(pf==='ios-other')steps=['افتح الرابط من متصفح سفاري (Safari)، لأن الآيفون بيثبّت من سفاري بس','اضغط زر المشاركة '+ic.share,'اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة»'];
+  else if(pf==='android')steps=deferredInstall?['اضغط زر «ثبّت الآن» تحت','أكّد بالنافذة اللي بتظهر']:['اضغط على القائمة '+ic.dots+' أعلى المتصفح (كروم)','اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»','أكّد وبيظهر التطبيق على شاشتك'];
+  else if(pf==='inapp'){lead='أنت فاتح الرابط من داخل تطبيق (واتساب أو انستغرام...) وما بيقدر يثبّت من هون.';steps=['اضغط على القائمة '+ic.dots+' أو «فتح في المتصفح»','افتح الرابط بكروم (أندرويد) أو سفاري (آيفون)','ثبّته من هناك على الشاشة الرئيسية'];}
+  else steps=['من كروم أو إيدج: اضغط أيقونة التثبيت في شريط العنوان','أو من القائمة اختر «تثبيت عهد التوجيهي»'];
+  var el=document.createElement('div');el.id='instOv';el.className='introov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',title);
+  el.innerHTML='<div class="ibox"><svg width="40" height="46" viewBox="0 0 26 30" aria-hidden="true" style="color:var(--primary);display:block;margin:0 auto"><path d="M4 2v26" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M6 4h16l-4 6 4 6H6z" fill="currentColor"/></svg><h2 style="margin:10px 0 4px;text-align:center">'+title+'</h2><p class="muted" style="margin:0 0 12px;text-align:center;line-height:1.7">'+lead+'</p><ol style="margin:0 0 14px;padding:0 20px 0 0;line-height:2">'+steps.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'+(pf==='android'&&deferredInstall?'<button class="btn primary" id="instGo" style="width:100%">ثبّت الآن</button>':'')+'<button class="btn'+(pf==='android'&&deferredInstall?'':' primary')+'" id="instLater" style="width:100%;margin-top:8px">'+(manual?'تمام':'لاحقاً')+'</button></div>';
+  document.body.appendChild(el);
+  function close(){el.remove()}
+  $('#instLater').onclick=close;el.addEventListener('click',function(e){if(e.target===el)close()});
+  var g=$('#instGo');if(g)g.onclick=function(){var d=deferredInstall;deferredInstall=null;try{d.prompt();d.userChoice.then(function(){close()})}catch(e){close()}}}
+
 /* ---------- فيديو تعريفي ---------- */
 function introOverlay(play){
   if($('#introOv'))return;S.introSeen=true;save();
   var el=document.createElement('div');el.id='introOv';el.className='introov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','فيديو تعريفي');
-  function close(){var v=el.querySelector('video');if(v)v.pause();el.remove();document.removeEventListener('keydown',kd)}
+  function close(){var v=el.querySelector('video');if(v)v.pause();el.remove();document.removeEventListener('keydown',kd);if(!play&&!S.instSeen)setTimeout(function(){instOverlay(false)},350)}
   function kd(e){if(e.key==='Escape')close()}
   function player(){el.innerHTML='<div class="ibox"><button class="x" id="iX" aria-label="إغلاق">×</button><video controls playsinline preload="metadata" src="ahd-intro.mp4" id="iVid"></video><p class="small muted" style="margin:8px 0 0;text-align:center">فيديو (5 دقائق) تعرّف فيه الشخصية «عهد» على ميزات التطبيق. بتحتاج إنترنت لتشغيله.</p></div>';
     $('#iX').onclick=close;var v=$('#iVid');v.play().catch(function(){});v.onerror=function(){toast('تعذر تشغيل الفيديو. تأكد من الإنترنت.')}}
@@ -2251,6 +2276,7 @@ var ACT={
  fpre:function(v){fSet(v==='all'?'all':v==='study'?FP_STUDY:v==='soul'?FP_SOUL:[]);save();applyFeats();render_feat()},
  fdone:function(){var w=featOnb;featOnb=false;S.featSet=true;save();applyFeats();go(w?'home':'more');if(w&&!S.introSeen)setTimeout(function(){introOverlay(false)},500)},
  intro:function(){introOverlay(true)},
+ inst:function(){instOverlay(true)},
  recnew:function(){if(S.recSet&&!confirm('بينلغي الرمز القديم ويصير الجديد هو الصالح. تكمل؟'))return;recMake()},
  recopen:function(){$('#authForm').hidden=true;$('#recForm').hidden=false;$('#rNick').value=$('#aNick').value;$('#rErr').textContent=''},
  recclose:function(){$('#recForm').hidden=true;$('#authForm').hidden=false},
@@ -2358,7 +2384,7 @@ document.addEventListener('change',function(e){var el=e.target;
 document.addEventListener('input',function(e){if(e.target.id==='sVol'){snd.vol=e.target.value/100;if(snd.gain)snd.gain.gain.value=snd.vol*(snd.mul||.5)}});
 
 /* ---------- settings ---------- */
-function renderSet(){if(!$('#sRec')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<button id="sRec" class="mrow" data-a="recnew" style="margin-top:10px"><span class="grow"><b>رمز استرجاع الحساب</b><span class="s">'+(S.recSet?'أنشئ رمزاً جديداً (يلغي القديم)':'لسا ما أنشأت رمز. أنشئه لتسترجع حسابك إذا نسيت كلمة المرور')+'</span></span></button>');if(!$('#sIntro'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sIntro" class="mrow" data-a="intro" style="margin-top:10px"><span class="grow"><b>فيديو تعريفي بالتطبيق</b><span class="s">الشخصية «عهد» تشرح لك كل ميزة (5 دقائق)</span></span></button>');if(!$('#sUid')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<p id="sUid" class="small muted" style="text-align:center;user-select:all">معرّف الحساب: <span dir="ltr">'+esc(cLoad().uid)+'</span></p>');if(!$('#v-set .sig'))$('#v-set').insertAdjacentHTML('beforeend',sigHtml());
+function renderSet(){if(!$('#sInst'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sInst" class="mrow" data-a="inst" style="margin-top:10px"><span class="grow"><b>ثبّت التطبيق على الشاشة الرئيسية</b><span class="s">طريقة سهلة حسب هاتفك</span></span></button>');if(!$('#sRec')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<button id="sRec" class="mrow" data-a="recnew" style="margin-top:10px"><span class="grow"><b>رمز استرجاع الحساب</b><span class="s">'+(S.recSet?'أنشئ رمزاً جديداً (يلغي القديم)':'لسا ما أنشأت رمز. أنشئه لتسترجع حسابك إذا نسيت كلمة المرور')+'</span></span></button>');if(!$('#sIntro'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sIntro" class="mrow" data-a="intro" style="margin-top:10px"><span class="grow"><b>فيديو تعريفي بالتطبيق</b><span class="s">الشخصية «عهد» تشرح لك كل ميزة (5 دقائق)</span></span></button>');if(!$('#sUid')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<p id="sUid" class="small muted" style="text-align:center;user-select:all">معرّف الحساب: <span dir="ltr">'+esc(cLoad().uid)+'</span></p>');if(!$('#v-set .sig'))$('#v-set').insertAdjacentHTML('beforeend',sigHtml());
   $('#sName').value=S.user.name;$('#sShow').checked=!S.hideStudy;$('#sGoal').value=S.goalMin;$('#sTheme').value=S.theme;
   $('#sAv').innerHTML=avGrid(S.avatar,S.photo);$('#sSkins').innerHTML=skGrid(S.skin);
   $('#sSubs').innerHTML=S.subjects.map(function(s,i){return '<span class="chip">'+dot(s)+esc(s)+' <button class="x" style="min-width:30px;min-height:30px" data-a="rmsub" data-v="'+i+'" aria-label="حذف '+esc(s)+'">×</button></span>'}).join('')||'<span class="muted small">ما في مواد</span>';

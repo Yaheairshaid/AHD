@@ -1232,7 +1232,7 @@ function mqForm(){var br=MQ.br,yr=libYear();
    '<div class="grid2"><label class="f" for="mqKind">النوع<select id="mqKind">'+MQK.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label><label class="f" for="mqYear">السنة<select id="mqYear"><option value="">غير محددة</option>'+[yr,yr-1,yr-2,yr-3,yr-4].map(function(y){return '<option>'+y+'</option>'}).join('')+'</select></label></div>'+
    '<p class="small muted" style="margin:0">شارك روابط الأسئلة والحلول اللي بتلاقيها فقط، ما ترفع محتوى. كل رابط بينراجع قبل ما ينشر.</p><div class="row"><button class="btn primary" type="submit">أرسل للمراجعة</button><button class="btn" type="button" data-a="mqadd">إلغاء</button></div></form>'}
 function mqDraw(){var el=$('#v-mcq');if(!el)return;
-  var subs=mqSubs(MQ.br),rows=(MQ.rows||[]).filter(function(r){return r.branch===MQ.br&&(!MQ.sub||r.subject===MQ.sub)&&(!MQ.k||r.kind===MQ.k)});
+  var subs=mqSubs(MQ.br),rows=(MQ.rows||[]).filter(function(r){return r.branch===MQ.br&&(!MQ.sub||r.subject===MQ.sub||r.subject==='كل المواد')&&(!MQ.k||r.kind===MQ.k)});
   var h='<button class="btn sm" data-a="nav" data-v="lib" style="align-self:flex-start">رجوع للمكتبة</button>'+
    '<div class="card stack"><h2>بنك ضع دائرة</h2><p class="small muted" style="margin:0;line-height:1.8">أسئلة الاختيار من متعدد وامتحانات وحلول لكل الفروع، يجمعها الطلاب وبتنراجع قبل النشر.</p>'+
    '<div class="chips">'+Object.keys(BRANCHES).map(function(x){return '<button class="chip" data-a="mqbr" data-v="'+esc(x)+'" aria-pressed="'+(x===MQ.br)+'">'+esc(x)+'</button>'}).join('')+'</div>'+

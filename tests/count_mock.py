@@ -26,7 +26,12 @@ try:
     pg.goto('http://localhost:8794/index.html');pg.wait_for_timeout(2500)
     pg.fill('#aNick','اختبار');pg.fill('#aPass','Xk9-test-77');pg.click('#aGo');pg.wait_for_timeout(1500)
     dismiss(pg);pg.wait_for_timeout(900);dismiss(pg);pg.wait_for_timeout(700);dismiss(pg);pg.wait_for_timeout(300)
-    check('بطاقة الرحلة بالرئيسية تطلب التاريخ',pg.locator('#journey #jEnd').count()==1)
+    t0=pg.inner_text('#journey')
+    y=today.year+(1 if today>datetime.date(today.year,6,30) else 0);exp=(datetime.date(y,6,30)-today).days
+    check('الافتراضي 30/6 وتقديري',('تقديري' in t0) and str(exp) in t0 and '30/6/%d'%y in t0)
+    check('رسالة تحفيزية',pg.locator('#jmsg').count()==1 and len(pg.inner_text('#jmsg'))>10)
+    check('الرحلة أول بطاقة فوق المجتمع',pg.evaluate("document.querySelector('#v-home').firstElementChild.id")=='journey')
+    pg.click('#journey [data-a=jedit]');pg.wait_for_timeout(300)
     pg.fill('#jEnd',d(100));pg.click('#journey button[type=submit]');pg.wait_for_timeout(600)
     t=pg.inner_text('#journey')
     check('باقي 100 يوم',' 100' in t.replace('\n',' ') or '100' in t)

@@ -1341,6 +1341,20 @@ function pushTest(){navigator.serviceWorker.ready.then(function(reg){return reg.
 document.addEventListener('change',function(e){if(e.target.id==='pushT'&&e.target.value){S.push=S.push||{on:false};S.push.t=e.target.value;save();if(S.push.on){pushSync();toast('انحفظ وقت التذكير')}}});
 setTimeout(pushSync,6000);
 
+function pushOverlay(){
+  if(document.getElementById('pushOv')||(S.push&&S.push.on)||S.pushAsked||!cLoad())return;
+  if(!pushSupported()||(typeof Notification!=='undefined'&&Notification.permission==='denied'))return;
+  if(document.getElementById('introOv')||document.getElementById('instOv')||document.getElementById('recOv')||document.getElementById('dreamOv'))return;
+  S.pushAsked=true;save();
+  var el=document.createElement('div');el.id='pushOv';el.className='introov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','تفعيل التذكيرات');
+  el.innerHTML='<div class="ibox" style="text-align:center"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--primary)"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 004 0"/></svg><h2 style="margin:10px 0 4px">فعّل تذكير المذاكرة</h2><p class="muted" style="margin:0 0 12px;line-height:1.7">بنذكّرك كل يوم بالوقت اللي بتختاره عشان ما تفوّت ستريكك، حتى لو التطبيق مسكّر.</p><label class="f" for="pushOvT" style="text-align:start">وقت التذكير<input id="pushOvT" type="time" value="'+esc(pushT())+'"></label><button class="btn primary" id="pushGo" style="width:100%;margin-top:12px">فعّل الإشعارات</button><button class="btn" id="pushLater" style="width:100%;margin-top:8px">لاحقاً</button></div>';
+  document.body.appendChild(el);
+  function close(){el.remove()}
+  $('#pushLater').onclick=close;
+  $('#pushGo').onclick=function(){var t=$('#pushOvT').value;if(t){S.push=S.push||{on:false};S.push.t=t}pushEnable().then(function(ok){if(ok)close();pushDraw()})}}
+function pushAfterInstall(){setTimeout(pushOverlay,1500);setTimeout(pushOverlay,12000)}
+if(isStandalone())setTimeout(pushOverlay,5000),setTimeout(pushOverlay,16000);
+
 /* ---------- كلمات مرور ضعيفة ---------- */
 var WEAKPW='123456 1234567 12345678 123456789 1234567890 111111 000000 123123 654321 121212 112233 123321 666666 888888 987654321 qwerty qwerty123 qwertyuiop password password1 passw0rd abc123 abcdef abcd1234 iloveyou admin letmein welcome palestine فلسطين 0567228921 tawjihi tawjihi2027 tawjihi2026'.split(' ');
 function weakPw(pw,nick){var l=pw.toLowerCase();if(WEAKPW.indexOf(l)>=0)return true;if(/^(.)\1+$/.test(pw))return true;if(nick&&l===String(nick).toLowerCase().replace(/\s+/g,''))return true;
@@ -1363,7 +1377,7 @@ function recShow(code){
 /* ---------- تثبيت التطبيق على الشاشة الرئيسية ---------- */
 var deferredInstall=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e});
-window.addEventListener('appinstalled',function(){deferredInstall=null;S.instSeen=true;try{save()}catch(e){}var o=document.getElementById('instOv');if(o)o.remove();toast('تم تثبيت التطبيق، بتلاقيه على شاشتك الرئيسية')});
+window.addEventListener('appinstalled',function(){deferredInstall=null;S.instSeen=true;try{save()}catch(e){}var o=document.getElementById('instOv');if(o)o.remove();toast('تم تثبيت التطبيق، بتلاقيه على شاشتك الرئيسية');pushAfterInstall()});
 function isStandalone(){try{return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){return false}}
 function instPlatform(){var u=navigator.userAgent||'',ios=/iPad|iPhone|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|TikTok|\bwv\b|; wv\)/i.test(u);
   if(inapp)return 'inapp';if(ios)return /CriOS|FxiOS|EdgiOS/.test(u)?'ios-other':'ios';if(/Android/i.test(u))return 'android';return 'desktop'}

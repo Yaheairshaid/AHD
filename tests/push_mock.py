@@ -35,10 +35,14 @@ try:
     pg.goto('http://localhost:8793/index.html');pg.wait_for_timeout(2500)
     pg.fill('#aNick','اختبار');pg.fill('#aPass','Xk9-test-77');pg.click('#aGo');pg.wait_for_timeout(1500)
     dismiss(pg);pg.wait_for_timeout(900);dismiss(pg);pg.wait_for_timeout(700);dismiss(pg);pg.wait_for_timeout(300)
+    pg.evaluate("window.dispatchEvent(new Event('appinstalled'))");pg.wait_for_timeout(2500)
+    check('عرض الإشعارات بعد التثبيت',pg.locator('#pushOv #pushGo').count()==1)
+    pg.fill('#pushOvT','20:15');pg.click('#pushGo');pg.wait_for_timeout(1500)
+    sv0=[json.loads(c[1]) for c in calls if c[0]=='rpc/push_save']
+    check('التفعيل من النافذة حفظ الاشتراك والوقت',bool(sv0) and sv0[-1]['rm']==1215 and pg.locator('#pushOv').count()==0)
     pg.evaluate("(function(){var x=document.createElement('button');x.dataset.a='nav';x.dataset.v='set';document.body.appendChild(x);x.click();x.remove()})()");pg.wait_for_timeout(600)
     check('بطاقة الإشعارات بالإعدادات',pg.locator('#sPush [data-a=pushtog]').count()==1)
     pg.fill('#pushT','19:30');pg.dispatch_event('#pushT','change');pg.wait_for_timeout(300)
-    pg.click('#sPush [data-a=pushtog]');pg.wait_for_timeout(1500);print('TOAST=',pg.inner_text('#toast'),'| ST=',pg.inner_text('#sPush .s'),'|',pg.evaluate('[typeof Notification!=="undefined"&&Notification.permission,"PushManager" in window]'))
     sv=[json.loads(c[1]) for c in calls if c[0]=='rpc/push_save']
     check('الاشتراك انحفظ',bool(sv) and sv[-1]['ep']=='https://push.example/abc123' and sv[-1]['p1']=='P256' and sv[-1]['au']=='AUTH')
     check('الوقت 19:30 = 1170 دقيقة',bool(sv) and sv[-1]['rm']==1170 and sv[-1]['en'] is True)

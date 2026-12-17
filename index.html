@@ -558,6 +558,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
     <section id="v-sound" class="view" hidden></section>
     <section id="v-wall" class="view" hidden></section>
     <section id="v-board" class="view" hidden></section>
+    <section id="v-mcq" class="view" hidden></section>
     <section id="v-quran" class="view" hidden></section>
     <section id="v-breath" class="view" hidden></section>
     <section id="v-mood" class="view" hidden></section>
@@ -776,8 +777,8 @@ var AV=[
 var CITIES={'القدس':[31.7683,35.2137],'الخليل':[31.5326,35.0998],'بيت لحم':[31.7054,35.2024],'رام الله':[31.9038,35.2034],'نابلس':[32.2211,35.2544],'جنين':[32.4610,35.3000],'طولكرم':[32.3104,35.0286],'قلقيلية':[32.1892,34.9706],'سلفيت':[32.0852,35.1739],'طوباس':[32.3208,35.3693],'أريحا':[31.8667,35.4500],'غزة':[31.5017,34.4668],'خان يونس':[31.3462,34.3063],'رفح':[31.2968,34.2435],'دير البلح':[31.4167,34.3500],'عمّان':[31.9454,35.9284]};
 var METHODS={egypt:{n:'الهيئة المصرية العامة للمساحة',f:19.5,i:17.5},mwl:{n:'رابطة العالم الإسلامي',f:18,i:17},umm:{n:'أم القرى',f:18.5,im:90}};
 var PN=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-var TITLES={home:'',timer:'المؤقت',ahd:'عهدي اليومي',tasks:'المهام',comm:'المجتمع',oath:'الحلفان بالإنجاز',dream:'حلمي',coach:'المدرب الذكي',sim:'محاكاة الامتحان',draw:'السبورة',share:'بطاقة إنجازي',mem:'ذكرياتي',mist:'دفتر الأخطاء',cards:'بطاقات المراجعة',units:'تقدم المنهاج',marks:'علاماتي والمعدل',plan:'خطة المراجعة',sound:'أجواء وأصوات',wall:'المجتمع',board:'لوحة التقدم',quran:'القرآن الكريم',breath:'تنفّس وهدّي',mood:'مزاجي ونومي',room:'غرفة التركيز',guide:'دليل الامتحان',backup:'نسخة احتياطية',notes:'ملخصات وقوانين',week:'تقرير الأسبوع',more:'المزيد',sched:'الجدول الأسبوعي',exams:'جدول الامتحانات',prayer:'المواقيت والفجر',dua:'الأذكار والأدعية',books:'الكتب والمواد',tasbih:'المسبحة',set:'الإعدادات',feat:'خصّص ميزاتك',lib:'المكتبة'};
-var TABOF={home:'home',timer:'timer',ahd:'ahd',tasks:'tasks',comm:'comm',oath:'more',dream:'more',coach:'more',sim:'more',draw:'more',share:'more',mem:'more',mist:'more',cards:'more',units:'more',marks:'more',plan:'more',sound:'more',wall:'more',board:'more',quran:'more',breath:'more',mood:'more',room:'more',guide:'more',backup:'more',notes:'more',week:'more',more:'more',sched:'more',exams:'more',prayer:'more',dua:'more',books:'more',tasbih:'more',feat:'more',lib:'lib',set:''};
+var TITLES={home:'',timer:'المؤقت',ahd:'عهدي اليومي',tasks:'المهام',comm:'المجتمع',oath:'الحلفان بالإنجاز',dream:'حلمي',coach:'المدرب الذكي',sim:'محاكاة الامتحان',draw:'السبورة',share:'بطاقة إنجازي',mem:'ذكرياتي',mist:'دفتر الأخطاء',cards:'بطاقات المراجعة',units:'تقدم المنهاج',marks:'علاماتي والمعدل',plan:'خطة المراجعة',sound:'أجواء وأصوات',wall:'المجتمع',board:'لوحة التقدم',quran:'القرآن الكريم',breath:'تنفّس وهدّي',mood:'مزاجي ونومي',room:'غرفة التركيز',guide:'دليل الامتحان',backup:'نسخة احتياطية',notes:'ملخصات وقوانين',week:'تقرير الأسبوع',more:'المزيد',sched:'الجدول الأسبوعي',exams:'جدول الامتحانات',prayer:'المواقيت والفجر',dua:'الأذكار والأدعية',books:'الكتب والمواد',tasbih:'المسبحة',set:'الإعدادات',feat:'خصّص ميزاتك',lib:'المكتبة',mcq:'بنك ضع دائرة'};
+var TABOF={home:'home',timer:'timer',ahd:'ahd',tasks:'tasks',comm:'comm',oath:'more',dream:'more',coach:'more',sim:'more',draw:'more',share:'more',mem:'more',mist:'more',cards:'more',units:'more',marks:'more',plan:'more',sound:'more',wall:'more',board:'more',quran:'more',breath:'more',mood:'more',room:'more',guide:'more',backup:'more',notes:'more',week:'more',more:'more',sched:'more',exams:'more',prayer:'more',dua:'more',books:'more',tasbih:'more',feat:'more',lib:'lib',mcq:'lib',set:''};
 
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
@@ -956,7 +957,7 @@ function go(v){
   
   window.scrollTo(0,0);
 }
-function render(v){({home:function(){renderHome();$('#v-home').insertAdjacentHTML('afterbegin','<p class="credit">تطبيق من تطوير <b dir="ltr">Yahea Irshaid</b></p>');homeExtra();$('#v-home').insertAdjacentHTML('beforeend',sigHtml());liveDraw();liveLoad();if(dreamDue())setTimeout(dreamOverlay,400)},timer:function(){renderTimer();stuNowBox();if(S.dream.title)$('#v-timer').insertAdjacentHTML('afterbegin','<p class="small muted" style="margin:0 4px">حلمك: <b>'+esc(S.dream.title)+'</b>. كمّل.</p>');var rg=$('#v-timer .ring'),cd=rg&&rg.closest('.card');if(cd)cd.insertAdjacentHTML('afterend',gardenHtml());else $('#v-timer').insertAdjacentHTML('beforeend',gardenHtml());gardenCheck()},ahd:renderAhd,tasks:renderTasks,more:renderMore,feat:render_feat,lib:function(){if(libEl==='#v-books'){lib.type='';lib.sub=''}libEl='#v-lib';render_lib()},sched:renderSched,exams:renderExams,prayer:renderPrayer,dua:renderDua,books:renderBooks,tasbih:renderTasbih,comm:renderComm,oath:render_oath,dream:render_dream,coach:render_coach,sim:render_sim,draw:render_draw,share:render_share,mem:render_mem,mist:render_mist,cards:render_cards,units:render_units,marks:render_marks,plan:render_plan,sound:render_sound,wall:wallOpen,board:render_board,quran:render_quran,breath:render_breath,mood:render_mood,room:render_room,guide:render_guide,backup:render_backup,notes:render_notes,week:render_week,set:renderSet})[v||view]()}
+function render(v){({home:function(){renderHome();$('#v-home').insertAdjacentHTML('afterbegin','<p class="credit">تطبيق من تطوير <b dir="ltr">Yahea Irshaid</b></p>');homeExtra();$('#v-home').insertAdjacentHTML('beforeend',sigHtml());liveDraw();liveLoad();if(dreamDue())setTimeout(dreamOverlay,400)},timer:function(){renderTimer();stuNowBox();if(S.dream.title)$('#v-timer').insertAdjacentHTML('afterbegin','<p class="small muted" style="margin:0 4px">حلمك: <b>'+esc(S.dream.title)+'</b>. كمّل.</p>');var rg=$('#v-timer .ring'),cd=rg&&rg.closest('.card');if(cd)cd.insertAdjacentHTML('afterend',gardenHtml());else $('#v-timer').insertAdjacentHTML('beforeend',gardenHtml());gardenCheck()},ahd:renderAhd,tasks:renderTasks,more:renderMore,feat:render_feat,lib:function(){if(libEl==='#v-books'){lib.type='';lib.sub=''}libEl='#v-lib';render_lib()},sched:renderSched,exams:renderExams,prayer:renderPrayer,dua:renderDua,books:renderBooks,tasbih:renderTasbih,comm:renderComm,oath:render_oath,dream:render_dream,coach:render_coach,sim:render_sim,draw:render_draw,share:render_share,mem:render_mem,mist:render_mist,cards:render_cards,units:render_units,marks:render_marks,plan:render_plan,sound:render_sound,wall:wallOpen,board:render_board,mcq:render_mcq,quran:render_quran,breath:render_breath,mood:render_mood,room:render_room,guide:render_guide,backup:render_backup,notes:render_notes,week:render_week,set:renderSet})[v||view]()}
 function backBtn(){return '<button class="btn sm" data-a="nav" data-v="more" style="align-self:flex-start">رجوع</button>'}
 function flame(on,w){return '<svg class="flame '+(on?'on':'off')+'" width="'+w+'" height="'+Math.round(w*1.25)+'" viewBox="0 0 64 80" aria-hidden="true"><path class="fo" d="M32 3c5 15 21 23 21 43a21 21 0 01-42 0c0-9 4-15 9-19 0 7 3 11 6 12-3-15-1-27 6-36z"/><path class="fi" d="M32 40c3 7 10 10 10 19a10 10 0 01-20 0c0-5 3-8 5-10 0 3 1 5 3 6-1-6 0-11 2-15z"/></svg>'}
 function ring(p,size,inner){p=Math.max(0,Math.min(1,p));return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="'+(p*100).toFixed(1)+' 100"/></svg><div class="mid">'+inner+'</div></div>'}
@@ -1200,7 +1201,7 @@ function render_lib(){
   if(S.subjects.indexOf(lib.sub)<0)lib.sub='';
   var last=S.lib.filter(function(i){return i.opened}).sort(function(a,b){return b.opened-a.opened})[0],bk=libEl==='#v-books';
   var cnt={};S.lib.forEach(function(i){if(!lib.sub||i.sub===lib.sub)cnt[i.type]=(cnt[i.type]||0)+1});
-  var h=(bk?backBtn():'')+'<div class="card stack"><h2>مكتبة التوجيهي</h2><div class="lsr">'+libIc('srch')+'<input id="lq" type="search" placeholder="ابحث بمكتبتك، أو اكتب اسم شي لتبحث عنه بالويب" value="'+esc(lib.q)+'" aria-label="بحث"></div>'+
+  var h=(bk?backBtn():'')+(bk?'':'<button class="card libhero" data-a="nav" data-v="mcq"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span><span class="grow"><b>بنك ضع دائرة</b><span class="small muted" style="display:block">أسئلة اختيار من متعدد وامتحانات لكل الفروع والتخصصات</span></span></button>')+'<div class="card stack"><h2>مكتبة التوجيهي</h2><div class="lsr">'+libIc('srch')+'<input id="lq" type="search" placeholder="ابحث بمكتبتك، أو اكتب اسم شي لتبحث عنه بالويب" value="'+esc(lib.q)+'" aria-label="بحث"></div>'+
     '<div class="chips"><button class="chip" data-a="lsub" data-v="" aria-pressed="'+!lib.sub+'">كل المواد</button>'+S.subjects.map(function(x){return '<button class="chip" data-a="lsub" data-v="'+esc(x)+'" aria-pressed="'+(x===lib.sub)+'">'+dot(x)+esc(x)+'</button>'}).join('')+'</div>'+
     '<div class="chips"><button class="chip" data-a="ltype" data-v="" aria-pressed="'+!lib.type+'">كل الأنواع</button>'+LIBT.map(function(x){return '<button class="chip" data-a="ltype" data-v="'+x[0]+'" aria-pressed="'+(x[0]===lib.type)+'">'+x[1]+(cnt[x[0]]?' <span class="num">'+cnt[x[0]]+'</span>':'')+'</button>'}).join('')+'</div></div>';
   if(last&&!lib.q)h+='<a class="card lcont lopen" data-id="'+last.id+'" href="'+esc(last.url)+'" target="_blank" rel="noopener"><span class="small muted">كمّل من حيث وقفت</span><b>'+esc(last.title)+'</b></a>';
@@ -1211,6 +1212,45 @@ function render_lib(){
 function renderBooks(){libEl='#v-books';lib.type='books';lib.sub='';render_lib()}
 document.addEventListener('input',function(e){if(e.target.id==='lq'){lib.q=e.target.value;libList();var f=$('#lFind');if(f){f.innerHTML=libFindHtml();f.hidden=!(lib.find||lib.q)}}});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lopen');if(!a)return;var it=S.lib.filter(function(x){return x.id===a.dataset.id})[0];if(it){it.opened=Date.now();save()}},true);
+
+/* ---------- بنك ضع دائرة ---------- */
+var MQK=[['mcq','ضع دائرة'],['exam','امتحانات'],['solution','حلول'],['notes','ملخصات']];
+var MQ={br:'',sub:'',k:'',rows:null,err:'',add:false,adm:false,pend:null};
+function mqSubs(br){var b=BRANCHES[br]||BRANCHES['علمي'],l=b.subs.concat(b.specs||[]);return l.filter(function(x,i){return l.indexOf(x)===i})}
+function mqKName(k){var r=MQK.filter(function(x){return x[0]===k})[0];return r?r[1]:''}
+function mqQ(site){var s=MQ.sub||MQ.br;return ((site?site+' ':'')+'ضع دائرة '+s+' توجيهي '+libYear()+(MQ.sub?' '+MQ.br:'')).replace(/\s+/g,' ').trim()}
+function mqLoad(){if(!cLoad()){MQ.rows=null;return Promise.resolve()}
+  return cReq('GET','shared_links?status=eq.approved&select=id,nick,url,title,branch,subject,kind,year,created_at&order=created_at.desc&limit=400',null,null,false).then(function(r){MQ.rows=Array.isArray(r)?r:[];MQ.err=''}).catch(function(){MQ.err='تعذر تحميل البنك. تأكد من الإنترنت.'})}
+function render_mcq(){if(!MQ.br)MQ.br=(S.user&&BRANCHES[S.user.stream])?S.user.stream:'علمي';mqDraw();
+  mqLoad().then(function(){if(view==='mcq')mqDraw()});
+  if(cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){MQ.adm=a===true;if(!MQ.adm)return;return cReq('POST','rpc/admin_pending_links',{},null,true).then(function(r){MQ.pend=r||[];if(view==='mcq')mqDraw()})}).catch(function(){})}
+function mqItem(r){var u=safeUrl(r.url);if(!u)return '';
+  return '<div class="lit"><span class="mi"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span><div class="grow"><a href="'+esc(u)+'" target="_blank" rel="noopener"><b>'+esc(r.title)+'</b></a><div class="small muted"><span dir="ltr">'+esc(libHost(u))+'</span> · '+esc(mqKName(r.kind))+' · '+esc(r.subject)+(r.year?' · '+r.year:'')+'</div><div class="small muted">شاركه: '+esc(r.nick||'طالب')+'</div></div><div class="lacts"><button class="ib" data-a="mqsave" data-v="'+esc(r.id)+'" aria-label="احفظ بمكتبتي">'+libIc('plus')+'</button><button class="ib" data-a="mqrep" data-v="'+esc(r.id)+'" aria-label="بلّغ عن رابط لا يعمل">'+libIc('tr')+'</button></div></div>'}
+function mqForm(){var br=MQ.br,yr=libYear();
+  return '<form class="stack" data-f="mqsend" autocomplete="off"><label class="f" for="mqUrl">الرابط<input id="mqUrl" inputmode="url" dir="ltr" required placeholder="https://t.me/... أو رابط فيسبوك أو موقع"></label><label class="f" for="mqTitle">العنوان<input id="mqTitle" maxlength="100" required placeholder="مثلاً: أسئلة ضع دائرة فيزياء الوحدة الثالثة"></label>'+
+   '<div class="grid2"><label class="f" for="mqBr">الفرع<select id="mqBr">'+Object.keys(BRANCHES).map(function(x){return '<option'+(x===br?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label><label class="f" for="mqSub">المادة / التخصص<select id="mqSub">'+mqSubs(br).map(function(x){return '<option'+(x===MQ.sub?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label></div>'+
+   '<div class="grid2"><label class="f" for="mqKind">النوع<select id="mqKind">'+MQK.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label><label class="f" for="mqYear">السنة<select id="mqYear"><option value="">غير محددة</option>'+[yr,yr-1,yr-2,yr-3,yr-4].map(function(y){return '<option>'+y+'</option>'}).join('')+'</select></label></div>'+
+   '<p class="small muted" style="margin:0">شارك روابط الأسئلة والحلول اللي بتلاقيها فقط، ما ترفع محتوى. كل رابط بينراجع قبل ما ينشر.</p><div class="row"><button class="btn primary" type="submit">أرسل للمراجعة</button><button class="btn" type="button" data-a="mqadd">إلغاء</button></div></form>'}
+function mqDraw(){var el=$('#v-mcq');if(!el)return;
+  var subs=mqSubs(MQ.br),rows=(MQ.rows||[]).filter(function(r){return r.branch===MQ.br&&(!MQ.sub||r.subject===MQ.sub)&&(!MQ.k||r.kind===MQ.k)});
+  var h='<button class="btn sm" data-a="nav" data-v="lib" style="align-self:flex-start">رجوع للمكتبة</button>'+
+   '<div class="card stack"><h2>بنك ضع دائرة</h2><p class="small muted" style="margin:0;line-height:1.8">أسئلة الاختيار من متعدد وامتحانات وحلول لكل الفروع، يجمعها الطلاب وبتنراجع قبل النشر.</p>'+
+   '<div class="chips">'+Object.keys(BRANCHES).map(function(x){return '<button class="chip" data-a="mqbr" data-v="'+esc(x)+'" aria-pressed="'+(x===MQ.br)+'">'+esc(x)+'</button>'}).join('')+'</div>'+
+   '<div class="chips"><button class="chip" data-a="mqsub" data-v="" aria-pressed="'+!MQ.sub+'">كل المواد</button>'+subs.map(function(x){return '<button class="chip" data-a="mqsub" data-v="'+esc(x)+'" aria-pressed="'+(x===MQ.sub)+'">'+esc(x)+'</button>'}).join('')+'</div>'+
+   '<div class="chips"><button class="chip" data-a="mqk" data-v="" aria-pressed="'+!MQ.k+'">كل الأنواع</button>'+MQK.map(function(x){return '<button class="chip" data-a="mqk" data-v="'+x[0]+'" aria-pressed="'+(x[0]===MQ.k)+'">'+x[1]+'</button>'}).join('')+'</div></div>';
+  h+='<div class="card stack"><div class="row" style="justify-content:space-between"><h2 style="margin:0">الروابط ('+rows.length+')</h2><button class="btn sm primary" data-a="mqadd">'+libIc('plus')+' شارك رابط</button></div>'+(MQ.add?(cLoad()?mqForm():'<p class="small">سجّل دخول بحسابك أول لتشارك رابط.</p>'):'');
+  if(!cLoad())h+='<p class="muted small">سجّل دخول بحسابك لتشوف روابط البنك.</p>';
+  else if(MQ.err)h+='<p class="small">'+esc(MQ.err)+'</p>';
+  else if(!MQ.rows)h+='<p class="muted small">جاري التحميل...</p>';
+  else if(!rows.length)h+='<div class="empty">ما في روابط بهالفرع والمادة لسا. إذا لقيت أسئلة ضع دائرة على فيسبوك أو تلجرام، شاركها وكن الأول!</div>';
+  else h+=rows.map(mqItem).join('');
+  h+='</div>';
+  var s=MQ.sub||MQ.br;
+  h+='<div class="card stack"><h2>دوّر بنفسك: '+esc(s)+'</h2><div class="cbtns">'+libBtn('https://www.google.com/search?q='+encodeURIComponent(mqQ('')),'جوجل','primary')+libBtn('https://www.google.com/search?q='+encodeURIComponent(mqQ('site:facebook.com')),'فيسبوك')+libBtn('https://www.google.com/search?q='+encodeURIComponent(mqQ('site:t.me')),'تلجرام')+libBtn('https://www.youtube.com/results?search_query='+encodeURIComponent(mqQ('')),'يوتيوب')+'</div><p class="small muted" style="margin:0">الأزرار بتفتح بحث جاهز بالمادة اللي اخترتها. وإذا لقيت شي مفيد شاركه فوق.</p></div>';
+  h+='<div class="card stack"><h2>المواقع الرسمية</h2><div class="cbtns">'+libBtn('https://thanaweya.edu.ps/','بوابة التوجيهي (الوزارة)')+libBtn('https://www.moe.edu.ps/','وزارة التربية والتعليم')+'</div></div>';
+  if(MQ.adm&&MQ.pend&&MQ.pend.length)h+='<div class="card stack"><h2>بانتظار المراجعة ('+MQ.pend.length+')</h2>'+MQ.pend.map(function(p){return '<div class="stack" style="gap:6px;padding:8px 0;border-bottom:1px solid var(--line)"><div class="small muted">'+esc(p.nick||'طالب')+' · '+esc(p.branch)+' · '+esc(p.subject)+' · '+esc(mqKName(p.kind))+'</div><a href="'+esc(safeUrl(p.url))+'" target="_blank" rel="noopener"><b>'+esc(p.title)+'</b></a><div class="small muted" dir="ltr">'+esc(p.url)+'</div><div class="row"><button class="btn sm primary" data-a="mqadm" data-v="'+esc(p.id)+'|approved">انشر</button><button class="btn sm" data-a="mqadm" data-v="'+esc(p.id)+'|hidden">ارفض</button></div></div>'}).join('')+'</div>';
+  el.innerHTML=h}
+document.addEventListener('change',function(e){if(e.target.id==='mqBr'){MQ.br=e.target.value;MQ.sub='';var s=$('#mqSub');if(s)s.innerHTML=mqSubs(MQ.br).map(function(x){return '<option>'+esc(x)+'</option>'}).join('')}});
 
 /* ---------- لوحة التقدم ---------- */
 var BD={rows:null,err:'',sig:''};
@@ -2263,6 +2303,14 @@ function homeExtra(){
 var ACT={
  lbjoin:function(){S.lbOn=!S.lbOn;save();bdDraw();cStats(true).then(bdLoad).then(function(){if(view==='board')bdDraw()})},
  wadm:function(v){var a=v.split('|');cReq('POST','rpc/admin_set_status',{pid:a[0],st:a[1]},null,true).then(function(){toast(a[1]==='approved'?'تم النشر':'تم الرفض');return wallLoad()}).then(function(){wallRender()}).catch(function(){toast('تعذر التنفيذ')})},
+ mqbr:function(v){MQ.br=v;MQ.sub='';mqDraw()},
+ mqsub:function(v){MQ.sub=v;mqDraw()},
+ mqk:function(v){MQ.k=v;mqDraw()},
+ mqadd:function(){MQ.add=!MQ.add;mqDraw();if(MQ.add)setTimeout(function(){var u=$('#mqUrl');if(u)u.focus()},50)},
+ mqsave:function(v){var r=(MQ.rows||[]).filter(function(x){return x.id===v})[0];if(!r)return;var u=safeUrl(r.url);if(S.lib.some(function(x){return x.url===u})){toast('محفوظ عندك من قبل');return}
+  var now=Date.now();S.lib.unshift({id:uid(),sub:S.subjects.indexOf(r.subject)>=0?r.subject:(S.subjects[0]||''),type:r.kind==='solution'?'solutions':r.kind==='notes'?'dossiers':'exams',title:r.title,url:u,note:'من بنك ضع دائرة',ts:now,mt:now});save();toast('انحفظ بمكتبتك')},
+ mqrep:function(v){var s=cLoad();if(!s)return;if(!confirm('تبلّغ إن هالرابط مش شغال أو مش مناسب؟'))return;cReq('POST','link_reports',{link_id:v,user_id:s.uid},'return=minimal').then(function(){toast('وصل بلاغك، شكراً')}).catch(function(){toast('بلّغت عنه من قبل')})},
+ mqadm:function(v){var a=v.split('|');cReq('POST','rpc/admin_set_link_status',{lid:a[0],st:a[1]},null,true).then(function(){toast(a[1]==='approved'?'تم النشر':'تم الرفض');MQ.pend=(MQ.pend||[]).filter(function(x){return x.id!==a[0]});return mqLoad()}).then(function(){mqDraw()}).catch(function(){toast('تعذر التنفيذ')})},
  lsub:function(v){lib.sub=v;render_lib()},
  ltype:function(v){lib.type=v;render_lib()},
  lflt:function(v){lib.f=v;render_lib()},
@@ -2360,6 +2408,8 @@ var ACT={
  bkimp:function(){var tx=$('#bkTxt').value.trim(),f=$('#bkFile').files&&$('#bkFile').files[0];if(f){var r=new FileReader();r.onload=function(){bkImport(String(r.result))};r.readAsText(f)}else if(tx)bkImport(tx);else toast('الصق النص أو اختر ملف')}
 };
 var FORMS={
+ mqsend:function(){var s=cLoad();if(!s){toast('سجّل دخول أول');return}var u=safeUrl($('#mqUrl').value),t=$('#mqTitle').value.trim();if(!u){toast('الرابط مش صحيح');return}if(t.length<3){toast('اكتب عنوان أوضح');return}
+  var y=parseInt($('#mqYear').value,10);cReq('POST','shared_links',{user_id:s.uid,url:u,title:t,branch:$('#mqBr').value,subject:$('#mqSub').value,kind:$('#mqKind').value,year:y||null,status:'pending'},'return=minimal').then(function(){MQ.add=false;mqDraw();toast('وصل الرابط وبينراجع قبل النشر، شكراً لمشاركتك')}).catch(function(e){var m=String(e&&e.message||'');toast(m.indexOf('23505')>=0||m.indexOf('duplicate')>=0?'هالرابط مضاف قبل':m.indexOf('الحد اليومي')>=0?'وصلت الحد اليومي: ٥ روابط بس':'تعذر الإرسال، جرّب لاحقاً')})},
  libadd:function(){var u=safeUrl($('#lUrl').value),t=$('#lTitle').value.trim();if(!u){toast('الرابط مش صحيح');return}if(S.lib.length>=300){toast('مكتبتك امتلأت');return}
   if(S.lib.some(function(x){return x.url===u})){toast('هذا الرابط محفوظ من قبل');return}
   var ty=$('#lTyp').value||libDetect(u,t)||lib.type||'dossiers';if(!t)t=libHost(u)+' · '+libType(ty)[1];

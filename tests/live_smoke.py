@@ -41,6 +41,13 @@ with sync_playwright() as pw:
     # 3) دخول من جهاز ثاني
     c2=b.new_context(viewport={'width':390,'height':844});pg2=login(pw,c2,nick,pw1)
     check('الدخول من جهاز ثاني',pg2.is_visible('#v-home') or pg2.is_visible('#v-feat'))
+    # بنك ضع دائرة على السيرفر الحقيقي: التحميل + إرسال رابط (بينحذف مع الحساب التجريبي)
+    pg2.wait_for_timeout(1500);dismiss(pg2)
+    pg2.evaluate("(function(){var x=document.createElement('button');x.dataset.a='nav';x.dataset.v='mcq';document.body.appendChild(x);x.click();x.remove()})()");pg2.wait_for_timeout(3500)
+    check('بنك ضع دائرة تحمّل',pg2.is_visible('#v-mcq') and 'تعذر تحميل' not in pg2.inner_text('#v-mcq'),pg2.inner_text('#v-mcq')[:120])
+    pg2.click('#v-mcq [data-a=mqadd]');pg2.wait_for_timeout(300)
+    pg2.fill('#mqUrl','https://t.me/smoke_'+rnd(6));pg2.fill('#mqTitle','smoke test link');pg2.click('#v-mcq form button[type=submit]');pg2.wait_for_timeout(3000)
+    check('إرسال رابط للبنك نجح',pg2.locator('#mqUrl').count()==0,pg2.inner_text('#toast')[:80])
     c2.close()
     # 4) استرجاع بالرمز
     c3=b.new_context(viewport={'width':390,'height':844});pg3=c3.new_page();pg3.on('pageerror',lambda e:errs.append(str(e)))

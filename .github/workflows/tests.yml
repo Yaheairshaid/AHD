@@ -15,6 +15,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python tests/smoke_mock.py
+      - run: python tests/mcq_mock.py
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

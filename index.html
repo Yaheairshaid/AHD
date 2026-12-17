@@ -2452,7 +2452,7 @@ $('#recForm').addEventListener('submit',function(e){e.preventDefault();
   cMail(normNick(nick)).then(function(em){return fetch(CLOUD.url+'/functions/v1/reset-password',{method:'POST',headers:{'Content-Type':'application/json','apikey':CLOUD.key},body:JSON.stringify({email:em,code:code,password:pw})})})
    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
      if(r.ok&&j.ok){$('#recForm').hidden=true;$('#authForm').hidden=false;setAuthMode('login');$('#aNick').value=nick;$('#aPass').value=pw;toast('انغيّرت كلمة المرور. اضغط ادخل');return}
-     err.textContent=j.error==='locked'?'محاولات كثيرة. جرّب بعد نصف ساعة':j.error==='short'?'كلمة المرور قصيرة':'الاسم أو الرمز غلط'})})
+     err.textContent=r.status>=500?'السيرفر مشغول حالياً، جرّب بعد شوي':j.error==='locked'?'محاولات كثيرة. جرّب بعد نصف ساعة':j.error==='short'?'كلمة المرور قصيرة':'الاسم أو الرمز غلط'})})
    .catch(function(){err.textContent='تعذر الاتصال. تأكد من الإنترنت'}).then(function(){btn.disabled=false})});
 
 /* ---------- events ---------- */

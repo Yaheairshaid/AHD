@@ -1249,7 +1249,7 @@ function weakPw(pw,nick){var l=pw.toLowerCase();if(WEAKPW.indexOf(l)>=0)return t
 var REC_AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function recGen(){var a=new Uint8Array(12),s='';crypto.getRandomValues(a);for(var i=0;i<12;i++){s+=REC_AL.charAt(a[i]%REC_AL.length);if(i%4===3&&i<11)s+='-'}return s}
 function recSave(code){var s=cLoad();if(!s)return Promise.reject(new Error('nosess'));
-  return Promise.all([cMail(s.key),hashPw(code.replace(/-/g,''),'rec')]).then(function(r){return cReq('POST','recovery?on_conflict=user_id',{user_id:s.uid,email:r[0],code_hash:r[1],fails:0,locked_until:null,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',false)})}
+  return Promise.all([cMail(s.key),hashPw(code.replace(/-/g,''),'rec')]).then(function(r){return cReq('POST','recovery?on_conflict=user_id',{user_id:s.uid,email:r[0],code_hash:r[1],updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',false)})}
 function recMake(){var code=recGen();return recSave(code).then(function(){S.recSet=true;save();recShow(code)}).catch(function(){toast('تعذر حفظ الرمز. تأكد من الإنترنت وجرّب من الإعدادات')})}
 function recShow(code){
   if($('#recOv'))$('#recOv').remove();

@@ -34,7 +34,7 @@ try:
     pg.click('#iNo');pg.wait_for_timeout(900)
     check('نافذة التثبيت ظهرت',pg.locator('#instOv').count()==1)
     pg.click('#instLater');pg.wait_for_timeout(300)
-    check('القرآن بالرئيسية',pg.locator('#v-home [data-v=quran]').count()>=1)
+    check('القرآن بالرئيسية',pg.locator('#v-home .libhero', has_text='القرآن الكريم').count()==1)
     check('تحدي عهد',True)
     for _ in range(4): nav(pg,'timer');nav(pg,'home')
     nav(pg,'timer')

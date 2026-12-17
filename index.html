@@ -11,7 +11,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px)}html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px)}html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:6px 0}.pod{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 4px;border-radius:18px;background:var(--surface2);min-width:0}.pod b{overflow-wrap:anywhere;font-size:.95rem}.pod.p1{padding-bottom:22px;background:linear-gradient(180deg,#FFF3CF,var(--surface2))}.pod.p2{padding-bottom:14px}.pod.p3{padding-bottom:8px}.pod.me{outline:2px solid var(--accent)}.pod .shape{display:block;line-height:0}
+</style>
 <title>عهد التوجيهي</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&family=Amiri+Quran&display=swap">
 <style>
@@ -559,6 +560,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
     <section id="v-wall" class="view" hidden></section>
     <section id="v-board" class="view" hidden></section>
     <section id="v-mcq" class="view" hidden></section>
+    <section id="v-top" class="view" hidden></section>
     <section id="v-quran" class="view" hidden></section>
     <section id="v-breath" class="view" hidden></section>
     <section id="v-mood" class="view" hidden></section>
@@ -777,8 +779,8 @@ var AV=[
 var CITIES={'القدس':[31.7683,35.2137],'الخليل':[31.5326,35.0998],'بيت لحم':[31.7054,35.2024],'رام الله':[31.9038,35.2034],'نابلس':[32.2211,35.2544],'جنين':[32.4610,35.3000],'طولكرم':[32.3104,35.0286],'قلقيلية':[32.1892,34.9706],'سلفيت':[32.0852,35.1739],'طوباس':[32.3208,35.3693],'أريحا':[31.8667,35.4500],'غزة':[31.5017,34.4668],'خان يونس':[31.3462,34.3063],'رفح':[31.2968,34.2435],'دير البلح':[31.4167,34.3500],'عمّان':[31.9454,35.9284]};
 var METHODS={egypt:{n:'الهيئة المصرية العامة للمساحة',f:19.5,i:17.5},mwl:{n:'رابطة العالم الإسلامي',f:18,i:17},umm:{n:'أم القرى',f:18.5,im:90}};
 var PN=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-var TITLES={home:'',timer:'المؤقت',ahd:'عهدي اليومي',tasks:'المهام',comm:'المجتمع',oath:'الحلفان بالإنجاز',dream:'حلمي',coach:'المدرب الذكي',sim:'محاكاة الامتحان',draw:'السبورة',share:'بطاقة إنجازي',mem:'ذكرياتي',mist:'دفتر الأخطاء',cards:'بطاقات المراجعة',units:'تقدم المنهاج',marks:'علاماتي والمعدل',plan:'خطة المراجعة',sound:'أجواء وأصوات',wall:'المجتمع',board:'لوحة التقدم',quran:'القرآن الكريم',breath:'تنفّس وهدّي',mood:'مزاجي ونومي',room:'غرفة التركيز',guide:'دليل الامتحان',backup:'نسخة احتياطية',notes:'ملخصات وقوانين',week:'تقرير الأسبوع',more:'المزيد',sched:'الجدول الأسبوعي',exams:'جدول الامتحانات',prayer:'المواقيت والفجر',dua:'الأذكار والأدعية',books:'الكتب والمواد',tasbih:'المسبحة',set:'الإعدادات',feat:'خصّص ميزاتك',lib:'المكتبة',mcq:'بنك ضع دائرة'};
-var TABOF={home:'home',timer:'timer',ahd:'ahd',tasks:'tasks',comm:'comm',oath:'more',dream:'more',coach:'more',sim:'more',draw:'more',share:'more',mem:'more',mist:'more',cards:'more',units:'more',marks:'more',plan:'more',sound:'more',wall:'more',board:'more',quran:'more',breath:'more',mood:'more',room:'more',guide:'more',backup:'more',notes:'more',week:'more',more:'more',sched:'more',exams:'more',prayer:'more',dua:'more',books:'more',tasbih:'more',feat:'more',lib:'lib',mcq:'lib',set:''};
+var TITLES={home:'',timer:'المؤقت',ahd:'عهدي اليومي',tasks:'المهام',comm:'المجتمع',oath:'الحلفان بالإنجاز',dream:'حلمي',coach:'المدرب الذكي',sim:'محاكاة الامتحان',draw:'السبورة',share:'بطاقة إنجازي',mem:'ذكرياتي',mist:'دفتر الأخطاء',cards:'بطاقات المراجعة',units:'تقدم المنهاج',marks:'علاماتي والمعدل',plan:'خطة المراجعة',sound:'أجواء وأصوات',wall:'المجتمع',board:'لوحة التقدم',quran:'القرآن الكريم',breath:'تنفّس وهدّي',mood:'مزاجي ونومي',room:'غرفة التركيز',guide:'دليل الامتحان',backup:'نسخة احتياطية',notes:'ملخصات وقوانين',week:'تقرير الأسبوع',more:'المزيد',sched:'الجدول الأسبوعي',exams:'جدول الامتحانات',prayer:'المواقيت والفجر',dua:'الأذكار والأدعية',books:'الكتب والمواد',tasbih:'المسبحة',set:'الإعدادات',feat:'خصّص ميزاتك',lib:'المكتبة',mcq:'بنك ضع دائرة',top:'أوائل الطلاب'};
+var TABOF={home:'home',timer:'timer',ahd:'ahd',tasks:'tasks',comm:'comm',oath:'more',dream:'more',coach:'more',sim:'more',draw:'more',share:'more',mem:'more',mist:'more',cards:'more',units:'more',marks:'more',plan:'more',sound:'more',wall:'more',board:'more',quran:'more',breath:'more',mood:'more',room:'more',guide:'more',backup:'more',notes:'more',week:'more',more:'more',sched:'more',exams:'more',prayer:'more',dua:'more',books:'more',tasbih:'more',feat:'more',lib:'lib',mcq:'lib',top:'more',set:''};
 
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
@@ -957,7 +959,7 @@ function go(v){
   
   window.scrollTo(0,0);
 }
-function render(v){({home:function(){renderHome();$('#v-home').insertAdjacentHTML('afterbegin','<p class="credit">تطبيق من تطوير <b dir="ltr">Yahea Irshaid</b></p>');homeExtra();$('#v-home').insertAdjacentHTML('beforeend',sigHtml());liveDraw();liveLoad();if(dreamDue())setTimeout(dreamOverlay,400)},timer:function(){renderTimer();stuNowBox();if(S.dream.title)$('#v-timer').insertAdjacentHTML('afterbegin','<p class="small muted" style="margin:0 4px">حلمك: <b>'+esc(S.dream.title)+'</b>. كمّل.</p>');var rg=$('#v-timer .ring'),cd=rg&&rg.closest('.card');if(cd)cd.insertAdjacentHTML('afterend',gardenHtml());else $('#v-timer').insertAdjacentHTML('beforeend',gardenHtml());gardenCheck()},ahd:renderAhd,tasks:renderTasks,more:renderMore,feat:render_feat,lib:function(){if(libEl==='#v-books'){lib.type='';lib.sub=''}libEl='#v-lib';render_lib()},sched:renderSched,exams:renderExams,prayer:renderPrayer,dua:renderDua,books:renderBooks,tasbih:renderTasbih,comm:renderComm,oath:render_oath,dream:render_dream,coach:render_coach,sim:render_sim,draw:render_draw,share:render_share,mem:render_mem,mist:render_mist,cards:render_cards,units:render_units,marks:render_marks,plan:render_plan,sound:render_sound,wall:wallOpen,board:render_board,mcq:render_mcq,quran:render_quran,breath:render_breath,mood:render_mood,room:render_room,guide:render_guide,backup:render_backup,notes:render_notes,week:render_week,set:renderSet})[v||view]()}
+function render(v){({home:function(){renderHome();$('#v-home').insertAdjacentHTML('afterbegin','<p class="credit">تطبيق من تطوير <b dir="ltr">Yahea Irshaid</b></p>');homeExtra();$('#v-home').insertAdjacentHTML('beforeend',sigHtml());liveDraw();liveLoad();if(dreamDue())setTimeout(dreamOverlay,400)},timer:function(){renderTimer();stuNowBox();document.querySelectorAll('#v-timer #garden,#v-timer .dreamline').forEach(function(x){x.remove()});if(S.dream.title)$('#v-timer').insertAdjacentHTML('afterbegin','<p class="small muted dreamline" style="margin:0 4px">حلمك: <b>'+esc(S.dream.title)+'</b>. كمّل.</p>');var rg=$('#v-timer .ring'),cd=rg&&rg.closest('.card');if(cd)cd.insertAdjacentHTML('afterend',gardenHtml());else $('#v-timer').insertAdjacentHTML('beforeend',gardenHtml());gardenCheck()},ahd:renderAhd,tasks:renderTasks,more:renderMore,feat:render_feat,lib:function(){if(libEl==='#v-books'){lib.type='';lib.sub=''}libEl='#v-lib';render_lib()},sched:renderSched,exams:renderExams,prayer:renderPrayer,dua:renderDua,books:renderBooks,tasbih:renderTasbih,comm:renderComm,oath:render_oath,dream:render_dream,coach:render_coach,sim:render_sim,draw:render_draw,share:render_share,mem:render_mem,mist:render_mist,cards:render_cards,units:render_units,marks:render_marks,plan:render_plan,sound:render_sound,wall:wallOpen,board:render_board,mcq:render_mcq,top:render_top,quran:render_quran,breath:render_breath,mood:render_mood,room:render_room,guide:render_guide,backup:render_backup,notes:render_notes,week:render_week,set:renderSet})[v||view]()}
 function backBtn(){return '<button class="btn sm" data-a="nav" data-v="more" style="align-self:flex-start">رجوع</button>'}
 function flame(on,w){return '<svg class="flame '+(on?'on':'off')+'" width="'+w+'" height="'+Math.round(w*1.25)+'" viewBox="0 0 64 80" aria-hidden="true"><path class="fo" d="M32 3c5 15 21 23 21 43a21 21 0 01-42 0c0-9 4-15 9-19 0 7 3 11 6 12-3-15-1-27 6-36z"/><path class="fi" d="M32 40c3 7 10 10 10 19a10 10 0 01-20 0c0-5 3-8 5-10 0 3 1 5 3 6-1-6 0-11 2-15z"/></svg>'}
 function ring(p,size,inner){p=Math.max(0,Math.min(1,p));return '<div class="ring" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="'+(p*100).toFixed(1)+' 100"/></svg><div class="mid">'+inner+'</div></div>'}
@@ -1013,9 +1015,9 @@ function renderAhd(){
       if(d===k)c+=' today';
       cells+='<div class="'+c+'" aria-hidden="true"></div>'}
     var dayNo=Math.min(30,diffDays(st,k)+1);
-    h+='<div class="card stack"><div class="sec-title"><h2>تحدي الفجر ٣٠ يوم</h2><span class="small muted">'+(dayNo>0&&diffDays(st,k)<30?'اليوم '+dayNo+' من ٣٠':'انتهى التحدي')+'</span></div><div class="cgrid">'+cells+'</div><div class="legend"><span><i style="background:var(--primary)"></i>فجر منجز</span><span><i style="border:3px solid var(--accent)"></i>اليوم</span><span><i style="background:var(--surface2)"></i>فاتك</span><span><i style="border:1.5px solid var(--line)"></i>باقي</span></div><p class="small">'+dn+' يوم فجر من ٣٠.</p><button class="btn sm" data-a="restartCh" style="align-self:flex-start">إعادة التحدي من اليوم</button></div>';
+    h+='<div class="card stack"><div class="sec-title"><h2>تحدي عهد ٣٠ يوم</h2><span class="small muted">'+(dayNo>0&&diffDays(st,k)<30?'اليوم '+dayNo+' من ٣٠':'انتهى التحدي')+'</span></div><div class="cgrid">'+cells+'</div><div class="legend"><span><i style="background:var(--primary)"></i>فجر منجز</span><span><i style="border:3px solid var(--accent)"></i>اليوم</span><span><i style="background:var(--surface2)"></i>فاتك</span><span><i style="border:1.5px solid var(--line)"></i>باقي</span></div><p class="small">'+dn+' يوم فجر من ٣٠.</p><button class="btn sm" data-a="restartCh" style="align-self:flex-start">إعادة التحدي من اليوم</button></div>';
   }else{
-    h+='<div class="card stack"><h2>تحدي الفجر ٣٠ يوم</h2><p class="small muted">علّم على التزام الفجر كل يوم، وشوف كم يوم بتقدر تكمل من ٣٠.</p><button class="btn primary" data-a="restartCh">ابدأ التحدي اليوم</button></div>';
+    h+='<div class="card stack"><h2>تحدي عهد ٣٠ يوم</h2><p class="small muted">علّم على التزام الفجر كل يوم، وشوف كم يوم بتقدر تكمل من ٣٠.</p><button class="btn primary" data-a="restartCh">ابدأ التحدي اليوم</button></div>';
   }
   $('#v-ahd').innerHTML=h;
 }
@@ -1257,8 +1259,8 @@ var BD={rows:null,err:'',sig:''};
 var DAYN=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 function bdWeek(){var ws=dayAdd(dk(),-wIdx(new Date())),a=[];for(var i=0;i<7;i++){var k=dayAdd(ws,i),l=S.log[k];a.push({k:k,m:l?Math.round(Math.min(l.sec,36000)/60):0,by:l?l.by||{}:{}})}return {ws:ws,days:a}}
 function cStats(force){var s=cLoad();if(!s||!CUR||s.key!==CUR)return Promise.resolve();var w=bdWeek(),m=w.days.reduce(function(t,d){return t+d.m},0),st=streakInfo().n,nm=S.lbOn?String(S.user.name||'').trim().split(/\s+/)[0]:'';
-  var sig=[w.ws,m,st,!!S.lbOn,nm].join('|');if(!force&&sig===BD.sig)return Promise.resolve();
-  return cReq('POST','weekly_stats?on_conflict=user_id',{user_id:s.uid,week_start:w.ws,minutes:Math.min(m,10080),streak:Math.min(st,3650),nick:nm||null,joined:!!S.lbOn,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){BD.sig=sig}).catch(function(){})}
+  var pt=ptsTotal(),sig=[w.ws,m,st,!!S.lbOn,nm,pt].join('|');if(!force&&sig===BD.sig)return Promise.resolve();
+  return cReq('POST','weekly_stats?on_conflict=user_id',{user_id:s.uid,week_start:w.ws,minutes:Math.min(m,10080),streak:Math.min(st,3650),nick:nm||null,joined:!!S.lbOn,points:Math.min(pt,100000000),updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){BD.sig=sig}).catch(function(){})}
 function bdLoad(){if(!cLoad()){BD.rows=null;return Promise.resolve()}
   return cStats(true).then(function(){return cReq('POST','rpc/leaderboard',{},null,true)}).then(function(r){BD.rows=Array.isArray(r)?r:[];BD.err=''}).catch(function(){BD.err='تعذر تحميل الترتيب. تأكد من الإنترنت.'})}
 function render_board(){bdDraw();bdLoad().then(function(){if(view==='board')bdDraw()})}
@@ -1281,6 +1283,34 @@ function bdDraw(){
   h+='</div>';
   $('#v-board').innerHTML=h}
 
+/* ---------- نقاط الإنجاز وترتيب الأوائل ---------- */
+var PT={rows:null,err:''};
+function fajrDays(){var n=0,l=(S.pledge&&S.pledge.log)||{};for(var k in l)if(l[k]&&l[k].fajr)n++;return n}
+function ptsParts(){var t=S.tp||0,s=Math.floor(gSec()/300),f=fajrDays()*5;return {t:t,s:s,f:f,all:t+s+f}}
+function ptsTotal(){return ptsParts().all}
+function ptsLoad(){if(!cLoad()){PT.rows=null;return Promise.resolve()}
+  return cStats(true).then(function(){return cReq('POST','rpc/points_leaderboard',{},null,true)}).then(function(r){PT.rows=Array.isArray(r)?r:[];PT.err=''}).catch(function(){PT.err='تعذر تحميل الأوائل. تأكد من الإنترنت.'})}
+var PTS_SHAPE={
+ 1:'<svg viewBox="0 0 44 44" width="52" height="52" aria-hidden="true"><path d="M7 33L4 15l10 8 8-14 8 14 10-8-3 18z" fill="#F2B632" stroke="#B9831B" stroke-width="1.5" stroke-linejoin="round"/><rect x="7" y="34" width="30" height="5" rx="2.5" fill="#D99A1E"/><circle cx="22" cy="8" r="2.4" fill="#FFE08A"/></svg>',
+ 2:'<svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true"><polygon points="22,3 39,12.5 39,31.5 22,41 5,31.5 5,12.5" fill="#CBD2DE" stroke="#8C97A8" stroke-width="1.5"/><text x="22" y="29" text-anchor="middle" font-size="20" font-weight="700" fill="#4B5668">2</text></svg>',
+ 3:'<svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><path d="M22 3l16 6.5v11C38 31 31 38 22 41 13 38 6 31 6 20.5v-11z" fill="#D9A072" stroke="#98643A" stroke-width="1.5" stroke-linejoin="round"/><text x="22" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#6B3F1C">3</text></svg>'};
+function topDraw(){var el=$('#v-top');if(el)el.innerHTML='<button class="btn sm" data-a="nav" data-v="wall" style="align-self:flex-start">رجوع للمجتمع</button>'+ptsHtml()}
+function render_top(){topDraw();ptsLoad().then(function(){if(view==='top')topDraw()})}
+function ptsHtml(){
+  var p=ptsParts(),h='<div class="card stack"><h2>نقاطي</h2><div class="tstats"><div><b class="num">'+p.all+'</b><span>نقطة</span></div><div><b class="num">'+Math.round(p.t/10)+'</b><span>مهمة</span></div><div><b class="num">'+fajrDays()+'</b><span>يوم فجر</span></div></div>'+
+   '<p class="small muted" style="margin:0;line-height:1.8">+10 لكل مهمة تنجزها، +1 لكل ٥ دقائق مذاكرة، +٥ لكل يوم تلتزم فيه بالفجر بتحدي عهد.</p></div>';
+  h+='<div class="card stack"><h2>أوائل الطلاب</h2>';
+  if(!cLoad())return h+'<p class="muted small">سجّل دخول بحسابك لتشوف الأوائل.</p></div>';
+  h+='<label class="mrow" role="switch" aria-checked="'+!!S.lbOn+'" data-a="lbjoin" style="cursor:pointer"><span class="grow"><b>شاركني بالترتيب</b><span class="s">بيظهر اسمك الأول ونقاطك. بتقدر توقف بأي وقت.</span></span><span class="sw" aria-hidden="true"></span></label>';
+  if(PT.err)h+='<p class="small">'+esc(PT.err)+'</p>';
+  else if(!PT.rows)h+='<p class="muted small">جاري التحميل...</p>';
+  else if(!PT.rows.length)h+='<div class="empty">ما حد بالترتيب لسا. فعّل المشاركة وكن الأول!</div>';
+  else{
+    var top=PT.rows.slice(0,3),ord=[top[1],top[0],top[2]].filter(Boolean);
+    h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b><span class="num small">'+r.points+' نقطة</span></div>'}).join('')+'</div>';
+    h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b></span><b class="num">'+r.points+'</b></div>'}).join('')}
+  return h+'</div>'}
+
 /* ---------- كلمات مرور ضعيفة ---------- */
 var WEAKPW='123456 1234567 12345678 123456789 1234567890 111111 000000 123123 654321 121212 112233 123321 666666 888888 987654321 qwerty qwerty123 qwertyuiop password password1 passw0rd abc123 abcdef abcd1234 iloveyou admin letmein welcome palestine فلسطين 0567228921 tawjihi tawjihi2027 tawjihi2026'.split(' ');
 function weakPw(pw,nick){var l=pw.toLowerCase();if(WEAKPW.indexOf(l)>=0)return true;if(/^(.)\1+$/.test(pw))return true;if(nick&&l===String(nick).toLowerCase().replace(/\s+/g,''))return true;
@@ -1290,14 +1320,15 @@ var REC_AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function recGen(){var a=new Uint8Array(12),s='';crypto.getRandomValues(a);for(var i=0;i<12;i++){s+=REC_AL.charAt(a[i]%REC_AL.length);if(i%4===3&&i<11)s+='-'}return s}
 function recSave(code){var s=cLoad();if(!s)return Promise.reject(new Error('nosess'));
   return Promise.all([cMail(s.key),hashPw(code.replace(/-/g,''),'rec')]).then(function(r){return cReq('POST','recovery?on_conflict=user_id',{user_id:s.uid,email:r[0],code_hash:r[1],updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',false)})}
-function recMake(){var code=recGen();return recSave(code).then(function(){S.recSet=true;save();recShow(code)}).catch(function(){toast('تعذر حفظ الرمز. تأكد من الإنترنت وجرّب من الإعدادات')})}
+function postSignup(){setTimeout(function(){if(document.getElementById('introOv')||document.getElementById('instOv'))return;if(!S.introSeen)introOverlay(false);else if(!S.instSeen)instOverlay(false)},450)}
+function recMake(){var code=recGen();return recSave(code).then(function(){S.recSet=true;save();recShow(code)}).catch(function(){toast('تعذر حفظ الرمز. تأكد من الإنترنت وجرّب من الإعدادات');postSignup()})}
 function recShow(code){
   if($('#recOv'))$('#recOv').remove();
   var el=document.createElement('div');el.id='recOv';el.className='introov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','رمز استرجاع الحساب');
   el.innerHTML='<div class="ibox" style="text-align:center"><h2 style="margin:0 0 6px">رمز استرجاع حسابك</h2><p class="muted small" style="margin:0 0 12px;line-height:1.8">إذا نسيت كلمة المرور، هذا الرمز هو الطريقة الوحيدة لاسترجاع حسابك. بيظهر مرة وحدة بس، فاكتبه أو صوّر الشاشة واحفظه بمكان آمن، ولا تعطيه لأحد.</p><div dir="ltr" id="recCode" style="font:700 1.7rem/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:var(--surface2);border-radius:16px;padding:14px 8px;user-select:all">'+esc(code)+'</div><div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="recCp" style="flex:1">انسخ</button><button class="btn primary" id="recOk" style="flex:1">حفظته</button></div></div>';
   document.body.appendChild(el);
   $('#recCp').onclick=function(){try{navigator.clipboard.writeText(code).then(function(){toast('اننسخ الرمز')},function(){toast('انسخه يدوياً')})}catch(e){toast('انسخه يدوياً')}};
-  $('#recOk').onclick=function(){el.remove()}}
+  $('#recOk').onclick=function(){el.remove();postSignup()}}
 
 /* ---------- تثبيت التطبيق على الشاشة الرئيسية ---------- */
 var deferredInstall=null;
@@ -1886,7 +1917,7 @@ function wallRender(){
   if(WALL.mine.length)h+='<div class="card stack"><h2>آرائي</h2>'+WALL.mine.map(function(p){return '<div class="row" style="justify-content:space-between;gap:8px"><span class="small" style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(p.body)+'</span><span class="chip" style="min-height:26px;cursor:default">'+(p.status==='approved'?'منشور':p.status==='pending'?'قيد المراجعة':'مخفي')+'</span></div>'}).join('')+'</div>';
   if(WALL.adm&&WALL.pend&&WALL.pend.length)h+='<div class="card stack"><h2>بانتظار المراجعة ('+WALL.pend.length+')</h2>'+WALL.pend.map(function(p){return '<div class="stack" style="gap:6px;padding:8px 0;border-bottom:1px solid var(--line)"><div class="small muted">'+esc(p.nick||'طالب')+' · '+esc(catName(p.cat))+(p.reports>0?' · '+p.reports+' بلاغ':'')+'</div><p style="margin:0">'+esc(p.body)+'</p><div class="row"><button class="btn sm primary" data-a="wadm" data-v="'+p.id+'|approved">انشر</button><button class="btn sm" data-a="wadm" data-v="'+p.id+'|rejected">ارفض</button></div></div>'}).join('')+'</div>';
   if(WALL.err)h+='<p class="small">'+esc(WALL.err)+'</p>';
-  v.innerHTML=h;
+  v.innerHTML='<button class="card libhero" data-a="nav" data-v="top" style="margin-bottom:12px"><span class="grow"><b>أوائل الطلاب</b><span class="small muted" style="display:block">نقاطك على المهمات وترتيب الأوائل</span></span></button>'+h;
 }
 function wallPost(){
   var t=$('#wTxt').value.trim(),err=$('#wErr'),me=cLoad()&&cLoad().uid;err.textContent='';
@@ -1926,6 +1957,8 @@ function qSplit(n,arr){
   return {bis:'',ay:arr};
 }
 function qDef(){var q=S.quran||(S.quran={});if(!q.read)q.read={};if(!q.rec)q.rec='ar.alafasy';if(!q.fs)q.fs=1.7;return q}
+function qHero(){var q=qDef(),fri=new Date().getDay()===5,l=q.last,t=fri?'اليوم الجمعة: سورة الكهف':(l&&l.n?'كمّل قراءتك'+(Q.list&&Q.list[l.n-1]?' من '+Q.list[l.n-1].name:' من حيث وقفت'):'اقرأ واسمع القرآن');
+  return '<button class="card libhero" data-a="'+(fri?'qopen':'nav')+'" data-v="'+(fri?'18':'quran')+'"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6zM12 6v13"/></svg></span><span class="grow"><b>القرآن الكريم</b><span class="small muted" style="display:block">'+t+'</span></span></button>'}
 function qHome(){
   var q=qDef(),fri=new Date().getDay()===5,l=q.last,h='';
   h='<button class="card stack" data-a="'+(fri?'qopen':'nav')+'" data-v="'+(fri?'18':'quran')+'" style="text-align:start;cursor:pointer;border:0"><span class="label">القرآن الكريم</span><span style="font-family:var(--f-display);font-size:1.1rem">'+(fri?'اليوم الجمعة: سورة الكهف':(l&&l.n?'كمّل قراءتك'+(Q.list&&Q.list[l.n-1]?' من '+Q.list[l.n-1].name:' من حيث وقفت'):'اقرأ واسمع القرآن'))+'</span></button>';
@@ -2289,6 +2322,8 @@ function homeExtra(){
   var cr=$('#v-home .credit'),hero='<button class="card libhero" data-a="nav" data-v="lib"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3M20 5v13h-7"/></svg></span><span class="grow"><b>مكتبة التوجيهي</b><span class="small muted" style="display:block">كتب، ملازم، حلول، امتحانات وزارية وشروحات</span></span></button>';
   if(cLoad()&&!S.recSet)$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" data-a="recnew" style="margin-bottom:12px;border:1.5px solid var(--accent)"><span class="grow"><b>احمِ حسابك</b><span class="small muted" style="display:block">أنشئ رمز استرجاع لتسترجع حسابك إذا نسيت كلمة المرور</span></span></button>');
   if(fOn('wall'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" data-a="nav" data-v="wall" style="margin-bottom:12px"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="grow"><b>المجتمع</b><span class="small muted" style="display:block">شارك رأيك واقرأ آراء زملائك</span></span></button>');
+  if(fOn('quran'))hero=qHero()+hero;
+  hero+='<button class="card libhero" data-a="nav" data-v="top"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/></svg></span><span class="grow"><b>أوائل الطلاب</b><span class="small muted" style="display:block">نقاطك على المهمات والمذاكرة وترتيب الأوائل</span></span></button>';
   if(fOn('board'))hero+='<button class="card libhero" data-a="nav" data-v="board"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="grow"><b>لوحة التقدم</b><span class="small muted" style="display:block">تقدمك الأسبوعي وترتيب الدارسين</span></span></button>';
   if(cr)cr.insertAdjacentHTML('afterend',hero);else el.insertAdjacentHTML('afterbegin',hero);
   var q=QUOTES[Math.floor(Date.now()/864e5)%QUOTES.length],tn=0,td=0;S.subjects.forEach(function(s){var x=unitStats(s);tn+=x.n;td+=x.d});
@@ -2296,12 +2331,12 @@ function homeExtra(){
   var gh=gHours(),gst=GST[Math.floor(gh/12)%GST.length];
   function tile(id,label,val,sm){return fOn(id)?'<button class="card tile" data-a="nav" data-v="'+id+'" style="text-align:start;cursor:pointer;border:0"><span class="tt">'+label+'</span><div class="tv"'+(sm?' style="font-size:1rem"':'')+'>'+val+'</div></button>':''}
   var tiles=tile('cards','بطاقات مستحقة',due)+tile('mist','أخطاء مفتوحة',op)+tile('units','إنجاز المنهاج',(tn?Math.round(td/tn*100):0)+'%')+tile('plan','خطة اليوم','عرض الخطة',1);
-  el.insertAdjacentHTML('beforeend',(fOn('dream')?dreamHome():'')+(fOn('coach')?coachCompact():'')+(fOn('quran')?qHome():'')+'<button class="card stack" data-a="nav" data-v="timer" style="text-align:start;cursor:pointer;border:0"><span class="label">حديقتي · '+gst.n+'</span><span style="font-size:1.5rem;letter-spacing:2px">'+gst.e.slice(0,gh%12).join('')+'</span><span class="small muted">'+(gh%12)+' من 12 · كل ساعة مذاكرة بتزرع عنصر</span></button>'+(fOn('mem')?memHome():'')+(fOn('oath')?'<button class="card stack" data-a="nav" data-v="oath" style="text-align:start;cursor:pointer;border:0"><span class="label">الحلفان بالإنجاز</span><span style="font-family:var(--f-display);font-size:1.1rem">'+(S.oaths.length?'اسمع عهدك وكمّل':'سجّل صوتك بوعد تنجزه')+'</span></button>':'')+'<div class="card stack"><div class="label">كلمة اليوم</div><div style="font-family:var(--f-display);font-size:1.15rem;line-height:1.7">'+esc(q)+'</div></div>'+(tiles?'<div class="grid2">'+tiles+'</div>':''));
+  el.insertAdjacentHTML('beforeend',(fOn('dream')?dreamHome():'')+(fOn('coach')?coachCompact():'')+'<button class="card stack" data-a="nav" data-v="timer" style="text-align:start;cursor:pointer;border:0"><span class="label">حديقتي · '+gst.n+'</span><span style="font-size:1.5rem;letter-spacing:2px">'+gst.e.slice(0,gh%12).join('')+'</span><span class="small muted">'+(gh%12)+' من 12 · كل ساعة مذاكرة بتزرع عنصر</span></button>'+(fOn('mem')?memHome():'')+(fOn('oath')?'<button class="card stack" data-a="nav" data-v="oath" style="text-align:start;cursor:pointer;border:0"><span class="label">الحلفان بالإنجاز</span><span style="font-family:var(--f-display);font-size:1.1rem">'+(S.oaths.length?'اسمع عهدك وكمّل':'سجّل صوتك بوعد تنجزه')+'</span></button>':'')+'<div class="card stack"><div class="label">كلمة اليوم</div><div style="font-family:var(--f-display);font-size:1.15rem;line-height:1.7">'+esc(q)+'</div></div>'+(tiles?'<div class="grid2">'+tiles+'</div>':''));
 }
 
 /* --- actions & forms --- */
 var ACT={
- lbjoin:function(){S.lbOn=!S.lbOn;save();bdDraw();cStats(true).then(bdLoad).then(function(){if(view==='board')bdDraw()})},
+ lbjoin:function(){S.lbOn=!S.lbOn;save();bdDraw();if(view==='top')topDraw();cStats(true).then(bdLoad).then(function(){if(view==='board')bdDraw();return ptsLoad()}).then(function(){if(view==='top')topDraw()})},
  wadm:function(v){var a=v.split('|');cReq('POST','rpc/admin_set_status',{pid:a[0],st:a[1]},null,true).then(function(){toast(a[1]==='approved'?'تم النشر':'تم الرفض');return wallLoad()}).then(function(){wallRender()}).catch(function(){toast('تعذر التنفيذ')})},
  mqbr:function(v){MQ.br=v;MQ.sub='';mqDraw()},
  mqsub:function(v){MQ.sub=v;mqDraw()},
@@ -2497,7 +2532,7 @@ $('#authForm').addEventListener('submit',function(e){
       d.subjects=subjectsFor(stream,spec);d.timer.subject=d.subjects[0]||'';
       var s0=d.subjects[0],s1=d.subjects[1]||s0,ts=Date.now();
       d.tasks=[{id:uid(),text:'مراجعة ملخص آخر وحدة',subject:s0,done:false,ts:ts},{id:uid(),text:'حل ٣ أسئلة من دورات سابقة',subject:s1,done:false,ts:ts-1}];
-      cEnter(key,d);toast('أهلاً '+nick+'، الله يوفقك');featOnb=true;go('feat');recMake();
+      cEnter(key,d);toast('أهلاً '+nick+'، الله يوفقك');S.featSet=true;save();go('home');recMake();
     }).catch(authErr);
     return;
   }
@@ -2545,7 +2580,7 @@ document.addEventListener('click',function(e){
   else if(a==='tfinish')tfinish();
   else if(a==='tskip')tskip();
   else if(a==='filter'){filter=v;renderTasks()}
-  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));save();checkAch();renderTasks()}}
+  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));if(t.done&&!t.pd){t.pd=true;S.tp=(S.tp||0)+10;toast('+10 نقاط، ما شاء الله')}save();checkAch();renderTasks()}}
   else if(a==='del'){S.tasks=S.tasks.filter(function(x){return x.id!==v});save();renderTasks()}
   else if(a==='clearDone'){S.tasks=S.tasks.filter(function(x){return !x.done});save();renderTasks()}
   else if(a==='day'){selDay=+v;renderSched()}

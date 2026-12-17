@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     check('التسجيل نجح',pg.locator('#recCode').count()==1 or pg.is_visible('#v-feat'),err)
     code=pg.inner_text('#recCode') if pg.locator('#recCode').count() else ''
     check('رمز الاسترجاع صحيح الشكل',len(code)==14,code)
-    dismiss(pg);pg.click('#v-feat .btn.primary >> nth=0');pg.wait_for_timeout(1500);dismiss(pg)
+    dismiss(pg);pg.wait_for_timeout(1200);dismiss(pg);pg.wait_for_timeout(900);dismiss(pg)
     # 2) حفظ بالسيرفر
     tok=pg.evaluate("(function(){try{var k=Object.keys(localStorage).filter(function(x){return /cloud|sess/i.test(x)});for(var i=0;i<k.length;i++){var j=JSON.parse(localStorage[k[i]]);if(j&&j.tok)return j.tok+'|'+j.uid}}catch(e){}return ''})()")
     pg.wait_for_timeout(7000)

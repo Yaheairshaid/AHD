@@ -31,7 +31,7 @@ try:
     pg=ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('http://localhost:8791/index.html');pg.wait_for_timeout(2500)
     pg.fill('#aNick','اختبار');pg.fill('#aPass','Xk9-test-77');pg.click('#aGo');pg.wait_for_timeout(1500)
-    dismiss(pg);pg.click('#v-feat .btn.primary >> nth=0');pg.wait_for_timeout(1000);dismiss(pg)
+    dismiss(pg);pg.wait_for_timeout(900);dismiss(pg);pg.wait_for_timeout(700);dismiss(pg)
     pg.wait_for_timeout(1200);dismiss(pg);pg.wait_for_timeout(300)
     nav(pg,'lib')
     check('بطاقة البنك بالمكتبة',pg.locator('#v-lib [data-v=mcq]').count()==1)

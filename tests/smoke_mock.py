@@ -22,7 +22,7 @@ try:
     pg.goto('http://localhost:8790/index.html');pg.wait_for_timeout(2500)
     pg.fill('#aNick','اختبار');pg.fill('#aPass','Xk9-test-77');pg.click('#aGo');pg.wait_for_timeout(1500)
     check('رمز الاسترجاع ظهر',pg.locator('#recCode').count()==1)
-    dismiss(pg);pg.click('#v-feat .btn.primary >> nth=0');pg.wait_for_timeout(1000);dismiss(pg);pg.wait_for_timeout(300)
+    dismiss(pg);pg.wait_for_timeout(900);dismiss(pg);pg.wait_for_timeout(700);dismiss(pg);pg.wait_for_timeout(300)
     check('الرئيسية ظهرت',pg.is_visible('#v-home'))
     for v in ['timer','lib','mcq','board','wall','ahd','tasks','quran','more','set']:
         pg.evaluate("(v)=>{var x=document.createElement('button');x.dataset.a='nav';x.dataset.v=v;document.body.appendChild(x);x.click();x.remove()}",v);pg.wait_for_timeout(500)

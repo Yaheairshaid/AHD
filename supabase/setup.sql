@@ -55,3 +55,6 @@ grant execute on function public.studying_list() to authenticated;
 
 -- لوحة التقدم والإدارة (انظر migration weekly_board_and_admin)
 -- weekly_stats(user_id, week_start, minutes, streak, nick, joined) + leaderboard() + admins + is_admin() + admin_pending() + admin_set_status()
+
+-- رمز الاسترجاع و ping (انظر migration recovery_codes_and_ping) + Edge Function reset-password
+-- recovery(user_id, email, code_hash, fails, locked_until) ; public.ping()

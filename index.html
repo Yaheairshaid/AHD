@@ -447,8 +447,10 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
       <div id="aErr" class="err" role="alert"></div>
       <div id="aNewBox" class="stack" hidden><label class="f" for="aNewPass">كلمة مرور جديدة (٦ خانات على الأقل)<input id="aNewPass" type="password" autocomplete="new-password" placeholder="كلمة جديدة"></label></div>
       <button class="btn primary" type="submit" id="aGo">أنشئ الحساب</button>
-      <p class="small muted">حسابك محفوظ على السيرفر، وبتقدر تدخل من أي جهاز بنفس الاسم وكلمة المرور. ما في استرجاع لكلمة المرور، فاحفظها.</p>
+      <button type="button" class="btn sm" id="aForgot" data-a="recopen" hidden>نسيت كلمة المرور؟</button>
+      <p class="small muted">حسابك محفوظ على السيرفر، وبتقدر تدخل من أي جهاز بنفس الاسم وكلمة المرور. بعد التسجيل بتاخذ رمز استرجاع، احفظه لتسترجع حسابك إذا نسيت كلمة المرور.</p>
     </form>
+    <form id="recForm" class="stack" hidden autocomplete="off"><h2>استرجاع الحساب</h2><p class="small muted">اكتب اسمك ورمز الاسترجاع (١٢ خانة) اللي أخذته وقت التسجيل، واختر كلمة مرور جديدة.</p><label class="f" for="rNick">الاسم<input id="rNick" maxlength="30"></label><label class="f" for="rCode">رمز الاسترجاع<input id="rCode" dir="ltr" maxlength="20" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters"></label><label class="f" for="rPass">كلمة مرور جديدة (٦ خانات على الأقل)<input id="rPass" type="password" autocomplete="new-password"></label><div id="rErr" class="err" role="alert"></div><button class="btn primary" type="submit" id="rGo">غيّر كلمة المرور</button><button type="button" class="btn" data-a="recclose">رجوع</button><p class="small muted">ما عندك الرمز؟ تواصل معي: 0567228921</p></form>
   </div>
 </section>
 
@@ -1238,6 +1240,20 @@ function bdDraw(){
   }
   h+='</div>';
   $('#v-board').innerHTML=h}
+
+/* ---------- رمز استرجاع الحساب ---------- */
+var REC_AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function recGen(){var a=new Uint8Array(12),s='';crypto.getRandomValues(a);for(var i=0;i<12;i++){s+=REC_AL.charAt(a[i]%REC_AL.length);if(i%4===3&&i<11)s+='-'}return s}
+function recSave(code){var s=cLoad();if(!s)return Promise.reject(new Error('nosess'));
+  return Promise.all([cMail(s.key),hashPw(code.replace(/-/g,''),'rec')]).then(function(r){return cReq('POST','recovery?on_conflict=user_id',{user_id:s.uid,email:r[0],code_hash:r[1],fails:0,locked_until:null,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',false)})}
+function recMake(){var code=recGen();return recSave(code).then(function(){S.recSet=true;save();recShow(code)}).catch(function(){toast('تعذر حفظ الرمز. تأكد من الإنترنت وجرّب من الإعدادات')})}
+function recShow(code){
+  if($('#recOv'))$('#recOv').remove();
+  var el=document.createElement('div');el.id='recOv';el.className='introov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','رمز استرجاع الحساب');
+  el.innerHTML='<div class="ibox" style="text-align:center"><h2 style="margin:0 0 6px">رمز استرجاع حسابك</h2><p class="muted small" style="margin:0 0 12px;line-height:1.8">إذا نسيت كلمة المرور، هذا الرمز هو الطريقة الوحيدة لاسترجاع حسابك. بيظهر مرة وحدة بس، فاكتبه أو صوّر الشاشة واحفظه بمكان آمن، ولا تعطيه لأحد.</p><div dir="ltr" id="recCode" style="font:700 1.7rem/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:var(--surface2);border-radius:16px;padding:14px 8px;user-select:all">'+esc(code)+'</div><div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="recCp" style="flex:1">انسخ</button><button class="btn primary" id="recOk" style="flex:1">حفظته</button></div></div>';
+  document.body.appendChild(el);
+  $('#recCp').onclick=function(){try{navigator.clipboard.writeText(code).then(function(){toast('اننسخ الرمز')},function(){toast('انسخه يدوياً')})}catch(e){toast('انسخه يدوياً')}};
+  $('#recOk').onclick=function(){el.remove()}}
 
 /* ---------- فيديو تعريفي ---------- */
 function introOverlay(play){
@@ -2202,6 +2218,7 @@ function homeExtra(){
   var el=$('#v-home');if(!el)return;
   if(fOn('sound'))el.insertAdjacentHTML('afterbegin',fxHome());
   var cr=$('#v-home .credit'),hero='<button class="card libhero" data-a="nav" data-v="lib"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3M20 5v13h-7"/></svg></span><span class="grow"><b>مكتبة التوجيهي</b><span class="small muted" style="display:block">كتب، ملازم، حلول، امتحانات وزارية وشروحات</span></span></button>';
+  if(cLoad()&&!S.recSet)$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" data-a="recnew" style="margin-bottom:12px;border:1.5px solid var(--accent)"><span class="grow"><b>احمِ حسابك</b><span class="small muted" style="display:block">أنشئ رمز استرجاع لتسترجع حسابك إذا نسيت كلمة المرور</span></span></button>');
   if(fOn('wall'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" data-a="nav" data-v="wall" style="margin-bottom:12px"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="grow"><b>المجتمع</b><span class="small muted" style="display:block">شارك رأيك واقرأ آراء زملائك</span></span></button>');
   if(fOn('board'))hero+='<button class="card libhero" data-a="nav" data-v="board"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="grow"><b>لوحة التقدم</b><span class="small muted" style="display:block">تقدمك الأسبوعي وترتيب الدارسين</span></span></button>';
   if(cr)cr.insertAdjacentHTML('afterend',hero);else el.insertAdjacentHTML('afterbegin',hero);
@@ -2230,6 +2247,9 @@ var ACT={
  fpre:function(v){fSet(v==='all'?'all':v==='study'?FP_STUDY:v==='soul'?FP_SOUL:[]);save();applyFeats();render_feat()},
  fdone:function(){var w=featOnb;featOnb=false;S.featSet=true;save();applyFeats();go(w?'home':'more');if(w&&!S.introSeen)setTimeout(function(){introOverlay(false)},500)},
  intro:function(){introOverlay(true)},
+ recnew:function(){if(S.recSet&&!confirm('بينلغي الرمز القديم ويصير الجديد هو الصالح. تكمل؟'))return;recMake()},
+ recopen:function(){$('#authForm').hidden=true;$('#recForm').hidden=false;$('#rNick').value=$('#aNick').value;$('#rErr').textContent=''},
+ recclose:function(){$('#recForm').hidden=true;$('#authForm').hidden=false},
  fx:function(v){fxSet(v)},
  wnew:function(v){WALL.newCat=v;WALL.draft=(($('#wTxt')||{}).value)||WALL.draft;wallRender()},
  wfilter:function(v){WALL.cat=v;WALL.draft=(($('#wTxt')||{}).value)||WALL.draft;wallRender()},
@@ -2334,7 +2354,7 @@ document.addEventListener('change',function(e){var el=e.target;
 document.addEventListener('input',function(e){if(e.target.id==='sVol'){snd.vol=e.target.value/100;if(snd.gain)snd.gain.gain.value=snd.vol*(snd.mul||.5)}});
 
 /* ---------- settings ---------- */
-function renderSet(){if(!$('#sIntro'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sIntro" class="mrow" data-a="intro" style="margin-top:10px"><span class="grow"><b>فيديو تعريفي بالتطبيق</b><span class="s">الشخصية «عهد» تشرح لك كل ميزة (5 دقائق)</span></span></button>');if(!$('#sUid')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<p id="sUid" class="small muted" style="text-align:center;user-select:all">معرّف الحساب: <span dir="ltr">'+esc(cLoad().uid)+'</span></p>');if(!$('#v-set .sig'))$('#v-set').insertAdjacentHTML('beforeend',sigHtml());
+function renderSet(){if(!$('#sRec')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<button id="sRec" class="mrow" data-a="recnew" style="margin-top:10px"><span class="grow"><b>رمز استرجاع الحساب</b><span class="s">'+(S.recSet?'أنشئ رمزاً جديداً (يلغي القديم)':'لسا ما أنشأت رمز. أنشئه لتسترجع حسابك إذا نسيت كلمة المرور')+'</span></span></button>');if(!$('#sIntro'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sIntro" class="mrow" data-a="intro" style="margin-top:10px"><span class="grow"><b>فيديو تعريفي بالتطبيق</b><span class="s">الشخصية «عهد» تشرح لك كل ميزة (5 دقائق)</span></span></button>');if(!$('#sUid')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<p id="sUid" class="small muted" style="text-align:center;user-select:all">معرّف الحساب: <span dir="ltr">'+esc(cLoad().uid)+'</span></p>');if(!$('#v-set .sig'))$('#v-set').insertAdjacentHTML('beforeend',sigHtml());
   $('#sName').value=S.user.name;$('#sShow').checked=!S.hideStudy;$('#sGoal').value=S.goalMin;$('#sTheme').value=S.theme;
   $('#sAv').innerHTML=avGrid(S.avatar,S.photo);$('#sSkins').innerHTML=skGrid(S.skin);
   $('#sSubs').innerHTML=S.subjects.map(function(s,i){return '<span class="chip">'+dot(s)+esc(s)+' <button class="x" style="min-width:30px;min-height:30px" data-a="rmsub" data-v="'+i+'" aria-label="حذف '+esc(s)+'">×</button></span>'}).join('')||'<span class="muted small">ما في مواد</span>';
@@ -2352,7 +2372,7 @@ function setAuthMode(m){
   authMode=m;
   $$('#authForm .seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===m)});
   $('#signupOnly').hidden=(m!=='signup');
-  $('#aGo').textContent=m==='signup'?'أنشئ الحساب':'ادخل';
+  $('#aGo').textContent=m==='signup'?'أنشئ الحساب':'ادخل';$('#aForgot').hidden=(m==='signup');
   $('#aPass').setAttribute('autocomplete',m==='signup'?'new-password':'current-password');
   $('#aErr').textContent='';
 }
@@ -2396,7 +2416,7 @@ $('#authForm').addEventListener('submit',function(e){
       d.subjects=subjectsFor(stream,spec);d.timer.subject=d.subjects[0]||'';
       var s0=d.subjects[0],s1=d.subjects[1]||s0,ts=Date.now();
       d.tasks=[{id:uid(),text:'مراجعة ملخص آخر وحدة',subject:s0,done:false,ts:ts},{id:uid(),text:'حل ٣ أسئلة من دورات سابقة',subject:s1,done:false,ts:ts-1}];
-      cEnter(key,d);toast('أهلاً '+nick+'، الله يوفقك');featOnb=true;go('feat');
+      cEnter(key,d);toast('أهلاً '+nick+'، الله يوفقك');featOnb=true;go('feat');recMake();
     }).catch(authErr);
     return;
   }
@@ -2418,6 +2438,17 @@ $('#authForm').addEventListener('submit',function(e){
     });
   });
 });
+
+$('#recForm').addEventListener('submit',function(e){e.preventDefault();
+  var nick=$('#rNick').value.trim().replace(/\s+/g,' '),code=$('#rCode').value,pw=$('#rPass').value,err=$('#rErr'),btn=$('#rGo');err.textContent='';
+  if(nick.length<2||code.replace(/[^A-Za-z0-9]/g,'').length<8){err.textContent='اكتب اسمك ورمز الاسترجاع';return}
+  if(pw.length<6){err.textContent='كلمة المرور ٦ خانات على الأقل';return}
+  btn.disabled=true;
+  cMail(normNick(nick)).then(function(em){return fetch(CLOUD.url+'/functions/v1/reset-password',{method:'POST',headers:{'Content-Type':'application/json','apikey':CLOUD.key},body:JSON.stringify({email:em,code:code,password:pw})})})
+   .then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+     if(r.ok&&j.ok){$('#recForm').hidden=true;$('#authForm').hidden=false;setAuthMode('login');$('#aNick').value=nick;$('#aPass').value=pw;toast('انغيّرت كلمة المرور. اضغط ادخل');return}
+     err.textContent=j.error==='locked'?'محاولات كثيرة. جرّب بعد نصف ساعة':j.error==='short'?'كلمة المرور قصيرة':'الاسم أو الرمز غلط'})})
+   .catch(function(){err.textContent='تعذر الاتصال. تأكد من الإنترنت'}).then(function(){btn.disabled=false})});
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){

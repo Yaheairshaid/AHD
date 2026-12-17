@@ -1,0 +1,15 @@
+name: keepalive
+# يمنع إيقاف مشروع Supabase المجاني بسبب عدم النشاط: يطلب دالة ping كل 3 أيام.
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          curl -fsS -X POST "https://rtzpkzjubwkcpllildms.supabase.co/rest/v1/rpc/ping" \
+            -H "apikey: sb_publishable_iIr7vKv7O70DEC6_rHj4Sw_ng_zigG6" \
+            -H "Content-Type: application/json" -d '{}'

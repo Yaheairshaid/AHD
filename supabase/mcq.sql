@@ -5,3 +5,5 @@
 -- مهم: GRANT صريح لـ authenticated و service_role (المشاريع الجديدة ما بتمنحها تلقائياً)
 
 -- نقاط الإنجاز: عمود points بجدول weekly_stats + دالة points_leaderboard() (migration: points_leaderboard)
+
+-- إشعارات التذكير: push_subs + push_config + push_save/push_off + cron كل ٥ دقائق + دالة push (migration: push_notifications)

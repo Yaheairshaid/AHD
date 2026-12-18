@@ -617,15 +617,16 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
 var AK='ahd-accounts-v1', SK='ahd-session-v1', DK='ahd-data-v1-', MIN_STREAK=1200, CUR=null;
 var DAYS=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 var SHORT=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'];
-var CORE=['اللغة العربية 1','اللغة العربية 2','اللغة الإنجليزية','التربية الإسلامية'];
+var CORE=['اللغة العربية','اللغة الإنجليزية','التربية الإسلامية'];
+var VOC=['اللغة العربية (مهني)','اللغة الإنجليزية','التربية الإسلامية','الرياضيات','التكنولوجيا'];
 var BRANCHES={
- 'علمي':{subs:['الرياضيات 1','الرياضيات 2','الفيزياء','الكيمياء','العلوم الحياتية'].concat(CORE,['التكنولوجيا'])},
- 'أدبي':{subs:CORE.concat(['التاريخ','الجغرافيا','الثقافة العلمية','الرياضيات','التكنولوجيا'])},
- 'صناعي':{subs:['اللغة العربية','اللغة الإنجليزية','التربية الإسلامية','الرياضيات','الفيزياء','التكنولوجيا'],specs:['تقنيات الصوت وتطبيقاته','الحجر والرخام','الاتصالات','كهرباء استعمال','الإلكترونيات الصناعية','صيانة أجهزة الحاسوب','صيانة الآلات الصناعية','صيانة الآلات المكتبية','تكنولوجيا المصاعد','كهرباء السيارات','تكنولوجيا المباني الذكية','الطاقة المتجددة','ميكانيك السيارات','ميكاترونيكس السيارات','التكييف والتبريد','التمديدات الصحية والتدفئة المركزية','تجليس السيارات ودهانها','البناء والمساحة','النجارة','التنجيد الفني والديكور','التصميم الداخلي والديكور','التصميم الجرافيكي','تطبيقات الهواتف المحمولة','تطوير تطبيقات الويب']},
+ 'علمي':{subs:['الرياضيات','الفيزياء','الكيمياء','العلوم الحياتية'].concat(CORE,['التكنولوجيا'])},
+ 'أدبي':{subs:['اللغة العربية','اللغة العربية (أدب)','اللغة الإنجليزية','اللغة الإنجليزية (أدب)','التربية الإسلامية','التاريخ','الجغرافيا','الثقافة العامة','الرياضيات','التكنولوجيا']},
+ 'صناعي':{subs:['اللغة العربية (مهني)','اللغة الإنجليزية','التربية الإسلامية','الرياضيات','الفيزياء','التكنولوجيا'],specs:['تقنيات الصوت وتطبيقاته','الحجر والرخام','الاتصالات','كهرباء استعمال','الإلكترونيات الصناعية','صيانة أجهزة الحاسوب','صيانة الآلات الصناعية','صيانة الآلات المكتبية','تكنولوجيا المصاعد','كهرباء السيارات','تكنولوجيا المباني الذكية','الطاقة المتجددة','ميكانيك السيارات','أوتوميكاترونكس','التكييف والتبريد','التمديدات الصحية والتدفئة المركزية','تجليس السيارات ودهانها','البناء والمساحة','النجارة','التنجيد الفني والديكور','التصميم الداخلي والديكور','التصميم الجرافيكي','تطبيقات الهواتف المحمولة','تطوير تطبيقات الويب','اللحام وتشكيل المعادن','الخراطة وتشكيل المعادن','الرسم الصناعي']},
  'تجاري':{subs:CORE.concat(['الرياضيات','التكنولوجيا','المحاسبة','الإدارة والاقتصاد','المشاريع الصغيرة'])},
- 'زراعي':{subs:CORE.concat(['الرياضيات','العلوم الحياتية','التكنولوجيا']),specs:['العلوم الزراعية (إنتاج نباتي)','العلوم الزراعية (إنتاج حيواني)']},
- 'شرعي':{subs:CORE.concat(['الفقه','التفسير والحديث','التكنولوجيا'])},
- 'فندقي وتجميل وأزياء':{subs:CORE.concat(['الرياضيات','التكنولوجيا']),specs:['العلوم الفندقية','التجميل','الأزياء وتصميم الملابس']}
+ 'زراعي':{subs:['اللغة العربية (مهني)','اللغة الإنجليزية','التربية الإسلامية','الرياضيات','الكيمياء','العلوم الحياتية','التكنولوجيا'],specs:['العلوم الزراعية (إنتاج نباتي)','العلوم الزراعية (إنتاج حيواني)']},
+ 'شرعي':{subs:['اللغة العربية','اللغة العربية (أدب)','اللغة الإنجليزية','الفقه','الحديث الشريف وعلومه','القرآن الكريم وعلومه','التاريخ','الرياضيات','التكنولوجيا']},
+ 'فندقي وتجميل وأزياء':{subs:['اللغة العربية (مهني)','اللغة الإنجليزية','التربية الإسلامية','الرياضيات','التكنولوجيا'],specs:['العلوم الفندقية','التجميل','الأزياء وتصميم الملابس','الاقتصاد المنزلي']}
 };
 var ADHKAR={
  morning:[
@@ -1223,8 +1224,9 @@ var MQ={br:'',sub:'',k:'',rows:null,err:'',add:false,adm:false,pend:null};
 function mqSubs(br){var b=BRANCHES[br]||BRANCHES['علمي'],l=b.subs.concat(b.specs||[]);return l.filter(function(x,i){return l.indexOf(x)===i})}
 function mqKName(k){var r=MQK.filter(function(x){return x[0]===k})[0];return r?r[1]:''}
 function mqQ(site){var s=MQ.sub||MQ.br;return ((site?site+' ':'')+'ضع دائرة '+s+' توجيهي '+libYear()+(MQ.sub?' '+MQ.br:'')).replace(/\s+/g,' ').trim()}
+function mqSeed(){if(MQ.seed)return Promise.resolve();return fetch('bank-seed.json').then(function(r){return r.json()}).then(function(a){MQ.seed=a.map(function(x,i){x.id='s'+i;x.nick='عهد التوجيهي';return x})}).catch(function(){MQ.seed=[]})}
 function mqLoad(){if(!cLoad()){MQ.rows=null;return Promise.resolve()}
-  return cReq('GET','shared_links?status=eq.approved&select=id,nick,url,title,branch,subject,kind,year,created_at&order=created_at.desc&limit=400',null,null,false).then(function(r){MQ.rows=Array.isArray(r)?r:[];MQ.err=''}).catch(function(){MQ.err='تعذر تحميل البنك. تأكد من الإنترنت.'})}
+  return mqSeed().then(function(){return cReq('GET','shared_links?status=eq.approved&select=id,nick,url,title,branch,subject,kind,year,created_at&order=created_at.desc&limit=400',null,null,false)}).then(function(r){MQ.rows=Array.isArray(r)?r:[];MQ.err=''}).catch(function(){MQ.err='تعذر تحميل البنك. تأكد من الإنترنت.'})}
 function render_mcq(){if(!MQ.br)MQ.br=(S.user&&BRANCHES[S.user.stream])?S.user.stream:'علمي';mqDraw();
   mqLoad().then(function(){if(view==='mcq')mqDraw()});
   if(cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){MQ.adm=a===true;if(!MQ.adm)return;return cReq('POST','rpc/admin_pending_links',{},null,true).then(function(r){MQ.pend=r||[];if(view==='mcq')mqDraw()})}).catch(function(){})}
@@ -1236,7 +1238,7 @@ function mqForm(){var br=MQ.br,yr=libYear();
    '<div class="grid2"><label class="f" for="mqKind">النوع<select id="mqKind">'+MQK.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('')+'</select></label><label class="f" for="mqYear">السنة<select id="mqYear"><option value="">غير محددة</option>'+[yr,yr-1,yr-2,yr-3,yr-4].map(function(y){return '<option>'+y+'</option>'}).join('')+'</select></label></div>'+
    '<p class="small muted" style="margin:0">شارك روابط الأسئلة والحلول اللي بتلاقيها فقط، ما ترفع محتوى. كل رابط بينراجع قبل ما ينشر.</p><div class="row"><button class="btn primary" type="submit">أرسل للمراجعة</button><button class="btn" type="button" data-a="mqadd">إلغاء</button></div></form>'}
 function mqDraw(){var el=$('#v-mcq');if(!el)return;
-  var subs=mqSubs(MQ.br),rows=(MQ.rows||[]).filter(function(r){return r.branch===MQ.br&&(!MQ.sub||r.subject===MQ.sub||r.subject==='كل المواد')&&(!MQ.k||r.kind===MQ.k)});
+  var subs=mqSubs(MQ.br),rows=(MQ.rows?MQ.rows.concat(MQ.seed||[]):[]).filter(function(r){return r.branch===MQ.br&&(!MQ.sub||r.subject===MQ.sub||r.subject==='كل المواد')&&(!MQ.k||r.kind===MQ.k)});
   var h='<button class="btn sm" data-a="nav" data-v="lib" style="align-self:flex-start">رجوع للمكتبة</button>'+
    '<div class="card stack"><h2>بنك ضع دائرة</h2><p class="small muted" style="margin:0;line-height:1.8">أسئلة الاختيار من متعدد وامتحانات وحلول لكل الفروع، يجمعها الطلاب وبتنراجع قبل النشر.</p>'+
    '<div class="chips">'+Object.keys(BRANCHES).map(function(x){return '<button class="chip" data-a="mqbr" data-v="'+esc(x)+'" aria-pressed="'+(x===MQ.br)+'">'+esc(x)+'</button>'}).join('')+'</div>'+
@@ -1247,7 +1249,7 @@ function mqDraw(){var el=$('#v-mcq');if(!el)return;
   else if(MQ.err)h+='<p class="small">'+esc(MQ.err)+'</p>';
   else if(!MQ.rows)h+='<p class="muted small">جاري التحميل...</p>';
   else if(!rows.length)h+='<div class="empty">ما في روابط بهالفرع والمادة لسا. إذا لقيت أسئلة ضع دائرة على فيسبوك أو تلجرام، شاركها وكن الأول!</div>';
-  else h+=rows.map(mqItem).join('');
+  else{var lim=MQ.lim||40,seenU={};h+=rows.filter(function(r){var k=r.url+'|'+r.subject;if(seenU[k])return false;seenU[k]=1;return true}).slice(0,lim).map(mqItem).join('');if(rows.length>lim)h+='<button class="btn" data-a="mqmore">اعرض المزيد</button>'}
   h+='</div>';
   var s=MQ.sub||MQ.br;
   h+='<div class="card stack"><h2>دوّر بنفسك: '+esc(s)+'</h2><div class="cbtns">'+libBtn('https://www.google.com/search?q='+encodeURIComponent(mqQ('')),'جوجل','primary')+libBtn('https://www.google.com/search?q='+encodeURIComponent(mqQ('site:facebook.com')),'فيسبوك')+libBtn('https://www.google.com/search?q='+encodeURIComponent(mqQ('site:t.me')),'تلجرام')+libBtn('https://www.youtube.com/results?search_query='+encodeURIComponent(mqQ('')),'يوتيوب')+'</div><p class="small muted" style="margin:0">الأزرار بتفتح بحث جاهز بالمادة اللي اخترتها. وإذا لقيت شي مفيد شاركه فوق.</p></div>';
@@ -2414,9 +2416,9 @@ function homeExtra(){
 var ACT={
  lbjoin:function(){S.lbOn=!S.lbOn;save();bdDraw();if(view==='top')topDraw();cStats(true).then(bdLoad).then(function(){if(view==='board')bdDraw();return ptsLoad()}).then(function(){if(view==='top')topDraw()})},
  wadm:function(v){var a=v.split('|');cReq('POST','rpc/admin_set_status',{pid:a[0],st:a[1]},null,true).then(function(){toast(a[1]==='approved'?'تم النشر':'تم الرفض');return wallLoad()}).then(function(){wallRender()}).catch(function(){toast('تعذر التنفيذ')})},
- mqbr:function(v){MQ.br=v;MQ.sub='';mqDraw()},
- mqsub:function(v){MQ.sub=v;mqDraw()},
- mqk:function(v){MQ.k=v;mqDraw()},
+ mqbr:function(v){MQ.br=v;MQ.sub='';MQ.lim=40;mqDraw()},
+ mqsub:function(v){MQ.sub=v;MQ.lim=40;mqDraw()},mqmore:function(){MQ.lim=(MQ.lim||40)+40;mqDraw()},
+ mqk:function(v){MQ.k=v;MQ.lim=40;mqDraw()},
  mqadd:function(){MQ.add=!MQ.add;mqDraw();if(MQ.add)setTimeout(function(){var u=$('#mqUrl');if(u)u.focus()},50)},
  mqsave:function(v){var r=(MQ.rows||[]).filter(function(x){return x.id===v})[0];if(!r)return;var u=safeUrl(r.url);if(S.lib.some(function(x){return x.url===u})){toast('محفوظ عندك من قبل');return}
   var now=Date.now();S.lib.unshift({id:uid(),sub:S.subjects.indexOf(r.subject)>=0?r.subject:(S.subjects[0]||''),type:r.kind==='solution'?'solutions':r.kind==='notes'?'dossiers':'exams',title:r.title,url:u,note:'من بنك ضع دائرة',ts:now,mt:now});save();toast('انحفظ بمكتبتك')},

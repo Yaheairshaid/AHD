@@ -1202,6 +1202,18 @@ function libAddHtml(){var tp=lib.type||'dossiers';
    '<div class="grid2"><label class="f" for="lSub">المادة<select id="lSub">'+S.subjects.map(function(x){return '<option'+(x===(lib.sub||S.subjects[0])?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label><label class="f" for="lTyp">النوع<select id="lTyp"><option value="">اكتشف تلقائياً</option>'+LIBT.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===lib.type?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label></div>'+
    '<label class="f" for="lNote">ملاحظة (اختياري)<input id="lNote" maxlength="120" placeholder="مثلاً: صفحة 12 للحل"></label><div class="row"><button class="btn primary" type="submit">احفظ</button><button class="btn" type="button" data-a="ladd">إلغاء</button></div></form>'}
 function libList(){var el=$('#lList');if(el)el.innerHTML=libListHtml();var st=$('#lStats');if(st)st.innerHTML=libStats()}
+function libBank(sub){var x=String(sub||'').replace(/^تخصص /,'').replace(/^(علم الصناعة|التدريب العملي|الرسم الصناعي) /,'').replace(/^اللغة العربية [12]$/,'اللغة العربية').replace(/^الرياضيات [12]$/,'الرياضيات');return x}
+var LKT={mcq:'exams',exam:'exams',solution:'solutions',notes:'dossiers'};
+function libSharedRows(){var br=(S.user&&BRANCHES[S.user.stream])?S.user.stream:'علمي',sub=lib.sub?libBank(lib.sub):'',seen={};
+  return (MQ.rows||[]).concat(MQ.seed||[]).filter(function(r){if(r.branch!==br)return false;if(sub&&r.subject!==sub&&r.subject!=='كل المواد')return false;if(lib.type&&LKT[r.kind]!==lib.type)return false;
+    var q=lib.q.trim();if(q&&qNorm((r.title+' '+r.subject).toLowerCase()).indexOf(qNorm(q.toLowerCase()))<0)return false;
+    var k=r.url+'|'+r.subject;if(seen[k])return false;seen[k]=1;return !!safeUrl(r.url)})}
+function libSharedHtml(){if(!MQ.seed)return '<p class="muted small">جاري تحميل المصادر الجاهزة...</p>';
+  var r=libSharedRows(),lim=lib.slim||30;
+  if(!r.length)return '<div class="empty">ما في مصادر جاهزة بهالفلتر. جرّب «كل المواد» أو «كل الأنواع».</div>';
+  return '<div class="small muted">'+r.length+' مصدر جاهز لفرعك</div>'+r.slice(0,lim).map(function(x){var u=safeUrl(x.url),sv=S.lib.some(function(y){return y.url===u});
+    return '<div class="lit"><span class="mi"><svg class="i" viewBox="0 0 24 24">'+libType(LKT[x.kind]||'exams')[2]+'</svg></span><div class="grow"><a href="'+esc(u)+'" target="_blank" rel="noopener"><b>'+esc(x.title)+'</b></a><div class="small muted"><span dir="ltr">'+esc(libHost(u))+'</span> · '+esc(x.subject)+'</div></div><div class="lacts"><button class="ib'+(sv?' on':'')+'" data-a="lshadd" data-v="'+esc(x.id)+'" aria-label="احفظ بمكتبتي" aria-pressed="'+sv+'">'+libIc('star')+'</button></div></div>'}).join('')+(r.length>lim?'<button class="btn" data-a="lshmore">اعرض المزيد</button>':'')}
+function libShared(){var el=$('#lShared');if(el)el.innerHTML=libSharedHtml()}
 function render_lib(){
   if(S.subjects.indexOf(lib.sub)<0)lib.sub='';
   var last=S.lib.filter(function(i){return i.opened}).sort(function(a,b){return b.opened-a.opened})[0],bk=libEl==='#v-books';
@@ -1212,10 +1224,10 @@ function render_lib(){
   if(last&&!lib.q)h+='<a class="card lcont lopen" data-id="'+last.id+'" href="'+esc(last.url)+'" target="_blank" rel="noopener"><span class="small muted">كمّل من حيث وقفت</span><b>'+esc(last.title)+'</b></a>';
   h+='<div class="card stack"><div class="row" style="justify-content:space-between"><h2 style="margin:0">مكتبتي</h2><button class="btn sm primary" data-a="ladd">'+libIc('plus')+' أضف مصدر</button></div>'+(lib.add?libAddHtml():'')+'<div id="lStats" class="stack" style="gap:6px">'+libStats()+'</div>'+
     '<div class="chips"><button class="chip" data-a="lflt" data-v="all" aria-pressed="'+(lib.f==='all')+'">الكل</button><button class="chip" data-a="lflt" data-v="fav" aria-pressed="'+(lib.f==='fav')+'">المفضلة</button><button class="chip" data-a="lflt" data-v="todo" aria-pressed="'+(lib.f==='todo')+'">للدراسة</button><button class="chip" data-a="lflt" data-v="done" aria-pressed="'+(lib.f==='done')+'">المدروسة</button><button class="chip" data-a="lsort" aria-label="ترتيب">'+(lib.sort==='az'?'أ-ي':'الأحدث')+'</button></div><div id="lList">'+libListHtml()+'</div></div>'+
-    '<div class="card stack"><div class="row" style="justify-content:space-between"><h2 style="margin:0">دوّر على مصادر</h2><button class="btn sm" data-a="lfind" aria-expanded="'+!!lib.find+'">'+(lib.find?'إخفاء':'عرض')+'</button></div><div id="lFind" class="stack" '+(lib.find||lib.q?'':'hidden')+'>'+libFindHtml()+'</div></div>';
-  var el=$(libEl);el.innerHTML=h}
+    (bk?'':'<div class="card stack"><h2 style="margin:0">مصادر جاهزة لفرعك</h2><p class="small muted" style="margin:0">امتحانات وزارية وروابط مرتبة حسب فرعك والمادة اللي مختارها فوق. النجمة بتحفظ المصدر بمكتبتك.</p><div id="lShared" class="stack">'+libSharedHtml()+'</div></div>')+'<div class="card stack"><div class="row" style="justify-content:space-between"><h2 style="margin:0">دوّر على مصادر</h2><button class="btn sm" data-a="lfind" aria-expanded="'+!!lib.find+'">'+(lib.find?'إخفاء':'عرض')+'</button></div><div id="lFind" class="stack" '+(lib.find||lib.q?'':'hidden')+'>'+libFindHtml()+'</div></div>';
+  var el=$(libEl);el.innerHTML=h;if(!bk&&!MQ.seed)mqSeed().then(function(){if(view==='lib')libShared()})}
 function renderBooks(){libEl='#v-books';lib.type='books';lib.sub='';render_lib()}
-document.addEventListener('input',function(e){if(e.target.id==='lq'){lib.q=e.target.value;libList();var f=$('#lFind');if(f){f.innerHTML=libFindHtml();f.hidden=!(lib.find||lib.q)}}});
+document.addEventListener('input',function(e){if(e.target.id==='lq'){lib.q=e.target.value;libList();libShared();var f=$('#lFind');if(f){f.innerHTML=libFindHtml();f.hidden=!(lib.find||lib.q)}}});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.lopen');if(!a)return;var it=S.lib.filter(function(x){return x.id===a.dataset.id})[0];if(it){it.opened=Date.now();save()}},true);
 
 /* ---------- بنك ضع دائرة ---------- */
@@ -2424,8 +2436,8 @@ var ACT={
   var now=Date.now();S.lib.unshift({id:uid(),sub:S.subjects.indexOf(r.subject)>=0?r.subject:(S.subjects[0]||''),type:r.kind==='solution'?'solutions':r.kind==='notes'?'dossiers':'exams',title:r.title,url:u,note:'من بنك ضع دائرة',ts:now,mt:now});save();toast('انحفظ بمكتبتك')},
  mqrep:function(v){var s=cLoad();if(!s)return;if(!confirm('تبلّغ إن هالرابط مش شغال أو مش مناسب؟'))return;cReq('POST','link_reports',{link_id:v,user_id:s.uid},'return=minimal').then(function(){toast('وصل بلاغك، شكراً')}).catch(function(){toast('بلّغت عنه من قبل')})},
  mqadm:function(v){var a=v.split('|');cReq('POST','rpc/admin_set_link_status',{lid:a[0],st:a[1]},null,true).then(function(){toast(a[1]==='approved'?'تم النشر':'تم الرفض');MQ.pend=(MQ.pend||[]).filter(function(x){return x.id!==a[0]});return mqLoad()}).then(function(){mqDraw()}).catch(function(){toast('تعذر التنفيذ')})},
- lsub:function(v){lib.sub=v;render_lib()},
- ltype:function(v){lib.type=v;render_lib()},
+ lsub:function(v){lib.sub=v;lib.slim=30;render_lib()},lshmore:function(){lib.slim=(lib.slim||30)+30;libShared()},lshadd:function(v){var r=(MQ.rows||[]).concat(MQ.seed||[]).filter(function(x){return x.id===v})[0];if(!r)return;var u=safeUrl(r.url);var i=S.lib.findIndex(function(y){return y.url===u});if(i>=0){S.lib.splice(i,1);save();libShared();toast('انشال من مكتبتك');return}if(S.lib.length>=300){toast('مكتبتك امتلأت');return}var now=Date.now(),sb=S.subjects.indexOf(r.subject)>=0?r.subject:(lib.sub||S.subjects[0]||'');S.lib.unshift({id:uid(),sub:sb,type:LKT[r.kind]||'exams',title:r.title,url:u,note:'',ts:now,mt:now});save();libShared();toast('انحفظ بمكتبتك')},
+ ltype:function(v){lib.type=v;lib.slim=30;render_lib()},
  lflt:function(v){lib.f=v;render_lib()},
  lsort:function(){lib.sort=lib.sort==='az'?'new':'az';render_lib()},
  lfind:function(){lib.find=!lib.find;render_lib()},

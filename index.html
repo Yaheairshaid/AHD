@@ -512,6 +512,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
       </div>
       <div class="chips presets" id="tPresets" role="group" aria-label="فترات جاهزة"></div>
       <label class="f" for="tSubject">المادة<select id="tSubject"></select></label>
+      <label class="mrow" id="tLockRow" role="switch" aria-checked="false" data-a="tlockopt" style="cursor:pointer"><span class="grow"><b>وضع التركيز (قفل)</b><span class="s">لما تبدأ جلسة تركيز بتنقفل الشاشة لحد ما تخلص، وغيابك بينحسب</span></span><span class="sw" aria-hidden="true"></span></label>
       <details class="card" id="pSet">
         <summary>تخصيص الأوقات</summary>
         <div class="grid2" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
@@ -1073,7 +1074,7 @@ function tmSys(ti,bd){try{if(typeof Notification==='undefined'||Notification.per
 var tpSig='';
 function timerPush(force){
   if(!(S.push&&S.push.on)||S.push.tm===false||typeof Notification==='undefined'||Notification.permission!=='granted'||!pushSupported()||!cLoad())return;
-  var t=T(),lk=S.lock&&lkLeft()>0,on=!!(lk||(t.running&&t.mode==='pomo')),at=null,bd='';
+  var t=T(),lk=S.lock&&!S.lock.pomo&&lkLeft()>0,on=!!(lk||(t.running&&t.mode==='pomo')),at=null,bd='';
   if(lk){at=new Date(Math.round((S.lock.end+1500)/2000)*2000).toISOString();bd='خلص قفل التركيز. برافو، افتح التطبيق لتشوف وقتك'}
   else if(on){var rem=phaseLen()-elapsed();at=new Date(Math.round((Date.now()+Math.max(0,rem)*1000+1500)/2000)*2000).toISOString();
     bd=t.phase==='focus'?'انتهت جلسة التركيز. خذ راحة '+(S.pomos%4===3?S.pset.long:S.pset.short)+' دقايق':'انتهت الراحة. يلا نرجع نركز'}
@@ -1082,14 +1083,14 @@ function timerPush(force){
 var wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null})}).catch(function(){})}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
-function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn()}save();updateTimer();liveKick()}
+function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
 function tfinish(){setTimeout(liveKick,50);var t=T();if(t.mode==='free'||t.phase==='focus')credit(elapsed());t.phase='focus';t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer();if(view==='home')renderHome()}
 function nextPhase(){var t=T();return t.phase==='focus'?(S.pomos%4===0&&S.pomos>0?'long':'short'):'focus'}
 function tskip(){setTimeout(liveKick,50);var t=T();if(t.mode!=='pomo')return;if(t.phase==='focus')credit(elapsed());t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function completePhase(){
-  var t=T(),wasFocus=t.phase==='focus',late0=elapsed()-phaseLen();
-  if(wasFocus){credit(phaseLen());S.pomos++;var k=dk(),l=S.log[k]||(S.log[k]={sec:0,by:{},p:0});l.p=(l.p||0)+1}
+  var t=T(),wasFocus=t.phase==='focus',late0=elapsed()-phaseLen(),ded=(S.lock&&S.lock.pomo)?lkFinishPomo():0;
+  if(wasFocus){credit(Math.max(0,phaseLen()-ded));S.pomos++;var k=dk(),l=S.log[k]||(S.log[k]={sec:0,by:{},p:0});l.p=(l.p||0)+1}
   t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();
   var late=late0,ti=wasFocus?'انتهت جلسة التركيز':'انتهت الراحة',bd=wasFocus?'برافو! خذ راحة '+(t.phase==='long'?S.pset.long:S.pset.short)+' دقايق':'يلا نرجع نركز',nx=wasFocus?'ابدأ الراحة':'ابدأ التركيز';
   timerPush(true);
@@ -1116,6 +1117,7 @@ function updateTimer(){
   $('#tMsg').textContent=msg;
   var go=$('#tGo');go.innerHTML=run?PL_PAUSE:PL_PLAY;go.setAttribute('aria-label',run?'إيقاف مؤقت':(el>0?'أكمل':'ابدأ'));
   $('#tPresets').innerHTML=tPresetsHtml();
+  var lr=$('#tLockRow');if(lr){lr.hidden=!isP;lr.setAttribute('aria-checked',!!S.pset.lock)}
   var l=L(dk()),gp=S.goalMin?Math.min(100,Math.round(l.sec/60/S.goalMin*100)):0;
   $('#tToday').innerHTML='<div><b class="num">'+fmt(l.sec)+'</b><span>مذاكرة اليوم</span></div><div><b class="num">'+(l.p||0)+'</b><span>جلسات اليوم</span></div><div><b class="num">'+gp+'%</b><span>من هدفك</span></div>';
 }
@@ -2205,7 +2207,7 @@ function lkUi(){
   var o=document.getElementById('frOv');if(o)o.remove();
   var L=S.lock;if(!L)return;
   var d=document.createElement('div');d.className='fr';d.id='frOv';d.dataset.lock='1';
-  d.innerHTML='<div class="small" style="opacity:.8">'+esc(L.sub||'مذاكرة')+' · قفل التركيز</div><div class="frt" id="frT">'+lkFmt(lkLeft())+'</div>'+
+  d.innerHTML='<div class="small" style="opacity:.8">'+esc(L.sub||'مذاكرة')+(L.pomo?' · جلسة تركيز':' · قفل التركيز')+'</div><div class="frt" id="frT">'+lkFmt(lkLeft())+'</div>'+
    '<div class="small" style="opacity:.85">مقفول لحد <b>'+lkClock(L.end)+'</b></div>'+
    (S.dream&&S.dream.title?'<div style="opacity:.85">حلمك: <b>'+esc(S.dream.title)+'</b></div>':'')+
    (S.avg?'<div style="opacity:.85">معدل أحلامك: <b>'+S.avg.toFixed(1)+'%</b></div>':'')+
@@ -2225,15 +2227,28 @@ function lkStart(){
   if(S.lock)return;
   if(T().running){toast('المؤقت شغّال، وقّفه أول');return}
   var sel=$('#rSub'),mn=+(($('#rLen')||{}).value||45);
-  S.lock={sub:sel?sel.value:(S.subjects[0]||''),start:Date.now(),end:Date.now()+mn*60000,away:0,out:0,hid:0};
-  unlockAudio();wakeOn();
+  lkBegin({sub:sel?sel.value:(S.subjects[0]||''),start:Date.now(),end:Date.now()+mn*60000,away:0,out:0,hid:0});
+}
+function lkBegin(L){
+  S.lock=L;unlockAudio();wakeOn();
   try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})}catch(e){}
   try{history.pushState({lk:1},'')}catch(e){}
   if((S.fx||'none')==='none'){S.fx='stars';fxApply('stars');if(S.fxLink!==false&&snd.kind==='off')sndStart('night',true)}
   save();lkUi();timerPush(true);
 }
+function lkFinishPomo(){
+  var L=S.lock;if(!L)return 0;var now=Math.min(Date.now(),L.end);if(L.hid){L.away+=Math.max(0,now-L.hid);L.hid=0}
+  var ded=Math.round(L.away/1000);clearInterval(FR.lkIv);FR.lkIv=0;S.lock=null;
+  var o=document.getElementById('frOv');if(o)o.remove();try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+  return ded}
 function lkEnd(early){
   var L=S.lock;if(!L)return;
+  if(L.pomo){var t=T();
+    if(!early){if(t.running)completePhase();else lkFinishPomo();return}
+    var now=Math.min(Date.now(),L.end);if(L.hid){L.away+=Math.max(0,now-L.hid);L.hid=0}
+    var aw=Math.round(L.away/1000);lkFinishPomo();
+    if(t.running&&t.startedAt)t.startedAt+=Math.min(aw,Math.floor(elapsed()))*1000;
+    tfinish();timerPush(true);toast('خرجت قبل الوقت. انحفظ اللي درسته');return}
   var now=Math.min(Date.now(),L.end);
   if(L.hid){L.away+=Math.max(0,now-L.hid);L.hid=0}
   var tot=Math.max(0,Math.round((now-L.start)/1000)),aw=Math.min(tot,Math.round(L.away/1000)),cr=Math.max(0,tot-aw);
@@ -2788,6 +2803,7 @@ var ACT={
  roomgo:function(){roomOpen()},
  roomend:function(){roomEnd()},
  roomlock:function(){lkStart()},
+ tlockopt:function(){S.pset.lock=!S.pset.lock;save();updateTimer();toast(S.pset.lock?'وضع التركيز شغّال: الجلسة الجاية بتقفل الشاشة':'وضع التركيز مطفي')},
  qopen:function(v){go('quran');qOpen(+v)},
  qback:function(){Q.n=0;render_quran()},
  qretry:function(){Q.err='';if(Q.n)qOpen(Q.n);else render_quran()},

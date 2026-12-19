@@ -86,7 +86,7 @@ try:
     clk(pg,'#petPanel [data-a=petgo][data-v=quran]')
     check('الاختصار بيفتح القرآن وبيسكّر اللوحة',pg.locator('#v-quran').is_visible() and pg.locator('#petPanel').is_hidden())
     nav(pg,'home')
-    check('خيار ديني ودنياي بأول الرئيسية',pg.evaluate("document.querySelector('#v-home').firstElementChild.id")=='hub' and pg.locator('#hub .hubb').count()==4)
+    check('خيار ديني ودنياي تحت معدل الأحلام',pg.evaluate("document.querySelector('#v-home').children[1].id")=='hub' and pg.locator('#hub .hubb').count()==4)
     clk(pg,'#hub [data-a=hubdua]')
     check('أذكار الصباح/المساء تفتح',pg.locator('#v-dua').is_visible())
     nav(pg,'home');clk(pg,'#hub [data-v=tasbih]')

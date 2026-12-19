@@ -30,7 +30,7 @@ try:
     y=today.year+(1 if today>datetime.date(today.year,6,30) else 0);exp=(datetime.date(y,6,30)-today).days
     check('الافتراضي 30/6 وتقديري',('تقديري' in t0) and str(exp) in t0 and '30/6/%d'%y in t0)
     check('رسالة تحفيزية',pg.locator('#jmsg').count()==1 and len(pg.inner_text('#jmsg'))>10)
-    check('الرحلة أول بطاقة فوق المجتمع',pg.evaluate("document.querySelector('#v-home').firstElementChild.id")=='journey')
+    check('الرحلة أول بطاقة فوق المجتمع',pg.evaluate("document.querySelector('#v-home').children[1].id")=='journey')
     pg.click('#journey [data-a=jedit]');pg.wait_for_timeout(300)
     pg.fill('#jEnd',d(100));pg.click('#journey button[type=submit]');pg.wait_for_timeout(600)
     t=pg.inner_text('#journey')

@@ -18,7 +18,7 @@
 .pw.sm .pi,.pw.sm .pst{display:none}.pw.joy img{animation:pjoy .7s ease}
 @keyframes pbr{50%{transform:scale(1.02,1.03)}}@keyframes ptw{0%,100%{transform:scale(.4);opacity:.4}50%{transform:scale(1);opacity:1}}@keyframes pjoy{30%{transform:translateY(-12px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
 #petWrap{position:fixed;inset-inline-start:max(10px,env(safe-area-inset-left,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}#petWrap[hidden]{display:none}#petWrap>*{pointer-events:auto}
-#petBtn{background:var(--surface,#fff);border:2px solid var(--accent,#2f7d57);border-radius:20px;padding:6px 8px 4px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.16);line-height:0;min-width:58px}
+#petBtn{background:none;border:0;border-radius:0;padding:2px;cursor:pointer;box-shadow:none;line-height:0;min-width:58px;-webkit-tap-highlight-color:transparent}#petBtn img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.28))}.petsh img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
 #petSay{max-width:230px;background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:14px 14px 14px 4px;padding:8px 11px;font-size:.82rem;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.14)}#petSay[hidden],#petPanel[hidden]{display:none}
 #petPanel{width:min(320px,calc(100vw - 24px));max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .pt{display:flex;gap:10px;align-items:center;background:var(--surface2,#f3f3f3);border:0;border-radius:10px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer;text-align:start;width:100%}.pt i{width:18px;height:18px;border-radius:5px;border:2px solid var(--accent,#2f7d57);flex:none}
@@ -826,7 +826,7 @@ function getAcc(){try{return JSON.parse(lsGet(AK))||{}}catch(e){return {}}}
 function setAcc(a){return lsSet(AK,JSON.stringify(a))}
 function normNick(n){return String(n).trim().replace(/\s+/g,' ').toLowerCase()}
 function loadUser(k){try{var r=lsGet(DK+k);if(r){var o=JSON.parse(r),d=defaults();for(var x in o)d[x]=o[x];if(!d.pledge||!d.pledge.items)d.pledge=defaults().pledge;if(!d.exams)d.exams={};if(!Array.isArray(d.lib))d.lib=[];return d}}catch(e){}return defaults()}
-function save(){if(CUR){S._ts=Date.now();lsSet(DK+CUR,JSON.stringify(S));cSched();if(typeof petDraw==='function')petDraw()}}
+function save(){if(CUR){S._ts=Date.now();lsSet(DK+CUR,JSON.stringify(S));cSched();if(typeof petDraw==='function')petDraw();if(typeof pushState2==='function')pushState2()}}
 /* ---------- cloud accounts: Supabase Auth + user_data/presence (RLS) ---------- */
 var CLOUD={url:'https://rtzpkzjubwkcpllildms.supabase.co',key:'sb_publishable_iIr7vKv7O70DEC6_rHj4Sw_ng_zigG6'};
 var CSK='ahd-cloud-v1';
@@ -1296,7 +1296,7 @@ function petPanel(){var p=$('#petPanel');if(!p)return;var ts=S.tasks.filter(func
 function petDraw(){var w=$('#petWrap');
  if(!w){w=document.createElement('div');w.id='petWrap';w.innerHTML='<div id="petPanel" class="card" hidden></div><div id="petSay" hidden></div><button id="petBtn" aria-label="رفيقي" aria-expanded="false"></button>';document.body.appendChild(w)}
  var on=CUR&&S.pet&&petD(S.pet)&&S.petOn!==false&&view!=='pet';w.hidden=!on;if(!on){PET.open=false;return}
- var k=petLv(),b=$('#petBtn'),key=S.pet+k;if(b.dataset.k!==key){b.innerHTML=petHtml(S.pet,k,58,'sm');b.dataset.k=key}
+ var k=petLv(),b=$('#petBtn'),key=S.pet+k;if(b.dataset.k!==key){b.innerHTML=petHtml(S.pet,k,78,'sm');b.dataset.k=key}
  $('#petPanel').hidden=!PET.open;b.setAttribute('aria-expanded',PET.open);if(PET.open)petPanel()}
 function petTick(){if(!CUR||!S.pet||S.petOn===false||PET.open||view==='pet')return;var L=petLines();petSay(L[PET.n++%L.length])}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#petBtn');if(b){PET.open=!PET.open;$('#petSay').hidden=true;petDraw()}});
@@ -1414,6 +1414,13 @@ function pushU8(b){var p='='.repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,'+').
 function pushT(){return (S.push&&S.push.t)||'18:00'}
 function pushMin(){var p=pushT().split(':');return (+p[0]||0)*60+(+p[1]||0)}
 function pushRpc(sub,en){var j=sub.toJSON(),k=j.keys||{};return cReq('POST','rpc/push_save',{ep:j.endpoint,p1:k.p256dh,au:k.auth,tz:-new Date().getTimezoneOffset(),rm:pushMin(),en:en!==false,nk:S.user?S.user.name:''},null,false)}
+function pushTimes(){var o={},c=new Date();for(var i=0;i<3;i++){var d=new Date(c.getFullYear(),c.getMonth(),c.getDate()+i,12),t;try{t=dayTimes(d)}catch(e){continue}var k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),r={};['fajr','dhuhr','asr','maghrib','isha'].forEach(function(n){r[n]=Math.round(t[n]*60)});o[k]=r}return o}
+function pushTasks(){var o=S.tasks.filter(function(t){return !t.done});return {n:o.length,t:o.slice(0,3).map(function(t){return t.text}).join(' · ')}}
+var pushSig='';
+function pushState(force){if(!(S.push&&S.push.on)||!pushSupported()||!cLoad()||Notification.permission!=='granted')return;
+  var tk=pushTasks(),pt=pushTimes(),po={prayer:S.push.pr!==false,tasks:S.push.tk!==false},sig=JSON.stringify([tk,pt,po]);if(!force&&sig===pushSig)return;pushSig=sig;
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub)return cReq('POST','rpc/push_state',{ep:sub.endpoint,pt:pt,po:po,tt:tk.t,tn:tk.n},null,false)}).catch(function(){pushSig=''})}
+var pushTm=0;function pushState2(){clearTimeout(pushTm);pushTm=setTimeout(function(){pushState(false)},4000)}
 function pushHint(){var pf=typeof instPlatform==='function'?instPlatform():'';
   if(String(pf).indexOf('ios')===0&&!isStandalone())return 'ثبّت التطبيق على الشاشة الرئيسية أول، لأن الآيفون بيسمح بالإشعارات للتطبيق المثبّت بس.';
   if(!pushSupported())return 'متصفحك ما بدعم الإشعارات. جرّب كروم على الأندرويد.';
@@ -1421,18 +1428,18 @@ function pushHint(){var pf=typeof instPlatform==='function'?instPlatform():'';
 function pushCardHtml(){var on=!!(S.push&&S.push.on),hint=pushHint();
   return '<h2>إشعارات التذكير</h2><p class="small muted" style="margin:0;line-height:1.8">تذكير يومي بالمذاكرة بوقت بتختاره، حتى لو التطبيق مسكّر.</p>'+
    '<label class="mrow" role="switch" aria-checked="'+on+'" data-a="pushtog" style="cursor:pointer"><span class="grow"><b>ذكّرني بالمذاكرة كل يوم</b><span class="s">'+(hint&&!on?esc(hint):on?'مفعّلة':'غير مفعّلة')+'</span></span><span class="sw" aria-hidden="true"></span></label>'+
-   '<label class="f" for="pushT">وقت التذكير<input id="pushT" type="time" value="'+esc(pushT())+'"></label>'+(on?'<button class="btn" data-a="pushtest">جرّب إشعار الآن</button>':'')}
+   '<label class="f" for="pushT">وقت التذكير<input id="pushT" type="time" value="'+esc(pushT())+'"></label>'+(on?'<label class="mrow" role="switch" aria-checked="'+(S.push.pr!==false)+'" data-a="pushpr" style="cursor:pointer"><span class="grow"><b>ذكّرني بأوقات الصلاة</b><span class="s">إشعار عند كل أذان حسب مدينتك بالإعدادات</span></span><span class="sw" aria-hidden="true"></span></label><label class="mrow" role="switch" aria-checked="'+(S.push.tk!==false)+'" data-a="pushtk" style="cursor:pointer"><span class="grow"><b>ذكّرني بمهامي</b><span class="s">بالصباح وبعد العصر، بأسماء المهام اللي عليك</span></span><span class="sw" aria-hidden="true"></span></label>':'')+(on?'<button class="btn" data-a="pushtest">جرّب إشعار الآن</button>':'')}
 function pushDraw(){var el=$('#sPush');if(el)el.innerHTML=pushCardHtml()}
 function pushInsert(){var v=$('#v-set');if(!v)return;if(!$('#sPush'))v.insertAdjacentHTML('beforeend','<div id="sPush" class="card stack" style="margin-top:10px"></div>');pushDraw()}
 function pushEnable(){var hint=pushHint();if(hint){toast(hint);return Promise.resolve(false)}
   if(!cLoad()){toast('سجّل دخول بحسابك أول');return Promise.resolve(false)}
   return Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('perm');return navigator.serviceWorker.ready}).then(function(reg){
     return fetch(CLOUD.url+'/functions/v1/push/pubkey').then(function(r){return r.json()}).then(function(j){if(!j.pub)throw new Error('nokey');return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushU8(j.pub)})})})
-  }).then(function(sub){return pushRpc(sub,true)}).then(function(){S.push={on:true,t:pushT()};save();toast('تم تفعيل الإشعارات');return true}).catch(function(e){toast(e&&e.message==='perm'?'ما انسمح بالإشعارات':'تعذر تفعيل الإشعارات، جرّب لاحقاً');return false})}
+  }).then(function(sub){return pushRpc(sub,true)}).then(function(){S.push={on:true,t:pushT()};save();pushState(true);toast('تم تفعيل الإشعارات');return true}).catch(function(e){toast(e&&e.message==='perm'?'ما انسمح بالإشعارات':'تعذر تفعيل الإشعارات، جرّب لاحقاً');return false})}
 function pushDisable(){S.push={on:false,t:pushT()};save();
   return navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub)return;return cReq('POST','rpc/push_off',{ep:sub.endpoint},null,false).catch(function(){}).then(function(){return sub.unsubscribe()})}).catch(function(){})}
 function pushSync(){if(!(S.push&&S.push.on)||!pushSupported()||!cLoad()||Notification.permission!=='granted')return;
-  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub)return pushRpc(sub,true)}).catch(function(){})}
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub)return pushRpc(sub,true)}).then(function(){pushState(true)}).catch(function(){})}
 function pushTest(){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(!sub){toast('فعّل الإشعارات أول');return}
   return fetch(CLOUD.url+'/functions/v1/push/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:sub.endpoint})}).then(function(r){return r.json()}).then(function(j){toast(j.ok?'انبعت لك إشعار، بيوصل خلال ثواني':'تعذر الإرسال، جرّب تعطّل التفعيل وتفعّله من جديد')})}).catch(function(){toast('تعذر الإرسال')})}
 document.addEventListener('change',function(e){if(e.target.id==='pushT'&&e.target.value){S.push=S.push||{on:false};S.push.t=e.target.value;save();if(S.push.on){pushSync();toast('انحفظ وقت التذكير')}}});
@@ -2532,6 +2539,8 @@ var ACT={
  pushtog:function(){var on=!!(S.push&&S.push.on);(on?pushDisable():pushEnable()).then(pushDraw);if(on)pushDraw()},
  pushtest:function(){pushTest()},
  jedit:function(){jEdit=!jEdit;render('home')},
+ pushpr:function(){S.push.pr=!(S.push.pr!==false);save();pushDraw();pushState(true)},
+ pushtk:function(){S.push.tk=!(S.push.tk!==false);save();pushDraw();pushState(true)},
  petpick:function(v){S.pet=v;if(S.petOn===undefined)S.petOn=true;save();render_pet();petDraw();toast('اخترت '+petD(v).n)},
  petclose:function(){PET.open=false;petDraw()},
  petsal:function(){var t=dk();if(!S.sal||S.sal.d!==t)S.sal={d:t,n:0};S.sal.n++;save();petPanel();toast('اللهم صلّ وسلّم على نبينا محمد')},

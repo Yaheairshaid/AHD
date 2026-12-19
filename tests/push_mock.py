@@ -51,6 +51,14 @@ try:
     check('زر التجربة ظهر',pg.locator('#sPush [data-a=pushtest]').count()==1)
     pg.click('#sPush [data-a=pushtest]');pg.wait_for_timeout(800)
     check('طلب إشعار تجريبي',any(c[0]=='send' and 'abc123' in (c[1] or '') for c in calls))
+    st=[json.loads(c[1]) for c in calls if c[0]=='rpc/push_state']
+    check('حالة الإشعارات انرسلت (مواقيت صلاة 3 أيام)',bool(st) and len(st[-1]['pt'])==3 and all(k in list(st[-1]['pt'].values())[0] for k in ['fajr','dhuhr','asr','maghrib','isha']))
+    check('المواقيت بالدقائق منطقية',20<list(st[-1]['pt'].values())[0]['fajr']<420 and 600<list(st[-1]['pt'].values())[0]['isha']<1380)
+    check('مفاتيح الصلاة والمهام مفعّلة',st[-1]['po']=={'prayer':True,'tasks':True})
+    check('عدد المهام انرسل',isinstance(st[-1]['tn'],int))
+    pg.click('#sPush [data-a=pushpr]');pg.wait_for_timeout(600)
+    st=[json.loads(c[1]) for c in calls if c[0]=='rpc/push_state']
+    check('تعطيل الصلاة انرسل',st[-1]['po']['prayer'] is False)
     pg.click('#sPush [data-a=pushtog]');pg.wait_for_timeout(1000)
     check('التعطيل: push_off + unsubscribe',any(c[0]=='rpc/push_off' for c in calls) and pg.evaluate('window.__unsub')==1)
     check('بدون أخطاء JS',not errs)

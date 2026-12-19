@@ -981,6 +981,7 @@ function nextExam(){
 /* ---------- navigation ---------- */
 var view='home';
 function go(v){
+  if(S.lock&&lkLeft()>0&&document.getElementById('frOv')){return}
   if(typeof NT!=='undefined'&&NT.ed&&typeof ntSaveEd==='function')ntSaveEd();
   if(v==='settings')v='set';
   view=v;
@@ -1072,8 +1073,9 @@ function tmSys(ti,bd){try{if(typeof Notification==='undefined'||Notification.per
 var tpSig='';
 function timerPush(force){
   if(!(S.push&&S.push.on)||S.push.tm===false||typeof Notification==='undefined'||Notification.permission!=='granted'||!pushSupported()||!cLoad())return;
-  var t=T(),on=!!(t.running&&t.mode==='pomo'),at=null,bd='';
-  if(on){var rem=phaseLen()-elapsed();at=new Date(Math.round((Date.now()+Math.max(0,rem)*1000+1500)/2000)*2000).toISOString();
+  var t=T(),lk=S.lock&&lkLeft()>0,on=!!(lk||(t.running&&t.mode==='pomo')),at=null,bd='';
+  if(lk){at=new Date(Math.round((S.lock.end+1500)/2000)*2000).toISOString();bd='خلص قفل التركيز. برافو، افتح التطبيق لتشوف وقتك'}
+  else if(on){var rem=phaseLen()-elapsed();at=new Date(Math.round((Date.now()+Math.max(0,rem)*1000+1500)/2000)*2000).toISOString();
     bd=t.phase==='focus'?'انتهت جلسة التركيز. خذ راحة '+(S.pomos%4===3?S.pset.long:S.pset.short)+' دقايق':'انتهت الراحة. يلا نرجع نركز'}
   var sig=at?at+'|'+bd:'off';if(!force&&sig===tpSig)return;tpSig=sig;
   navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub)return cReq('POST','rpc/push_timer',{ep:sub.endpoint,at:at,body:bd},null,false)}).catch(function(){tpSig=''})}
@@ -2170,7 +2172,11 @@ function render_room(){
   var T0=S.timer&&S.timer.subject||S.subjects[0]||'';
   $('#v-room').innerHTML=backBtn()+'<div class="card stack"><h2>غرفة التركيز</h2><p class="small muted" style="margin:0">شاشة هادئة بدون إزعاج: جو بصري وصوت وعدّاد وقت. لما تطلع بينحفظ الوقت لمادتك وبتنزرع ورودك بالحديقة.</p>'+
    '<label class="f" for="rSub">المادة<select id="rSub">'+S.subjects.map(function(s){return '<option'+(s===T0?' selected':'')+'>'+esc(s)+'</option>'}).join('')+'</select></label>'+
-   '<button class="btn primary" data-a="roomgo">ادخل الغرفة</button></div>';
+   '<button class="btn primary" data-a="roomgo">ادخل الغرفة</button></div>'+
+   '<div class="card stack"><h2>قفل التركيز</h2><p class="small muted" style="margin:0;line-height:1.8">اختر مدة وكبسة وحدة: بتنقفل الشاشة على عدّاد الوقت ولا تقدر تتنقل بالتطبيق لحد ما يخلص. إذا طلعت من التطبيق بنحسب مدة غيابك وبننقصها من وقتك المسجّل.</p>'+
+   '<label class="f" for="rLen">مدة القفل<select id="rLen">'+[15,25,45,60,90,120].map(function(m){return '<option value="'+m+'"'+(m===45?' selected':'')+'>'+(m<60?m+' دقيقة':m===60?'ساعة':m===90?'ساعة ونص':'ساعتين')+'</option>'}).join('')+'</select></label>'+
+   '<button class="btn primary" data-a="roomlock">ابدأ قفل التركيز</button>'+
+   '<p class="small muted" style="margin:0;line-height:1.8">المتصفح ما بقدر يمنع الجوال نفسه من الخروج. للقفل الكامل على الآيفون فعّل «الوصول المُوجَّه» (الإعدادات ثم تسهيلات الاستخدام)، وعلى الأندرويد «تثبيت الشاشة».</p></div>';
 }
 function frTick(){var el=$('#frT');if(!el)return;var s=Math.floor((Date.now()-FR.t0)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);el.textContent=(h?h+':'+pad(m):pad(m))+':'+pad(s%60)}
 function roomOpen(){
@@ -2190,6 +2196,63 @@ function roomEnd(){
   if(s>=60){addSeconds(s,FR.sub);toast('انحفظ '+Math.round(s/60)+' دقيقة لمادة '+FR.sub)}else toast('أقل من دقيقة، ما انحفظ');
   go('room');
 }
+
+/* --- قفل التركيز --- */
+function lkLeft(){return S.lock?Math.max(0,Math.ceil((S.lock.end-Date.now())/1000)):0}
+function lkFmt(sec){var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return (h?h+':'+pad(m):pad(m))+':'+pad(sec%60)}
+function lkClock(ts){var d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function lkUi(){
+  var o=document.getElementById('frOv');if(o)o.remove();
+  var L=S.lock;if(!L)return;
+  var d=document.createElement('div');d.className='fr';d.id='frOv';d.dataset.lock='1';
+  d.innerHTML='<div class="small" style="opacity:.8">'+esc(L.sub||'مذاكرة')+' · قفل التركيز</div><div class="frt" id="frT">'+lkFmt(lkLeft())+'</div>'+
+   '<div class="small" style="opacity:.85">مقفول لحد <b>'+lkClock(L.end)+'</b></div>'+
+   (S.dream&&S.dream.title?'<div style="opacity:.85">حلمك: <b>'+esc(S.dream.title)+'</b></div>':'')+
+   (S.avg?'<div style="opacity:.85">معدل أحلامك: <b>'+S.avg.toFixed(1)+'%</b></div>':'')+
+   '<div id="lkAway" class="small" style="min-height:22px;color:#ffd36b"></div>'+
+   '<div class="chips wrapc" style="justify-content:center">'+SNDK.slice(0,10).map(function(k){return '<button class="chip" data-a="snd" data-v="'+k[0]+'" aria-pressed="'+(snd.kind===k[0])+'">'+k[1]+'</button>'}).join('')+'</div>'+
+   '<button class="btn" id="lkQ" style="min-width:220px;opacity:.7">خروج طارئ (اضغط مطوّلاً 8 ثواني)</button>';
+  document.body.appendChild(d);lkAway();
+  var q=document.getElementById('lkQ'),tm=0,iv=0;
+  function stop(){clearTimeout(tm);clearInterval(iv);q.textContent='خروج طارئ (اضغط مطوّلاً 8 ثواني)'}
+  q.addEventListener('pointerdown',function(){var n=8;q.textContent='استمر… '+n;iv=setInterval(function(){n--;q.textContent='استمر… '+Math.max(n,0)},1000);tm=setTimeout(function(){stop();lkEnd(true)},8000)});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){q.addEventListener(ev,stop)});
+  if(!FR.lkIv)FR.lkIv=setInterval(lkTick,1000);
+}
+function lkAway(){var el=document.getElementById('lkAway');if(!el||!S.lock)return;var a=Math.round(S.lock.away/1000);el.textContent=S.lock.out?'طلعت '+S.lock.out+' مرة، وغبت '+(a>=60?Math.round(a/60)+' دقيقة':a+' ثانية'):''}
+function lkTick(){if(!S.lock){clearInterval(FR.lkIv);FR.lkIv=0;return}var e=document.getElementById('frT');if(e)e.textContent=lkFmt(lkLeft());if(lkLeft()<=0)lkEnd(false)}
+function lkStart(){
+  if(S.lock)return;
+  if(T().running){toast('المؤقت شغّال، وقّفه أول');return}
+  var sel=$('#rSub'),mn=+(($('#rLen')||{}).value||45);
+  S.lock={sub:sel?sel.value:(S.subjects[0]||''),start:Date.now(),end:Date.now()+mn*60000,away:0,out:0,hid:0};
+  unlockAudio();wakeOn();
+  try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})}catch(e){}
+  try{history.pushState({lk:1},'')}catch(e){}
+  if((S.fx||'none')==='none'){S.fx='stars';fxApply('stars');if(S.fxLink!==false&&snd.kind==='off')sndStart('night',true)}
+  save();lkUi();timerPush(true);
+}
+function lkEnd(early){
+  var L=S.lock;if(!L)return;
+  var now=Math.min(Date.now(),L.end);
+  if(L.hid){L.away+=Math.max(0,now-L.hid);L.hid=0}
+  var tot=Math.max(0,Math.round((now-L.start)/1000)),aw=Math.min(tot,Math.round(L.away/1000)),cr=Math.max(0,tot-aw);
+  clearInterval(FR.lkIv);FR.lkIv=0;S.lock=null;
+  var o=document.getElementById('frOv');if(o)o.remove();wakeOff();
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
+  if(cr>=60)addSeconds(cr,L.sub);else save();
+  timerPush(true);
+  var m=Math.round(cr/60);
+  if(early){toast(cr>=60?'خرجت قبل الوقت. انحفظ '+m+' دقيقة':'خرجت قبل الوقت. ما انحفظ شي')}
+  else{ring();tmSys('خلص قفل التركيز','برافو! انحفظ '+m+' دقيقة لمادة '+L.sub);tmBanner('خلص قفل التركيز','برافو! انحفظ '+m+' دقيقة لمادة '+(L.sub||'مذاكرة')+(L.out?' (بعد خصم غيابك)':''),'تمام');var b=document.querySelector('#tmOv [data-a=tmgo]');if(b)b.dataset.a='tmx'}
+  if(view==='room')go('room');else if(view==='home')renderHome();
+}
+document.addEventListener('visibilitychange',function(){var L=S.lock;if(!L)return;
+  if(document.hidden){L.hid=Date.now();save()}
+  else if(L.hid){L.away+=Date.now()-L.hid;L.hid=0;L.out++;save();if(lkLeft()<=0)lkEnd(false);else{lkAway();toast('رجعت! الغياب بيتحسب ضدك')}}
+});
+window.addEventListener('beforeunload',function(e){if(S&&S.lock&&lkLeft()>0){e.preventDefault();e.returnValue=''}});
+window.addEventListener('popstate',function(){if(S&&S.lock&&lkLeft()>0){try{history.pushState({lk:1},'')}catch(e){}}});
 
 /* ================= جدار الآراء ================= */
 var WALL={list:[],mine:[],rx:[],cat:'all',newCat:'idea',draft:'',cats:[['idea','اقتراح للتطبيق'],['tip','نصيحة دراسية'],['q','سؤال لزملائي'],['hype','كلمة تحفيز']],rk:['ملهم','فكرة حلوة']};
@@ -2724,6 +2787,7 @@ var ACT={
  fxcycle:function(){var ks=FXK.map(function(x){return x[0]}),i=ks.indexOf(S.fx||'none'),k=ks[(i+1)%ks.length];fxSet(k);toast('الجو: '+FXK[(i+1)%ks.length][1])},
  roomgo:function(){roomOpen()},
  roomend:function(){roomEnd()},
+ roomlock:function(){lkStart()},
  qopen:function(v){go('quran');qOpen(+v)},
  qback:function(){Q.n=0;render_quran()},
  qretry:function(){Q.err='';if(Q.n)qOpen(Q.n);else render_quran()},
@@ -3021,6 +3085,7 @@ function boot(){
   setHdrAv();applyFeats();
   quiet=true;checkAch();quiet=false;
   go('home');
+  if(S.lock){var L=S.lock;if(L.hid){L.away+=Math.max(0,Math.min(Date.now(),L.end)-L.hid);L.hid=0;L.out++}if(lkLeft()<=0)lkEnd(false);else{wakeOn();lkUi()}}
 }
 var sk=lsGet(SK);if(sk&&getAcc()[sk]){CUR=sk;S=loadUser(sk)}
 setTimeout(function(){var s=$('#splash');if(s){s.classList.add('out');setTimeout(function(){s.remove()},700)}},1800);

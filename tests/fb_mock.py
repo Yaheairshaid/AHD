@@ -11,6 +11,7 @@ def h(route,req):
     u=req.url
     if '/auth/v1/' in u: return route.fulfill(status=200,content_type='application/json',body=json.dumps({'access_token':'t','refresh_token':'r','expires_in':3600,'user':{'id':'11111111-1111-1111-1111-111111111111'}}))
     if 'rpc/is_admin' in u: return route.fulfill(content_type='application/json',body='true' if admin['on'] else 'false')
+    if 'rpc/admin_stats' in u: return route.fulfill(content_type='application/json',body=json.dumps({'total':22,'online':3,'today':9,'week':15,'new_today':2,'new_week':8,'users':[{'name':'ليان','joined':'2026-12-17T00:00:00Z','seen':'2026-12-19T10:00:00Z','points':120},{'name':None,'joined':'2026-12-18T00:00:00Z','seen':'2026-12-18T10:00:00Z','points':None}]}))
     if 'rpc/admin_feedback_set' in u: return route.fulfill(content_type='application/json',body='null')
     if 'rpc/admin_feedback' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'id':'a1','nick':'سارة','kind':'idea','msg':'اقتراح تجريبي للتطبيق','img':IMG,'status':'new','created_at':'2026-12-19T05:00:00Z'}]))
     if req.method=='POST' and u.endswith('/rest/v1/feedback'):
@@ -52,6 +53,10 @@ try:
     pg.evaluate("document.querySelector('#hdrFb').click()");pg.wait_for_timeout(1200)
     check('الأدمن بيشوف الآراء',pg.locator('#v-fb #fbAdm').inner_text().find('اقتراح تجريبي')>=0)
     check('صورة الرأي ظاهرة للأدمن',pg.locator('#v-fb #fbAdm img').count()==1)
+    t=pg.locator('#v-fb #fbAdm').inner_text()
+    check('إحصائيات الأدمن (أرقام)',('22' in t) and ('إجمالي المسجلين' in t))
+    t2=pg.locator('#v-fb #fbAdm').text_content()
+    check('أسماء الداخلين وغير الظاهر',('ليان' in t2) and ('اسم غير ظاهر' in t2))
     check('بدون أخطاء JS',not errs)
     b.close()
 finally: srv.terminate()

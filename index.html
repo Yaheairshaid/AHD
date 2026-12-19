@@ -17,9 +17,10 @@
 .pw .pm{position:absolute;width:15%;transform:translate(-50%,-30%);pointer-events:none}.pw .pi{position:absolute;bottom:-2%;width:22%;pointer-events:none}.pw .pst{position:absolute;width:12%;animation:ptw 1.8s ease-in-out infinite;pointer-events:none}
 .pw.sm .pi,.pw.sm .pst{display:none}.pw.joy img{animation:pjoy .7s ease}
 @keyframes pbr{50%{transform:scale(1.02,1.03)}}@keyframes ptw{0%,100%{transform:scale(.4);opacity:.4}50%{transform:scale(1);opacity:1}}@keyframes pjoy{30%{transform:translateY(-12px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
-#petWrap{position:fixed;inset-inline-start:max(10px,env(safe-area-inset-left,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}#petWrap[hidden]{display:none}#petWrap>*{pointer-events:auto}
-#petBtn{background:none;border:0;border-radius:0;padding:2px;cursor:pointer;box-shadow:none;line-height:0;min-width:58px;-webkit-tap-highlight-color:transparent}#petBtn img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.28))}.petsh img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
-#petSay{max-width:230px;background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:14px 14px 14px 4px;padding:8px 11px;font-size:.82rem;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.14)}#petSay[hidden],#petPanel[hidden]{display:none}
+#petWrap{position:fixed;inset-inline-start:max(10px,env(safe-area-inset-left,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:15}#petWrap[hidden]{display:none}#petWrap.pos{inset:auto;bottom:auto}
+#petBtn{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:none;border:0;border-radius:0;padding:2px;cursor:pointer;box-shadow:none;line-height:0;min-width:58px;-webkit-tap-highlight-color:transparent}#petBtn img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.28))}.petsh img{filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+#petSay,#petPanel{position:absolute;bottom:calc(100% + 6px);inset-inline-start:0}#petWrap.rt #petSay,#petWrap.rt #petPanel{inset-inline-start:auto;inset-inline-end:0}#petWrap.dn #petSay,#petWrap.dn #petPanel{bottom:auto;top:calc(100% + 6px)}#petWrap.rt #petSay,#petWrap.rt #petPanel{left:auto;right:0}
+#petSay{width:max-content;max-width:230px;background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:14px 14px 14px 4px;padding:8px 11px;font-size:.82rem;line-height:1.6;box-shadow:0 6px 18px rgba(0,0,0,.14)}#petSay[hidden],#petPanel[hidden]{display:none}
 #petPanel{width:min(320px,calc(100vw - 24px));max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .pt{display:flex;gap:10px;align-items:center;background:var(--surface2,#f3f3f3);border:0;border-radius:10px;padding:8px 10px;font:inherit;color:inherit;cursor:pointer;text-align:start;width:100%}.pt i{width:18px;height:18px;border-radius:5px;border:2px solid var(--accent,#2f7d57);flex:none}
 .psal{background:var(--surface2,#f3f3f3);border-radius:12px;padding:8px 10px}
@@ -1297,14 +1298,25 @@ function petDraw(){var w=$('#petWrap');
  if(!w){w=document.createElement('div');w.id='petWrap';w.innerHTML='<div id="petPanel" class="card" hidden></div><div id="petSay" hidden></div><button id="petBtn" aria-label="رفيقي" aria-expanded="false"></button>';document.body.appendChild(w)}
  var on=CUR&&S.pet&&petD(S.pet)&&S.petOn!==false&&view!=='pet';w.hidden=!on;if(!on){PET.open=false;return}
  var k=petLv(),b=$('#petBtn'),key=S.pet+k;if(b.dataset.k!==key){b.innerHTML=petHtml(S.pet,k,78,'sm');b.dataset.k=key}
- $('#petPanel').hidden=!PET.open;b.setAttribute('aria-expanded',PET.open);if(PET.open)petPanel()}
+ $('#petPanel').hidden=!PET.open;b.setAttribute('aria-expanded',PET.open);if(PET.open)petPanel();petPlace()}
 function petTick(){if(!CUR||!S.pet||S.petOn===false||PET.open||view==='pet')return;var L=petLines();petSay(L[PET.n++%L.length])}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#petBtn');if(b){PET.open=!PET.open;$('#petSay').hidden=true;petDraw()}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#petBtn');if(b&&PET.moved)return;if(b){PET.open=!PET.open;$('#petSay').hidden=true;petDraw()}});
 setInterval(petTick,40000);setTimeout(petTick,9000);
+function petPlace(){var w=$('#petWrap');if(!w||w.hidden)return;var pp=S.petPos,vw=window.innerWidth,vh=window.innerHeight,bw=82,bh=112;
+ if(pp){w.classList.add('pos');var x=Math.max(4,Math.min(vw-bw-4,pp.x*(vw-bw))),y=Math.max(4,Math.min(vh-bh-4,pp.y*(vh-bh)));w.style.left=x+'px';w.style.top=y+'px'}else{w.classList.remove('pos');w.style.left=w.style.top=''}
+ var r=w.getBoundingClientRect();w.classList.toggle('dn',r.top+bh/2<vh/2);w.classList.toggle('rt',r.left+bw/2>vw/2)}
+(function(){var st=null;
+ document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('#petBtn');if(!b)return;var w=$('#petWrap'),r=w.getBoundingClientRect();st={x:e.clientX,y:e.clientY,l:r.left,t:r.top,id:e.pointerId,m:false}});
+ document.addEventListener('pointermove',function(e){if(!st||e.pointerId!==st.id)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.m&&Math.hypot(dx,dy)<8)return;
+  if(!st.m){st.m=true;PET.open=false;$('#petPanel').hidden=true;$('#petSay').hidden=true;$('#petBtn').style.cursor='grabbing'}
+  var w=$('#petWrap'),vw=window.innerWidth,vh=window.innerHeight,bw=82,bh=112,x=Math.max(4,Math.min(vw-bw-4,st.l+dx)),y=Math.max(4,Math.min(vh-bh-4,st.t+dy));
+  S.petPos={x:vw>bw?x/(vw-bw):0,y:vh>bh?y/(vh-bh):0};w.classList.add('pos');w.style.left=x+'px';w.style.top=y+'px';petPlace();e.preventDefault()},{passive:false});
+ function end(e){if(!st||e.pointerId!==st.id)return;if(st.m){PET.moved=true;setTimeout(function(){PET.moved=false},120);$('#petBtn').style.cursor='';save();toast('انحفظ مكان رفيقك')}st=null}
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);window.addEventListener('resize',petPlace)})();
 function petJoy(){var i=document.querySelector('#petBtn .pw');if(i){i.classList.remove('joy');void i.offsetWidth;i.classList.add('joy')}}
 function render_pet(){var k=petLv(),h=backBtn();
  h+='<div class="card stack" style="align-items:center;text-align:center"><h2 style="margin:0">رفيقي</h2>'+(S.pet&&petD(S.pet)?'<div class="petsh">'+petHtml(S.pet,k,210,'big')+'</div><b>'+esc(petD(S.pet).n)+' · '+PSTG[k].n+'</b><span class="small muted">'+esc(petD(S.pet).w)+' · '+petPts()+' نقطة</span>'+
-  '<label class="row small" style="gap:8px"><input type="checkbox" id="petOnCk" '+(S.petOn!==false?'checked':'')+'> أظهر الرفيق بكل الشاشات</label>':'<p class="muted" style="margin:0;line-height:1.8">اختر الحيوان اللي بيعبّر عن نيتك بالدراسة. بيرافقك بكل الشاشات، بيذكّرك بمهامك وحلمك وبالصلاة على النبي ﷺ، وبيكبر كل ما زاد إنجازك.</p>')+'</div>';
+  '<label class="row small" style="gap:8px"><input type="checkbox" id="petOnCk" '+(S.petOn!==false?'checked':'')+'> أظهر الرفيق بكل الشاشات</label><span class="small muted">اسحبه بإصبعك لأي مكان بالشاشة وبيضل فيه.</span>'+(S.petPos?'<button class="btn sm" data-a="petreset">رجّعه لمكانه الأول</button>':''):'<p class="muted" style="margin:0;line-height:1.8">اختر الحيوان اللي بيعبّر عن نيتك بالدراسة. بيرافقك بكل الشاشات، بيذكّرك بمهامك وحلمك وبالصلاة على النبي ﷺ، وبيكبر كل ما زاد إنجازك.</p>')+'</div>';
  h+='<div class="card stack"><h2 style="margin:0">اختر رفيقك حسب نيتك</h2><div class="petgrid">'+PETD.map(function(p){return '<button class="pk" data-a="petpick" data-v="'+p.id+'" aria-pressed="'+(p.id===S.pet)+'"><img src="pets/'+p.id+'.webp" alt="" loading="lazy"><b>'+p.n+'</b><span>'+p.w+'</span></button>'}).join('')+'</div></div>';
  h+='<div class="card stack"><h2 style="margin:0">كيف يكبر رفيقك</h2>'+PSTG.map(function(s,i){return '<div class="row small" style="gap:8px;'+(i<=k?'':'opacity:.55')+'"><b>'+(i<=k?'✓':'○')+' '+s.n+'</b><span class="muted">'+(s.t?'يحصل على: '+s.t:'البداية')+' · '+s.m+' نقطة</span></div>'}).join('')+'<p class="small muted" style="margin:0">النقاط هي نفسها نقاط المجتمع: ١٠ لكل مهمة، ونقطة لكل ٥ دقائق دراسة، و٥ لكل يوم من تحدي عهد.</p></div>';
  $('#v-pet').innerHTML=h}
@@ -2542,6 +2554,7 @@ var ACT={
  pushpr:function(){S.push.pr=!(S.push.pr!==false);save();pushDraw();pushState(true)},
  pushtk:function(){S.push.tk=!(S.push.tk!==false);save();pushDraw();pushState(true)},
  petpick:function(v){S.pet=v;if(S.petOn===undefined)S.petOn=true;save();render_pet();petDraw();toast('اخترت '+petD(v).n)},
+ petreset:function(){S.petPos=null;save();render_pet();petDraw()},
  petclose:function(){PET.open=false;petDraw()},
  petsal:function(){var t=dk();if(!S.sal||S.sal.d!==t)S.sal={d:t,n:0};S.sal.n++;save();petPanel();toast('اللهم صلّ وسلّم على نبينا محمد')},
  ptog:function(v){var t=S.tasks.filter(function(x){return x.id===v})[0];if(!t)return;t.done=true;S.doneCount=(S.doneCount||0)+1;if(!t.pd){t.pd=true;S.tp=(S.tp||0)+10}save();petDraw();petJoy();petSay('أحسنت! +١٠ نقطة',5000);if(view==='tasks')renderTasks();if(view==='home')render('home')},

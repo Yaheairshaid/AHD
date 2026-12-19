@@ -303,6 +303,7 @@ textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 .sw[aria-pressed=true]{border-color:var(--fg)}
 .dov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:linear-gradient(165deg,var(--h1),var(--h2) 58%,var(--h3) 150%);color:#fff;text-align:center;overflow:auto}
+#tmOv{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:80;display:flex;justify-content:center;animation:tmin .3s ease-out}.tmb{width:100%;max-width:460px;background:var(--surface);color:var(--fg);border:2px solid var(--primary);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px;display:flex;flex-direction:column;gap:8px}.tmb b{font-size:18px}@keyframes tmin{from{transform:translateY(-30px);opacity:0}}
 .dov>div{max-width:420px;width:100%;display:flex;flex-direction:column;gap:16px;align-items:center}
 .dov .dt{font-family:var(--f-display);font-size:2.6rem;line-height:1.3;overflow-wrap:anywhere}
 .dov .btn{width:100%}
@@ -1061,19 +1062,38 @@ function elapsed(){var t=T();return t.accum+(t.running?(Date.now()-t.startedAt)/
 var actx=null;
 function unlockAudio(){try{if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
 function beep(){try{if(!actx)return;[0,.28,.56].forEach(function(dl){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);var t=actx.currentTime+dl;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+var ringN=[];
+function ringStop(){ringN.forEach(function(o){try{o.stop()}catch(e){}});ringN=[];try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
+function ring(){try{ringStop();if(navigator.vibrate)navigator.vibrate([300,150,300,150,300,500,300,150,300,150,300]);if(!actx)return;if(actx.state==='suspended')actx.resume();var t0=actx.currentTime+.05;
+  for(var r=0;r<4;r++)for(var i=0;i<4;i++){var o=actx.createOscillator(),g=actx.createGain(),t=t0+r*1.7+i*.18;o.type='square';o.frequency.value=i%2?1400:1100;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.setValueAtTime(.16,t+.09);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.start(t);o.stop(t+.14);ringN.push(o)}}catch(e){}}
+function tmBanner(ti,bd,nx){var o=document.getElementById('tmOv');if(o)o.remove();var el=document.createElement('div');el.id='tmOv';el.setAttribute('role','alertdialog');el.setAttribute('aria-label',ti);
+  el.innerHTML='<div class="tmb"><b>'+esc(ti)+'</b><span>'+esc(bd)+'</span><div class="row" style="gap:8px"><button class="btn primary" data-a="tmgo">'+esc(nx)+'</button><button class="btn" data-a="tmx">إغلاق</button></div></div>';document.body.appendChild(el)}
+function tmSys(ti,bd){try{if(typeof Notification==='undefined'||Notification.permission!=='granted'||(S.push&&S.push.tm===false)||!('serviceWorker' in navigator))return;navigator.serviceWorker.ready.then(function(r){return r.showNotification(ti,{body:bd,icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar',tag:'ahd-timer',renotify:true,requireInteraction:true,vibrate:[300,150,300,150,300],data:{url:'./'}})}).catch(function(){})}catch(e){}}
+var tpSig='';
+function timerPush(force){
+  if(!(S.push&&S.push.on)||S.push.tm===false||typeof Notification==='undefined'||Notification.permission!=='granted'||!pushSupported()||!cLoad())return;
+  var t=T(),on=!!(t.running&&t.mode==='pomo'),at=null,bd='';
+  if(on){var rem=phaseLen()-elapsed();at=new Date(Math.round((Date.now()+Math.max(0,rem)*1000+1500)/2000)*2000).toISOString();
+    bd=t.phase==='focus'?'انتهت جلسة التركيز. خذ راحة '+(S.pomos%4===3?S.pset.long:S.pset.short)+' دقايق':'انتهت الراحة. يلا نرجع نركز'}
+  var sig=at?at+'|'+bd:'off';if(!force&&sig===tpSig)return;tpSig=sig;
+  navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription()}).then(function(sub){if(sub)return cReq('POST','rpc/push_timer',{ep:sub.endpoint,at:at,body:bd},null,false)}).catch(function(){tpSig=''})}
 var wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null})}).catch(function(){})}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
-function tstart(){var t=T();unlockAudio();if(t.running){t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn()}save();updateTimer();liveKick()}
+function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn()}save();updateTimer();liveKick()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
 function tfinish(){setTimeout(liveKick,50);var t=T();if(t.mode==='free'||t.phase==='focus')credit(elapsed());t.phase='focus';t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer();if(view==='home')renderHome()}
 function nextPhase(){var t=T();return t.phase==='focus'?(S.pomos%4===0&&S.pomos>0?'long':'short'):'focus'}
 function tskip(){setTimeout(liveKick,50);var t=T();if(t.mode!=='pomo')return;if(t.phase==='focus')credit(elapsed());t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function completePhase(){
-  var t=T(),wasFocus=t.phase==='focus';
+  var t=T(),wasFocus=t.phase==='focus',late0=elapsed()-phaseLen();
   if(wasFocus){credit(phaseLen());S.pomos++;var k=dk(),l=S.log[k]||(S.log[k]={sec:0,by:{},p:0});l.p=(l.p||0)+1}
   t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();
-  beep();toast(wasFocus?'انتهت جلسة التركيز، خذ راحة':'انتهت الراحة، يلا نركز');checkAch();updateTimer();
+  var late=late0,ti=wasFocus?'انتهت جلسة التركيز':'انتهت الراحة',bd=wasFocus?'برافو! خذ راحة '+(t.phase==='long'?S.pset.long:S.pset.short)+' دقايق':'يلا نرجع نركز',nx=wasFocus?'ابدأ الراحة':'ابدأ التركيز';
+  timerPush(true);
+  if(late<=20){ring();tmSys(ti,bd)}
+  tmBanner(ti,late>20?bd+' (قبل '+Math.max(1,Math.round(late/60))+' دقيقة)':bd,nx);
+  checkAch();updateTimer();
 }
 var PRESETS=[[25,5,15,'كلاسيكي'],[50,10,20,'تركيز عميق'],[15,3,10,'خفيف'],[90,15,30,'ماراثون']];
 var PL_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',PL_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
@@ -1346,7 +1366,7 @@ function hubHome(){var ev=new Date().getHours()>=15;
 var AVG={edit:false};
 function avgFix(v){v=String(v||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[٫,،]/g,'.').replace('%','').trim();var n=parseFloat(v);if(!isFinite(n)||n<40||n>100)return null;return Math.round(n*10)/10}
 function avgHome(){var a=S.avg;
- if(a&&!AVG.edit)return '<div class="card" id="avgc" style="text-align:center;padding:16px 12px;background:linear-gradient(135deg,var(--primary),hsl(var(--a2) 40% 32%));color:#fff;border:0"><div class="small" style="opacity:.85">معدل أحلامي</div><div class="num" style="font-size:56px;font-weight:800;line-height:1.15;letter-spacing:.5px">'+a.toFixed(1)+'<span style="font-size:30px;margin-inline-start:2px">%</span></div>'+(S.dream&&S.dream.title?'<div class="small" style="opacity:.85">عشان حلمي: <b>'+esc(S.dream.title)+'</b></div>':'<div class="small" style="opacity:.85">كل يوم دراسة بيقرّبك منه</div>')+'<button class="btn sm" data-a="avgedit" style="margin-top:8px">تعديل</button></div>';
+ if(a&&!AVG.edit)return '<div class="card" id="avgc" style="text-align:center;padding:16px 12px;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border:0"><div class="small" style="opacity:.85">معدل أحلامي</div><div class="num" style="font-size:56px;font-weight:800;line-height:1.15;letter-spacing:.5px">'+a.toFixed(1)+'<span style="font-size:30px;margin-inline-start:2px">%</span></div>'+(S.dream&&S.dream.title?'<div class="small" style="opacity:.85">عشان حلمي: <b>'+esc(S.dream.title)+'</b></div>':'<div class="small" style="opacity:.85">كل يوم دراسة بيقرّبك منه</div>')+'<button class="btn sm" data-a="avgedit" style="margin-top:8px">تعديل</button></div>';
  return '<form class="card stack" id="avgc" data-f="avg" autocomplete="off"><b>'+(a?'عدّل معدل أحلامك':'شو معدل أحلامك؟')+'</b><p class="small muted" style="margin:0">اكتب المعدل اللي بدك توصله بالتوجيهي، وخليه قدام عينك كل يوم.</p><div class="row"><input id="avV" inputmode="decimal" maxlength="5" placeholder="مثال: 95.5" value="'+(a||'')+'" aria-label="معدل أحلامي" style="direction:ltr;text-align:center;font-size:20px;font-weight:700"><span style="font-size:20px;font-weight:700">%</span><button class="btn primary" type="submit">حفظ</button></div>'+(a?'<div class="row"><button type="button" class="btn sm" data-a="avgcancel">إلغاء</button><button type="button" class="btn sm danger" data-a="avgdel">مسح</button></div>':'')+'</form>'}
 function petHome(){if(S.pet&&petD(S.pet))return '';return '<button class="card libhero" data-a="nav" data-v="pet"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);flex:none"><img src="pets/cat.webp" alt="" style="height:34px;width:auto"></span><span class="grow"><b>اختر رفيقك</b><span class="small muted" style="display:block">حيوان بيرافقك بالدراسة ويكبر كل ما أنجزت</span></span></button>'}
 document.addEventListener('input',function(e){if(e.target.id==='petSz'){S.petSize=+e.target.value;petDraw();var im=document.querySelector('#v-pet .petsh .pw');if(im)im.style.width=Math.round(120+(S.petSize-48)*1.2)+'px'}});
@@ -1538,7 +1558,7 @@ function pushHint(){var pf=typeof instPlatform==='function'?instPlatform():'';
 function pushCardHtml(){var on=!!(S.push&&S.push.on),hint=pushHint();
   return '<h2>إشعارات التذكير</h2><p class="small muted" style="margin:0;line-height:1.8">تذكير يومي بالمذاكرة بوقت بتختاره، حتى لو التطبيق مسكّر.</p>'+
    '<label class="mrow" role="switch" aria-checked="'+on+'" data-a="pushtog" style="cursor:pointer"><span class="grow"><b>ذكّرني بالمذاكرة كل يوم</b><span class="s">'+(hint&&!on?esc(hint):on?'مفعّلة':'غير مفعّلة')+'</span></span><span class="sw" aria-hidden="true"></span></label>'+
-   '<label class="f" for="pushT">وقت التذكير<input id="pushT" type="time" value="'+esc(pushT())+'"></label>'+(on?'<label class="mrow" role="switch" aria-checked="'+(S.push.pr!==false)+'" data-a="pushpr" style="cursor:pointer"><span class="grow"><b>ذكّرني بأوقات الصلاة</b><span class="s">إشعار عند كل أذان حسب مدينتك بالإعدادات</span></span><span class="sw" aria-hidden="true"></span></label><label class="mrow" role="switch" aria-checked="'+(S.push.tk!==false)+'" data-a="pushtk" style="cursor:pointer"><span class="grow"><b>ذكّرني بمهامي</b><span class="s">بالصباح وبعد العصر، بأسماء المهام اللي عليك</span></span><span class="sw" aria-hidden="true"></span></label>':'')+(on?'<button class="btn" data-a="pushtest">جرّب إشعار الآن</button>':'')}
+   '<label class="f" for="pushT">وقت التذكير<input id="pushT" type="time" value="'+esc(pushT())+'"></label>'+(on?'<label class="mrow" role="switch" aria-checked="'+(S.push.pr!==false)+'" data-a="pushpr" style="cursor:pointer"><span class="grow"><b>ذكّرني بأوقات الصلاة</b><span class="s">إشعار عند كل أذان حسب مدينتك بالإعدادات</span></span><span class="sw" aria-hidden="true"></span></label><label class="mrow" role="switch" aria-checked="'+(S.push.tm!==false)+'" data-a="pushtm" style="cursor:pointer"><span class="grow"><b>نبّهني بانتهاء المؤقّت</b><span class="s">إشعار ورنة عند انتهاء التركيز والراحة، حتى لو برا التطبيق</span></span><span class="sw" aria-hidden="true"></span></label><label class="mrow" role="switch" aria-checked="'+(S.push.tk!==false)+'" data-a="pushtk" style="cursor:pointer"><span class="grow"><b>ذكّرني بمهامي</b><span class="s">بالصباح وبعد العصر، بأسماء المهام اللي عليك</span></span><span class="sw" aria-hidden="true"></span></label>':'')+(on?'<button class="btn" data-a="pushtest">جرّب إشعار الآن</button>':'')}
 function pushDraw(){var el=$('#sPush');if(el)el.innerHTML=pushCardHtml()}
 function pushInsert(){var v=$('#v-set');if(!v)return;if(!$('#sPush'))v.insertAdjacentHTML('beforeend','<div id="sPush" class="card stack" style="margin-top:10px"></div>');pushDraw()}
 function pushEnable(){var hint=pushHint();if(hint){toast(hint);return Promise.resolve(false)}
@@ -2649,8 +2669,11 @@ var ACT={
  pushtog:function(){var on=!!(S.push&&S.push.on);(on?pushDisable():pushEnable()).then(pushDraw);if(on)pushDraw()},
  pushtest:function(){pushTest()},
  jedit:function(){jEdit=!jEdit;render('home')},
+ pushtm:function(){S.push.tm=!(S.push.tm!==false);save();pushDraw();timerPush(true)},
  pushpr:function(){S.push.pr=!(S.push.pr!==false);save();pushDraw();pushState(true)},
  pushtk:function(){S.push.tk=!(S.push.tk!==false);save();pushDraw();pushState(true)},
+ tmgo:function(){var o=document.getElementById('tmOv');if(o)o.remove();ringStop();var t=T();if(!t.running)tstart()},
+ tmx:function(){var o=document.getElementById('tmOv');if(o)o.remove();ringStop()},
  avgedit:function(){AVG.edit=true;render('home')},
  avgcancel:function(){AVG.edit=false;render('home')},
  avgdel:function(){S.avg=null;AVG.edit=false;save();render('home')},
@@ -2984,6 +3007,7 @@ $('#sTheme').addEventListener('change',function(){S.theme=this.value;save();appl
 setInterval(function(){
   var t=T();if(!S.user)return;
   if(t.running&&t.mode==='pomo'&&elapsed()>=phaseLen())completePhase();
+  timerPush();
   if(view==='timer')updateTimer();
   document.title=(t.running&&t.mode==='pomo')?(mmss(phaseLen()-elapsed())+' · '+TTL):TTL;
 },500);
@@ -3000,6 +3024,7 @@ function boot(){
 }
 var sk=lsGet(SK);if(sk&&getAcc()[sk]){CUR=sk;S=loadUser(sk)}
 setTimeout(function(){var s=$('#splash');if(s){s.classList.add('out');setTimeout(function(){s.remove()},700)}},1800);
+document.addEventListener('visibilitychange',function(){if(document.hidden)timerPush(true)});
 setInterval(function(){if(document.hidden)return;cPresence();liveLoad(true);cStats()},60000);setInterval(function(){if(LIVE.rows&&(view==='home'||view==='timer'))liveDraw()},30000);cPresence();window.addEventListener('pagehide',cFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)cFlush()});
 boot();
 })();

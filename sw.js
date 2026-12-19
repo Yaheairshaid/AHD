@@ -1,4 +1,4 @@
-const V='ahd-v44-202612191541';
+const V='ahd-v45-202612191838';
 const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -15,6 +15,6 @@ self.addEventListener('fetch',e=>{
   }));
 });
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
-  e.waitUntil(self.registration.showNotification(d.title||'عهد التوجيهي',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar',tag:d.tag||'ahd-daily',data:{url:d.url||'./'}}))});
+  e.waitUntil(self.registration.showNotification(d.title||'عهد التوجيهي',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar',tag:d.tag||'ahd-daily',renotify:!!d.timer,requireInteraction:!!d.timer,vibrate:d.timer?[300,150,300,150,300]:undefined,data:{url:d.url||'./'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'./';
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return clients.openWindow(u)}))});

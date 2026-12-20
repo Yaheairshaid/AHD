@@ -31,7 +31,7 @@ try:
     check('المؤقّت بدأ',pg.locator('#tTime').inner_text().startswith('24:'))
     pg.clock.run_for(25*60*1000)
     check('بانر انتهاء التركيز',pg.locator('#tmOv').count()==1 and 'انتهت جلسة التركيز' in pg.locator('#tmOv').inner_text())
-    check('رنة المؤقّت اشتغلت (16 نغمة)',pg.evaluate('window.__osc')>=16)
+    check('ما في رنة عند انتهاء المؤقّت (رسالة فقط)',pg.evaluate('window.__osc')==0)
     check('اهتزاز',pg.evaluate('window.__vib')>=1)
     check('الطور صار راحة',('راحة' in pg.locator('#tSub').inner_text()))
     clk(pg,'[data-a=tmgo]');pg.clock.run_for(1500)

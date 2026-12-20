@@ -14,6 +14,7 @@ def h(route,req):
     if '/auth/v1/' in u: return route.fulfill(status=200,content_type='application/json',body=json.dumps({'access_token':'t','refresh_token':'r','expires_in':3600,'user':{'id':'11111111-1111-1111-1111-111111111111'}}))
     if req.method!='GET' or 'rpc' in u: calls.append((req.method,u.split('/v1/')[-1].split('?')[0],req.post_data))
     if 'rpc/is_admin' in u: return route.fulfill(content_type='application/json',body='true')
+    if 'rpc/admin_add_link' in u: return route.fulfill(content_type='application/json',body='"ok"')
     if 'rpc/admin_pending_links' in u: return route.fulfill(content_type='application/json',body=json.dumps(PEND))
     if 'shared_links' in u and req.method=='GET': return route.fulfill(content_type='application/json',body=json.dumps(ROWS))
     if req.method=='GET' or 'rpc' in u: return route.fulfill(content_type='application/json',body='[]')
@@ -61,9 +62,11 @@ try:
     pg.click('#v-mcq [data-a=mqadd]');pg.wait_for_timeout(300)
     pg.select_option('#mqBr','علمي');pg.select_option('#mqSub','الفيزياء')
     pg.fill('#mqUrl','t.me/test_chan');pg.fill('#mqTitle','أسئلة ضع دائرة تجريبية');pg.click('#v-mcq form button[type=submit]');pg.wait_for_timeout(800)
-    post=[c for c in calls if c[0]=='POST' and c[1]=='shared_links']
+    post=[c for c in calls if c[0]=='POST' and c[1]=='rpc/admin_add_link']
     body=json.loads(post[0][2]) if post else {}
-    check('الإرسال انرسل pending',bool(post) and body.get('status')=='pending' and body.get('subject')=='الفيزياء' and body.get('url')=='https://t.me/test_chan')
+    check('الأدمن بينشر فوراً للجميع',bool(post) and body.get('sub')=='الفيزياء' and body.get('u')=='https://t.me/test_chan' and body.get('br')=='علمي')
+    check('الأدمن ما بيمر بمسار المراجعة',not [c for c in calls if c[0]=='POST' and c[1]=='shared_links'])
+    check('زر النشر للأدمن',pg.locator('#v-mcq form button[type=submit]').inner_text()=='انشر للجميع')
     pg.click('#v-mcq [data-a=mqadm][data-v="p1|approved"]');pg.wait_for_timeout(600)
     check('اعتماد الأدمن',any(c[1]=='rpc/admin_set_link_status' and '"approved"' in (c[2] or '') for c in calls))
     check('بدون أخطاء JS',not errs)

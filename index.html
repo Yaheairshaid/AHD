@@ -27,7 +27,7 @@
 .petsh{padding:14px 20px 4px}.petgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pk{font:inherit;color:inherit;background:var(--surface2,#f3f3f3);border:2px solid transparent;border-radius:14px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.pk[aria-pressed=true]{border-color:var(--accent,#2f7d57)}.pk img{height:62px;width:auto;max-width:90%;object-fit:contain}.pk b{font-size:.82rem}.pk span{font-size:.68rem;opacity:.7;text-align:center;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.pw img,.pw .pst{animation:none!important}}
 .icon-btn.dot{position:relative}.icon-btn.dot::after{content:'';position:absolute;top:6px;inset-inline-end:6px;width:10px;height:10px;border-radius:50%;background:#e0533d;border:2px solid var(--bg)}
-.hubgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hubb{font:inherit;color:inherit;background:var(--surface2);border:0;border-radius:14px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78rem;line-height:1.3;text-align:center}.hubb .i{width:26px;height:26px;color:var(--primary)}
+.hubgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.hubb{font:inherit;color:inherit;background:var(--surface2);border:0;border-radius:14px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78rem;line-height:1.3;text-align:center}.hubb .i{width:26px;height:26px;color:var(--primary)}
 .ntc{font:inherit;color:inherit;text-align:start;width:100%;background:var(--surface);border:1px solid var(--line,#ddd);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:3px}.ntbig{font-size:1.15rem;font-weight:700}.ntdot{width:26px;height:26px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.ntdot[aria-pressed=true]{border-color:var(--fg)}#tkSeg .seg-b{flex:1;font:inherit;border:0;background:none;color:inherit;padding:8px;border-radius:12px;cursor:pointer}#tkSeg .seg-b[aria-pressed=true]{background:var(--surface);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style>
 <title>عهد التوجيهي</title>
@@ -303,6 +303,7 @@ textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 .sw[aria-pressed=true]{border-color:var(--fg)}
 .dov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:linear-gradient(165deg,var(--h1),var(--h2) 58%,var(--h3) 150%);color:#fff;text-align:center;overflow:auto}
+@media(max-width:480px){.hrow{gap:6px}.hrow .grow{min-width:0}.hrow h1{overflow:hidden;text-overflow:ellipsis}.hrow .icon-btn{width:38px;height:38px;border-radius:12px}.hubb{font-size:.68rem;padding:8px 2px}}
 #hlpOv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}#hlpOv .card{max-width:420px;width:100%}[hidden]{display:none!important}
 #tmOv{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:80;display:flex;justify-content:center;animation:tmin .3s ease-out}.tmb{width:100%;max-width:460px;background:var(--surface);color:var(--fg);border:2px solid var(--primary);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px;display:flex;flex-direction:column;gap:8px}.tmb b{font-size:18px}@keyframes tmin{from{transform:translateY(-30px);opacity:0}}
 .dov>div{max-width:420px;width:100%;display:flex;flex-direction:column;gap:16px;align-items:center}
@@ -483,7 +484,6 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
   <header class="hdr"><div class="wrap hrow">
     <button class="avbtn" id="hdrAv" data-a="nav" data-v="set" aria-label="الإعدادات والملف الشخصي"></button>
     <div class="grow"><div class="hsub" id="hdrSub"></div><h1 id="hdrTitle">عهد التوجيهي</h1></div>
-    <button class="icon-btn" id="hdrMood" data-a="nav" data-v="mood" aria-label="مزاجي ونومي"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></button>
     <button class="icon-btn" id="hdrFb" data-a="nav" data-v="fb" aria-label="أرسل رأيك أو اقتراحك"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
     <button class="icon-btn" id="hdrMem" data-a="nav" data-v="mem" aria-label="ذكرياتي"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <button class="icon-btn" id="hdrHelp" data-a="help" aria-label="شرح هالصفحة" hidden><b style="font-size:1.25rem">؟</b></button>
@@ -1376,7 +1376,7 @@ function render_pet(){var k=petLv(),h=backBtn();
 function hubHome(){var ev=new Date().getHours()>=15;
  var ic={m:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',q:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/>',d:'<path d="M12 3a6 6 0 00-3 11v3h6v-3a6 6 0 00-3-11zM9 21h6"/>',t:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4.5" r="1.6"/><circle cx="12" cy="19.5" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/>',p:'<path d="M3 20h18M5 20V10l7-6 7 6v10M10 20v-5h4v5"/>'};
  function b(a,v,t,i){return '<button class="hubb" data-a="'+a+'" data-v="'+v+'"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ic[i]+'</svg><span>'+t+'</span></button>'}
- return '<div class="card stack" id="hub"><div class="row" style="justify-content:space-between"><b>ديني ودنياي</b><span class="small muted">زادك الروحي بضغطة</span></div><div class="hubgrid">'+b('nav','quran','القرآن الكريم','q')+b('hubdua',ev?'evening':'morning',ev?'أذكار المساء':'أذكار الصباح','d')+b('nav','tasbih','المسبحة','t')+b('nav','prayer','المواقيت','p')+'</div></div>'}
+ return '<div class="card stack" id="hub"><div class="row" style="justify-content:space-between"><b>ديني ودنياي</b><span class="small muted">زادك الروحي بضغطة</span></div><div class="hubgrid">'+b('nav','mood','مزاجي ونومي','m')+b('nav','quran','القرآن الكريم','q')+b('hubdua',ev?'evening':'morning',ev?'أذكار المساء':'أذكار الصباح','d')+b('nav','tasbih','المسبحة','t')+b('nav','prayer','المواقيت','p')+'</div></div>'}
 
 /* ---------- رسائل من الإدارة ---------- */
 var ANN={rows:null,t:0,adm:null,busy:false};

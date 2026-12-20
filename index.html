@@ -483,6 +483,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
   <header class="hdr"><div class="wrap hrow">
     <button class="avbtn" id="hdrAv" data-a="nav" data-v="set" aria-label="الإعدادات والملف الشخصي"></button>
     <div class="grow"><div class="hsub" id="hdrSub"></div><h1 id="hdrTitle">عهد التوجيهي</h1></div>
+    <button class="icon-btn" id="hdrMood" data-a="nav" data-v="mood" aria-label="مزاجي ونومي"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg></button>
     <button class="icon-btn" id="hdrFb" data-a="nav" data-v="fb" aria-label="أرسل رأيك أو اقتراحك"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></button>
     <button class="icon-btn" id="hdrMem" data-a="nav" data-v="mem" aria-label="ذكرياتي"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></button>
     <button class="icon-btn" id="hdrHelp" data-a="help" aria-label="شرح هالصفحة" hidden><b style="font-size:1.25rem">؟</b></button>
@@ -1375,7 +1376,7 @@ function render_pet(){var k=petLv(),h=backBtn();
 function hubHome(){var ev=new Date().getHours()>=15;
  var ic={m:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',q:'<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/>',d:'<path d="M12 3a6 6 0 00-3 11v3h6v-3a6 6 0 00-3-11zM9 21h6"/>',t:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="4.5" r="1.6"/><circle cx="12" cy="19.5" r="1.6"/><circle cx="4.5" cy="12" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/>',p:'<path d="M3 20h18M5 20V10l7-6 7 6v10M10 20v-5h4v5"/>'};
  function b(a,v,t,i){return '<button class="hubb" data-a="'+a+'" data-v="'+v+'"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ic[i]+'</svg><span>'+t+'</span></button>'}
- return '<div class="card stack" id="hub"><div class="row" style="justify-content:space-between"><b>ديني ودنياي</b><span class="small muted">زادك الروحي بضغطة</span></div><div class="hubgrid">'+b('nav','mood','مزاجي ونومي','m')+b('hubdua',ev?'evening':'morning',ev?'أذكار المساء':'أذكار الصباح','d')+b('nav','tasbih','المسبحة','t')+b('nav','prayer','المواقيت','p')+'</div></div>'}
+ return '<div class="card stack" id="hub"><div class="row" style="justify-content:space-between"><b>ديني ودنياي</b><span class="small muted">زادك الروحي بضغطة</span></div><div class="hubgrid">'+b('nav','quran','القرآن الكريم','q')+b('hubdua',ev?'evening':'morning',ev?'أذكار المساء':'أذكار الصباح','d')+b('nav','tasbih','المسبحة','t')+b('nav','prayer','المواقيت','p')+'</div></div>'}
 
 /* ---------- رسائل من الإدارة ---------- */
 var ANN={rows:null,t:0,adm:null,busy:false};

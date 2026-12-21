@@ -1096,15 +1096,18 @@ function timerPush(force){
 var wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null})}).catch(function(){})}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
-function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
+function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
-function tfinish(){setTimeout(liveKick,50);var t=T();if(t.mode==='free'||t.phase==='focus')credit(elapsed());t.phase='focus';t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer();if(view==='home')renderHome()}
+/* يحفظ الوقت أول بأول (مش بس لما تخلص الجلسة) عشان الستريك والورود ما تضيع لو وقّفت أو طلعت */
+function creditNow(){var t=T();if(!t.running||!(t.mode==='free'||t.phase==='focus')||(S.lock&&S.lock.pomo))return;var d=elapsed()-(t.cred||0);if(d>=5){credit(d);t.cred=elapsed()}}
+function credRest(t){var c=t.cred||0;t.cred=0;return c}
+function tfinish(){setTimeout(liveKick,50);var t=T();if(t.mode==='free'||t.phase==='focus')credit(elapsed()-credRest(t));t.cred=0;t.phase='focus';t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer();if(view==='home')renderHome()}
 function nextPhase(){var t=T();return t.phase==='focus'?(S.pomos%4===0&&S.pomos>0?'long':'short'):'focus'}
-function tskip(){setTimeout(liveKick,50);var t=T();if(t.mode!=='pomo')return;if(t.phase==='focus')credit(elapsed());t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
+function tskip(){setTimeout(liveKick,50);var t=T();if(t.mode!=='pomo')return;if(t.phase==='focus')credit(elapsed()-credRest(t));t.cred=0;t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function completePhase(){
   var t=T(),wasFocus=t.phase==='focus',late0=elapsed()-phaseLen(),ded=(S.lock&&S.lock.pomo)?lkFinishPomo():0;
-  if(wasFocus){credit(Math.max(0,phaseLen()-ded));S.pomos++;var k=dk(),l=S.log[k]||(S.log[k]={sec:0,by:{},p:0});l.p=(l.p||0)+1}
-  t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();
+  if(wasFocus){credit(Math.max(0,phaseLen()-ded-credRest(t)));S.pomos++;var k=dk(),l=S.log[k]||(S.log[k]={sec:0,by:{},p:0});l.p=(l.p||0)+1}
+  t.cred=0;t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();
   var late=late0,ti=wasFocus?'انتهت جلسة التركيز':'انتهت الراحة',bd=wasFocus?'برافو! خذ راحة '+(t.phase==='long'?S.pset.long:S.pset.short)+' دقايق':'يلا نرجع نركز',nx=wasFocus?'ابدأ الراحة':'ابدأ التركيز';
   timerPush(true);
   if(late<=20){ring();tmSys(ti,bd)}
@@ -3224,6 +3227,7 @@ setInterval(function(){
   var t=T();if(!S.user)return;
   if(t.running&&t.mode==='pomo'&&elapsed()>=phaseLen())completePhase();
   timerPush();
+  if(t.running&&elapsed()-(t.cred||0)>=60)creditNow();
   if(view==='timer')updateTimer();
   document.title=(t.running&&t.mode==='pomo')?(mmss(phaseLen()-elapsed())+' · '+TTL):TTL;
 },500);

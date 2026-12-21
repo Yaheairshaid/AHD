@@ -3083,13 +3083,18 @@ $('#authForm').addEventListener('submit',function(e){
     if(u)return fail('الاسم مستخدم، جرّب اسم ثاني أو سجّل دخول');
     var stream=$('#aStream').value,spec='',b=BRANCHES[stream];
     if(b&&b.specs){spec=$('#aSpec').value;if(spec==='أخرى'){spec=$('#aSpecOther').value.trim();if(!spec)return fail('اكتب اسم التخصص')}}
-    cMail(key).then(function(em){return cSignUp(em,pw,key)}).then(function(){return localPut(key,pw)}).then(function(){
+    function finishSignup(){
       var d=defaults();d.user={name:nick,stream:stream,spec:spec};d.avatar=selAv;if(selAv==='photo'&&selPhoto)d.photo=selPhoto;
       d.subjects=subjectsFor(stream,spec);d.timer.subject=d.subjects[0]||'';
       var s0=d.subjects[0],s1=d.subjects[1]||s0,ts=Date.now();
       d.tasks=[{id:uid(),text:'مراجعة ملخص آخر وحدة',subject:s0,done:false,ts:ts},{id:uid(),text:'حل ٣ أسئلة من دورات سابقة',subject:s1,done:false,ts:ts-1}];
       cEnter(key,d);toast('أهلاً '+nick+'، الله يوفقك');S.featSet=true;save();go('home');recMake();
-    }).catch(authErr);
+    }
+    cMail(key).then(function(em){return cSignUp(em,pw,key)}).then(function(){return localPut(key,pw)}).then(finishSignup).catch(function(x){
+      if(x&&x.code==='exists'){/* الحساب انعمل قبل (محاولة سابقة انقطعت): ادخل بنفس كلمة المرور */
+        return cMail(key).then(function(em){return cAuthPw(em,pw,key)}).then(function(){return localPut(key,pw)}).then(finishSignup).catch(function(y){if(y&&y.code==='badcred')return fail('الاسم مستخدم، جرّب اسم ثاني أو سجّل دخول');return fail('تعذّر إكمال التسجيل: '+String(y&&y.message||y).slice(0,80))})}
+      if(x&&!x.code)return fail('تعذّر إكمال التسجيل: '+String(x.message||x).slice(0,80));
+      return authErr(x)});
     return;
   }
   localOk(u||{salt:'',hash:''},pw).then(function(lok){

@@ -13,7 +13,7 @@ def h(route,req):
     if 'rpc/dm_unread' in u: return route.fulfill(content_type='application/json',body='2')
     if 'rpc/admin_dm_threads' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'student_id':'22222222-2222-2222-2222-222222222222','nick':'ليان','last_body':'مرحبا','last_at':'2026-12-20T10:00:00Z','unread':3}]))
     if 'rpc/points_leaderboard' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'rank':1,'nick':'ليان','points':50,'me':False},{'rank':2,'nick':'سجى','points':40,'me':False},{'rank':3,'nick':'علي','points':30,'me':False},{'rank':4,'nick':'نور','points':20,'me':False}]))
-    if 'rpc/admin_points_leaderboard' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'rank':1,'user_id':'22222222-2222-2222-2222-222222222222','nick':'ليان'}]))
+    if 'rpc/admin_points_leaderboard' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'rank':i,'user_id':'22222222-2222-2222-2222-222222222222','nick':'ليان'} for i in range(1,5)]))
     if 'rpc/admin_users' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'user_id':'22222222-2222-2222-2222-222222222222','nick':'ليان','last_seen':'2026-12-20T10:00:00Z','banned':False}]))
     if 'rpc/chat_send' in u:
         POSTS.append(json.loads(req.post_data)['b']);return route.fulfill(status=204,body='')

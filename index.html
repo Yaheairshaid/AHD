@@ -322,6 +322,9 @@ textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:
 :root[data-fx=embers] body{background-image:linear-gradient(0deg,rgba(230,90,20,.3),rgba(230,90,20,.03) 70%)}
 :root[data-fx=aurora] body{background-image:linear-gradient(180deg,rgba(10,30,70,.55),rgba(20,60,80,.1) 75%)}
 :root[data-fx=meteor] body{background-image:linear-gradient(180deg,rgba(10,15,60,.6),rgba(30,30,90,.12) 75%)}
+.ownb{display:inline-block;font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:99px;background:#e0533d;color:#fff;vertical-align:middle;margin-inline-start:4px}
+.lyrow{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid var(--line,#8883);border-radius:12px}
+.lyrow.hid{opacity:.5}.lyrow input{flex:1;min-width:0}
 @media(max-width:420px){.icon-btn{width:40px;height:40px}.hrow{gap:8px}}
 .badge .tl{font-size:.62rem;opacity:.75;line-height:1}
 @keyframes bgl{50%{filter:drop-shadow(0 0 14px rgba(245,158,11,1)) hue-rotate(40deg)}}
@@ -1204,29 +1207,35 @@ var featOnb=false;
 function fOn(id){return !S.feats||S.feats[id]!==false}
 function fSet(list){S.feats={};FEATS.forEach(function(f){S.feats[f.id]=list==='all'||list.indexOf(f.id)>=0})}
 function applyFeats(){var m=$('#hdrMem'),x=$('#hdrFx');if(m)m.hidden=!fOn('mem');if(x)x.hidden=!fOn('sound')}
+function lay(){try{var o=JSON.parse(CFG.layout||'{}');return {o:o.o||[],n:o.n||{},h:o.h||[]}}catch(e){return {o:[],n:{},h:[]}}}
+var OWN={inbox:1,admin:1};
+function ownB(id){return OWN[id]?' <span class="ownb">للمالك فقط</span>':''}
+function featsView(){var L=lay(),adm=ANN.adm===true,a=FEATS.map(function(f,i){var c={};for(var k in f)c[k]=f[k];c._i=i;c.t=L.n[f.id]||f.t;c.g=f.g?(L.n['g:'+f.g]||f.g):f.g;c._h=L.h.indexOf(f.id)>=0;return c});
+ a=a.filter(function(f){if(f.id==='inbox'&&!adm)return false;return adm||!f._h});
+ a.sort(function(x,y){var p=L.o.indexOf(x.id),q=L.o.indexOf(y.id);p=p<0?1000+x._i:p;q=q<0?1000+y._i:q;return p-q});return a}
 var CONTACT_TEL='0567228921',CONTACT_WA='https://wa.me/970567228921';
 function renderMore(){
   var h=mrow('feat','خصّص ميزاتك','اختر الميزات اللي بدك تشوفها وخبّي الباقي','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),last=null,hid=0;
-  FEATS.forEach(function(f){
-    if(f.id==='inbox'&&!ANN.adm)return;
+  if(ANN.adm)h+=mrow('admin','لوحة المالك'+ownB('admin'),'محادثات، مستخدمون، ترتيب المزيد، رسالة للجميع','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>');
+  featsView().forEach(function(f){
     if(!fOn(f.id)){hid++;return}
     if(f.g&&f.g!==last){h+='<div class="msec">'+f.g+'</div>';last=f.g}
-    h+=mrow(f.id,f.t,f.s,f.i)});
+    h+=mrow(f.id,f.t+ownB(f.id)+(f._h?' <span class="ownb">مخفية عن الطلاب</span>':''),f.s,f.i)});
   if(last!=='أخرى')h+='<div class="msec">أخرى</div>';
   h+=mrow('backup','نسخة احتياطية','احفظ بياناتك أو انقلها لجهاز ثاني','<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>')+mrow('set','الإعدادات','الملف الشخصي والواجهة والمواد','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>');
   if(hid)h+='<p class="small muted" style="margin:6px 4px 0">'+hid+' ميزة مخفية. بتقدر ترجّعها من «خصّص ميزاتك».</p>';
   h+=contactCard();
   $('#v-more').innerHTML=h;
+  var l0=CFG.layout;cfgLoad().then(function(){if(view==='more'&&CFG.layout!==l0)renderMore()});
 }
 function render_feat(){
   var on=FEATS.filter(function(f){return fOn(f.id)}).length,last=null;
   var h=(featOnb?'':backBtn())+'<div class="card stack"><h2>'+(featOnb?'اختر ميزاتك':'خصّص ميزاتك')+'</h2><p class="small muted">'+(featOnb?'أهلاً فيك! اختر الميزات اللي بدك تشوفها بالتطبيق. بتقدر تغيّرها بأي وقت من «المزيد».':'شغّل الميزات اللي بدك إياها وطفّي الباقي. اختيارك بينحفظ مع حسابك.')+'</p><div class="chips" style="flex-wrap:wrap;overflow:visible">'+
     [['all','كل الميزات'],['study','المذاكرة فقط'],['soul','المذاكرة + الروحانيات'],['none','إلغاء الكل']].map(function(p){return '<button class="chip" data-a="fpre" data-v="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div>'+
     '<p class="small muted num" style="margin:0">'+on+' من '+FEATS.length+' مفعّلة</p>'+(featOnb?'<button class="btn primary" data-a="fdone">ابدأ</button>':'')+'</div>';
-  FEATS.forEach(function(f){
-    if(f.id==='inbox'&&!ANN.adm)return;
+  featsView().forEach(function(f){
     if(f.g&&f.g!==last){h+='<div class="msec">'+f.g+'</div>';last=f.g}
-    h+='<button class="mrow" role="switch" aria-checked="'+fOn(f.id)+'" data-a="ftog" data-v="'+f.id+'"><span class="mi"><svg class="i" viewBox="0 0 24 24">'+f.i+'</svg></span><span class="grow"><b>'+f.t+'</b><span class="s">'+f.s+'</span></span><span class="sw" aria-hidden="true"></span></button>'});
+    h+='<button class="mrow" role="switch" aria-checked="'+fOn(f.id)+'" data-a="ftog" data-v="'+f.id+'"><span class="mi"><svg class="i" viewBox="0 0 24 24">'+f.i+'</svg></span><span class="grow"><b>'+f.t+ownB(f.id)+'</b><span class="s">'+f.s+'</span></span><span class="sw" aria-hidden="true"></span></button>'});
   h+='<button class="btn primary" data-a="fdone" style="width:100%;margin-top:8px">'+(featOnb?'ابدأ':'تم')+'</button>';
   $('#v-feat').innerHTML=h;
 }
@@ -1418,8 +1427,8 @@ setTimeout(function(){if(CUR&&/[?&]inbox=1/.test(location.search))go('inbox')},1
 setTimeout(function(){if(!CUR)return;if(/[?&]dm=1/.test(location.search))go('dm');else if(/[?&]view=wall/.test(location.search))go('wall')},1500);
 
 /* ---------- تواصل، دردشة، رسائل خاصة، لوحة المالك ---------- */
-var CFG={phone:'',telegram:'https://t.me/tawjhyiff',whatsapp:'https://whatsapp.com/channel/0029Vb9jPOu5a246cizAop2I',pinned_title:'',pinned_body:'',chat_on:'1',t:0};
-function cfgLoad(f){if(!cLoad())return Promise.resolve();if(!f&&Date.now()-CFG.t<300000)return Promise.resolve();CFG.t=Date.now();return cReq('GET','app_config?select=key,value').then(function(r){(r||[]).forEach(function(x){if(x.value!==''||x.key==='phone'||x.key.indexOf('pinned')===0)CFG[x.key]=x.value})}).catch(function(){})}
+var CFG={phone:'',telegram:'https://t.me/tawjhyiff',whatsapp:'https://whatsapp.com/channel/0029Vb9jPOu5a246cizAop2I',pinned_title:'',pinned_body:'',chat_on:'1',layout:'',t:0};
+function cfgLoad(f){if(!cLoad())return Promise.resolve();if(!f&&Date.now()-CFG.t<300000)return Promise.resolve();CFG.t=Date.now();return cReq('GET','app_config?select=key,value').then(function(r){(r||[]).forEach(function(x){if(x.value!==''||x.key==='phone'||x.key==='layout'||x.key.indexOf('pinned')===0)CFG[x.key]=x.value})}).catch(function(){})}
 function safeH(u){return /^https?:\/\//.test(u)?u:'#'}
 function contactCard(mini){var ph=(CFG.phone||'').replace(/[^\d+]/g,''),wa=ph.replace(/^\+/,'').replace(/^0/,'970');
  if(mini)return '<div class="card stack" id="cc" style="gap:8px"><div class="small muted">سؤال أو ملف مش موجود؟ اسألنا وسنرد بأقرب وقت</div><div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn sm" href="'+esc(safeH(CFG.telegram))+'" target="_blank" rel="noopener">تلغرام</a><a class="btn sm" href="'+esc(safeH(CFG.whatsapp))+'" target="_blank" rel="noopener">واتساب</a><button class="btn sm" data-a="nav" data-v="dm">راسل مالك التطبيق</button>'+(ph?'<b dir="ltr" class="small" style="user-select:all">'+esc(CFG.phone)+'</b>':'')+'</div></div>';
@@ -1449,14 +1458,22 @@ function render_dm(){var av=$('#v-admin');if(av)av.innerHTML='';DM.uid=null;DM.r
 var AD={tab:'th',th:null,users:null,q:'',open:false};
 function render_admin(){AD.open=false;
  if(!ANN.adm){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(view==='admin')render_admin()}).catch(function(){ANN.adm=false});$('#v-admin').innerHTML='<div class="empty">هالصفحة لمالك التطبيق فقط.</div>';return}
- var dv0=$('#v-dm');if(dv0)dv0.innerHTML='';var tabs=[['th','المحادثات'],['us','المستخدمون'],['cf','الإعدادات'],['bc','رسالة للجميع']];
+ var dv0=$('#v-dm');if(dv0)dv0.innerHTML='';var tabs=[['th','المحادثات'],['us','المستخدمون'],['cf','الإعدادات'],['ly','ترتيب المزيد'],['bc','رسالة للجميع']];
  var h='<button class="btn sm" data-a="nav" data-v="more" style="align-self:flex-start">رجوع</button><div class="chips">'+tabs.map(function(t){return '<button class="chip" data-a="adtab" data-v="'+t[0]+'" aria-pressed="'+(AD.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div id="adBody" class="stack"></div>';
  $('#v-admin').innerHTML=h;adBody()}
+function lyDraw(){var el=$('#adBody');if(!el||AD.tab!=='ly'||!AD.ly)return;var L=AD.ly,byId={};FEATS.forEach(function(f){byId[f.id]=f});var gs=[];FEATS.forEach(function(f){if(f.g&&gs.indexOf(f.g)<0)gs.push(f.g)});
+ el.innerHTML='<div class="card stack"><h2 style="margin:0">ترتيب «المزيد» للجميع</h2><p class="small muted" style="margin:0;line-height:1.8">غيّر الترتيب بالأسهم، وعدّل الأسماء، وأخفِ أي ميزة عن الطلاب. بينطبق على كل الطلاب. أنت بتشوف الكل دايماً.</p>'+
+ '<div class="msec">أسماء الأقسام</div>'+gs.map(function(g,i){return '<input class="lyg" data-g="'+esc(g)+'" maxlength="30" value="'+esc(L.n['g:'+g]||g)+'" aria-label="اسم القسم">'}).join('')+
+ '<div class="msec">الميزات</div>'+L.o.map(function(id,i){var f=byId[id];if(!f)return '';var hid=L.h.indexOf(id)>=0;return '<div class="lyrow'+(hid?' hid':'')+'"><button class="btn sm" data-a="lymv" data-v="'+id+'|-1" aria-label="أعلى"'+(i?'':' disabled')+'>▲</button><button class="btn sm" data-a="lymv" data-v="'+id+'|1" aria-label="أسفل"'+(i<L.o.length-1?'':' disabled')+'>▼</button><input class="lyn" data-id="'+id+'" maxlength="40" value="'+esc(L.n[id]||f.t)+'" aria-label="اسم الميزة"><button class="btn sm" data-a="lyhide" data-v="'+id+'">'+(hid?'إظهار':'إخفاء')+'</button></div>'}).join('')+
+ '<div class="row" style="gap:8px"><button class="btn primary grow" data-a="lysave">حفظ للجميع</button><button class="btn" data-a="lyreset">إرجاع الأصل</button></div></div>'}
+function lyRead(){var L=AD.ly;$$('.lyn').forEach(function(i){var f=FEATS.filter(function(x){return x.id===i.dataset.id})[0],v=i.value.trim();if(v&&f&&v!==f.t)L.n[i.dataset.id]=v;else delete L.n[i.dataset.id]});$$('.lyg').forEach(function(i){var v=i.value.trim();if(v&&v!==i.dataset.g)L.n['g:'+i.dataset.g]=v;else delete L.n['g:'+i.dataset.g]})}
 function adBody(){var el=$('#adBody');if(!el)return;
  if(AD.open){return}
  if(AD.tab==='th'){el.innerHTML='<div class="small muted">جاري التحميل...</div>';cReq('POST','rpc/admin_dm_threads',{},null,true).then(function(r){AD.th=r||[];if(AD.tab!=='th'||AD.open)return;el.innerHTML=(AD.th.map(function(t){return '<button class="card mrow" data-a="adopen" data-v="'+t.student_id+'|'+esc(t.nick)+'" style="text-align:start"><span class="grow"><b>'+esc(t.nick)+(t.unread?' <span class="num" style="color:#e0533d">('+t.unread+' جديد)</span>':'')+'</b><span class="s">'+esc((t.last_body||'').slice(0,60))+'</span><span class="s" style="opacity:.7">'+msgTime(t.last_at)+'</span></span></button>'}).join('')||'<div class="empty">ما في محادثات لسا.</div>')}).catch(function(){el.innerHTML='<div class="empty">تعذّر التحميل</div>'})}
  else if(AD.tab==='us'){el.innerHTML='<form class="row" data-f="adsearch"><input id="adQ" class="grow" placeholder="ابحث باسم الطالب" value="'+esc(AD.q)+'"><button class="btn" type="submit">بحث</button></form><div id="adUs" class="stack"></div>';adUsers()}
- else if(AD.tab==='cf'){var f=function(k,l,ph){return '<label class="f">'+l+'<input id="cf_'+k+'" value="'+esc(CFG[k]||'')+'" placeholder="'+ph+'" dir="ltr"></label>'};
+ else if(AD.tab==='ly'){AD.ly=AD.ly||(function(){var L=lay(),v=FEATS.map(function(f){return f.id}),o=L.o.filter(function(x){return v.indexOf(x)>=0});v.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});
+   var base=FEATS.map(function(f,i){return {id:f.id,i:i}}).sort(function(a,b){var p=L.o.indexOf(a.id),q=L.o.indexOf(b.id);return (p<0?1000+a.i:p)-(q<0?1000+b.i:q)}).map(function(x){return x.id});return {o:base,n:JSON.parse(JSON.stringify(L.n)),h:L.h.slice()}})();lyDraw()}
+  else if(AD.tab==='cf'){var f=function(k,l,ph){return '<label class="f">'+l+'<input id="cf_'+k+'" value="'+esc(CFG[k]||'')+'" placeholder="'+ph+'" dir="ltr"></label>'};
   el.innerHTML='<form class="card stack" data-f="adcfg"><h2 style="margin:0">إعدادات التطبيق</h2>'+f('phone','رقم التواصل','+9705...')+f('telegram','رابط تلغرام','https://t.me/...')+f('whatsapp','رابط واتساب','https://...')+'<label class="f">عنوان إعلان مثبّت أعلى الرئيسية (اتركه فاضي لإخفائه)<input id="cf_pinned_title" maxlength="80" value="'+esc(CFG.pinned_title||'')+'"></label><label class="f">نص الإعلان<textarea id="cf_pinned_body" rows="3" maxlength="300">'+esc(CFG.pinned_body||'')+'</textarea></label><label class="row" style="gap:10px"><input type="checkbox" id="cf_chat_on" style="width:20px;height:20px"'+(CFG.chat_on==='1'?' checked':'')+'><span class="small">الدردشة العامة شغّالة</span></label><button class="btn primary" type="submit">حفظ</button></form>'}
  else{el.innerHTML='<div class="card stack"><p style="margin:0;line-height:1.8">إرسال رسالة وإشعار لكل المستخدمين من صفحة «رسائل من عهد».</p><button class="btn primary" data-a="nav" data-v="inbox">افتح</button></div>'}}
 function adUsers(){var el=$('#adUs');if(!el)return;cReq('POST','rpc/admin_users',{q:AD.q},null,true).then(function(r){el.innerHTML=(r||[]).map(function(u){return '<div class="card stack"><div class="row" style="justify-content:space-between"><b>'+esc(u.nick||'طالب')+(u.banned?' (موقوف)':'')+'</b><span class="small muted">'+(u.last_seen?annDate(u.last_seen):'')+'</span></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="adopen" data-v="'+u.user_id+'|'+esc(u.nick||'طالب')+'">راسله</button>'+(u.banned?'<button class="btn sm" data-a="adunban" data-v="'+u.user_id+'">فك الحظر</button>':'<button class="btn sm danger" data-a="chban" data-v="'+u.user_id+'">حظر 24 ساعة</button>')+'</div></div>'}).join('')||'<div class="empty">ما لقيت أحد</div>'}).catch(function(){el.innerHTML='<div class="empty">تعذّر التحميل</div>'})}
@@ -1467,8 +1484,8 @@ function pinnedCard(){if(!CFG.pinned_title)return '';return '<div class="card" i
 function homeExtra2(){if(view!=='home'||!cLoad())return;cfgLoad().then(function(){var h=$('#v-home');if(!h||view!=='home')return;var old=$('#cc2');if(old)old.remove();var old2=$('#pinc');if(old2)old2.remove();
   var pc=pinnedCard();if(pc)h.insertAdjacentHTML('afterbegin',pc);h.insertAdjacentHTML('beforeend','<div id="cc2">'+contactCard(true)+'</div>');
   cReq('POST','rpc/dm_unread',{},null,true).then(function(n){if(n>0&&view==='home'&&!$('#dmc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="dmc" data-a="nav" data-v="dm"><b>ردّ جديد من مالك التطبيق ('+n+')</b><span class="small muted" style="display:block">اضغط لتقرأه</span></button>')}).catch(function(){});
-  if(ANN.adm===null)cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='home'&&!$('#adc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="adc" data-a="nav" data-v="admin"><b>لوحة المالك</b><span class="small muted" style="display:block">محادثات، مستخدمون، إعدادات، رسالة للجميع</span></button>')}).catch(function(){ANN.adm=false});
-  else if(ANN.adm&&!$('#adc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="adc" data-a="nav" data-v="admin"><b>لوحة المالك</b><span class="small muted" style="display:block">محادثات، مستخدمون، إعدادات، رسالة للجميع</span></button>')})}
+  if(ANN.adm===null)cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='home'&&!$('#adc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="adc" data-a="nav" data-v="admin"><b>لوحة المالك <span class="ownb">للمالك فقط</span></b><span class="small muted" style="display:block">محادثات، مستخدمون، إعدادات، رسالة للجميع</span></button>')}).catch(function(){ANN.adm=false});
+  else if(ANN.adm&&!$('#adc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="adc" data-a="nav" data-v="admin"><b>لوحة المالك <span class="ownb">للمالك فقط</span></b><span class="small muted" style="display:block">محادثات، مستخدمون، إعدادات، رسالة للجميع</span></button>')})}
 var AVG={edit:false};
 function avgFix(v){v=String(v||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[٫,،]/g,'.').replace('%','').trim();var n=parseFloat(v);if(!isFinite(n)||n<40||n>100)return null;return Math.round(n*10)/10}
 function avgHome(){var a=S.avg;
@@ -2862,6 +2879,10 @@ var ACT={
  chhide:function(v){var a=v.split('|');cReq('POST','rpc/admin_chat_hide',{i:a[0],hide:a[1]==='1'},null,true).then(function(){return chLoad()}).then(chDraw).catch(function(){toast('تعذّر')})},
  chban:function(v){if(!confirm('حظر هالمستخدم 24 ساعة عن الكتابة؟'))return;cReq('POST','rpc/admin_ban',{uid:v,hours:24,why:''},null,true).then(function(){toast('تم الحظر');if(view==='admin')adUsers()}).catch(function(){toast('تعذّر')})},
  adunban:function(v){cReq('POST','rpc/admin_unban',{uid:v},null,true).then(function(){toast('تم فك الحظر');adUsers()}).catch(function(){toast('تعذّر')})},
+ lymv:function(v){lyRead();var p=v.split('|'),L=AD.ly,i=L.o.indexOf(p[0]),j=i+(+p[1]);if(j<0||j>=L.o.length)return;var t=L.o[i];L.o[i]=L.o[j];L.o[j]=t;lyDraw()},
+ lyhide:function(v){lyRead();var L=AD.ly,i=L.h.indexOf(v);if(i<0)L.h.push(v);else L.h.splice(i,1);lyDraw()},
+ lyreset:function(){if(!confirm('إرجاع ترتيب وأسماء المزيد للأصل؟'))return;AD.ly=null;CFG.layout='';cReq('POST','rpc/admin_set_config',{k:'layout',v:''},null,true).then(function(){toast('رجعت للأصل');adBody()}).catch(function(){toast('تعذّر الحفظ')})},
+ lysave:function(){lyRead();var L=AD.ly,j=JSON.stringify({o:L.o,n:L.n,h:L.h});if(j.length>5900){toast('الأسماء طويلة');return}CFG.layout=j;cReq('POST','rpc/admin_set_config',{k:'layout',v:j},null,true).then(function(){toast('انحفظ وبينطبق على الجميع')}).catch(function(){toast('تعذّر الحفظ')})},
  adtab:function(v){AD.tab=v;AD.open=false;render_admin()},
  adopen:function(v){var i=v.indexOf('|');AD.tab='th';adOpen(v.slice(0,i),v.slice(i+1))},
  adclose:function(){AD.open=false;DM.uid=null;render_admin()},

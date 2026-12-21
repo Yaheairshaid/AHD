@@ -19,6 +19,7 @@ def h(route,req):
         POSTS.append(json.loads(req.post_data)['b']);return route.fulfill(status=204,body='')
     if 'chat_msgs' in u and req.method=='GET': return route.fulfill(content_type='application/json',body=json.dumps([{'id':'a1','user_id':'33333333-3333-3333-3333-333333333333','nick':'سجى','body':'صباح الخير','is_admin':False,'status':'ok','created_at':'2026-12-20T09:00:00Z'}]))
     if 'announcements' in u and req.method=='GET': return route.fulfill(content_type='application/json',body=json.dumps([{'id':'z1','title':'تحديث جديد','body':'نص الرسالة','created_at':'2026-12-21T01:00:00Z'}]))
+    if 'posts?select=id,nick' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'id':'p1','nick':'ليان','cat':'tip','body':'اقتراح مفيد','created_at':'2026-12-20T09:00:00Z','reply':'شكراً لك'},{'id':'p2','nick':'علي','cat':'tip','body':'رأي ثاني','created_at':'2026-12-20T09:00:00Z','reply':None}]))
     if 'app_config' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'key':'phone','value':'0599123456'},{'key':'pinned_title','value':'إعلان مهم'}]))
     return route.fulfill(content_type='application/json',body='[]') if req.method=='GET' or 'rpc' in u else route.fulfill(status=201,content_type='application/json',body='')
 errs=[];fails=[]
@@ -46,6 +47,9 @@ try:
     check('رقم التواصل ظاهر',('0599123456' in pg.locator('#cc2').inner_text()))
     pg.click('#qrow button[data-v=wall]');pg.wait_for_timeout(1200)
     check('زر المجتمع بيفتح جدار الآراء',pg.locator('#v-wall').evaluate('e=>!e.hidden'))
+    pg.wait_for_timeout(800)
+    check('رد المالك ظاهر على الرأي',('شكراً لك' in pg.locator('#v-wall').inner_text()))
+    check('أزرار الرد للمالك',pg.locator('[data-a=wreply]').count()==2)
     nav(pg,'home');pg.wait_for_timeout(800);pg.click('#qrow button[data-v=top]');pg.wait_for_timeout(1500)
     check('أزرار مراسلة الطلاب بالأوائل للمعرّف',pg.locator('[data-a=lbdm]').count()>=3)
     pg.click('[data-a=lbdm] >> nth=0');pg.wait_for_timeout(1500)

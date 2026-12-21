@@ -16,6 +16,7 @@ def h(route,req):
     if 'rpc/chat_send' in u:
         POSTS.append(json.loads(req.post_data)['b']);return route.fulfill(status=204,body='')
     if 'chat_msgs' in u and req.method=='GET': return route.fulfill(content_type='application/json',body=json.dumps([{'id':'a1','user_id':'33333333-3333-3333-3333-333333333333','nick':'سجى','body':'صباح الخير','is_admin':False,'status':'ok','created_at':'2026-12-20T09:00:00Z'}]))
+    if 'announcements' in u and req.method=='GET': return route.fulfill(content_type='application/json',body=json.dumps([{'id':'z1','title':'تحديث جديد','body':'نص الرسالة','created_at':'2026-12-21T01:00:00Z'}]))
     if 'app_config' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'key':'phone','value':'0599123456'},{'key':'pinned_title','value':'إعلان مهم'}]))
     return route.fulfill(content_type='application/json',body='[]') if req.method=='GET' or 'rpc' in u else route.fulfill(status=201,content_type='application/json',body='')
 errs=[];fails=[]
@@ -32,6 +33,11 @@ try:
     pg.fill('#aNick','اختبار');pg.fill('#aPass','Xk9-test-77');pg.click('#aGo');pg.wait_for_timeout(2500)
     for i in range(3): dismiss(pg);pg.wait_for_timeout(500)
     nav(pg,'home');pg.wait_for_timeout(2500)
+    check('صف الوصول السريع (المجتمع/الأوائل)',pg.locator('#qrow button').count()==4)
+    check('بطاقة رسائل من عهد بالرئيسية',pg.locator('#annc').count()==1)
+    check('نافذة الرسالة الجديدة',pg.locator('#annOv').count()==1)
+    pg.screenshot(path='/tmp/home_new.png')
+    pg.evaluate("document.getElementById('annOv')&&document.getElementById('annOv').remove()")
     check('بطاقة لوحة المعرّف بالرئيسية',pg.locator('#adc').count()==1)
     check('بطاقة رد المعرّف الجديد',pg.locator('#dmc').count()==1)
     check('الإعلان المثبّت',pg.locator('#pinc').count()==1)

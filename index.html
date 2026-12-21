@@ -1618,7 +1618,7 @@ var PTS_SHAPE={
  2:'<svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true"><polygon points="22,3 39,12.5 39,31.5 22,41 5,31.5 5,12.5" fill="#CBD2DE" stroke="#8C97A8" stroke-width="1.5"/><text x="22" y="29" text-anchor="middle" font-size="20" font-weight="700" fill="#4B5668">2</text></svg>',
  3:'<svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><path d="M22 3l16 6.5v11C38 31 31 38 22 41 13 38 6 31 6 20.5v-11z" fill="#D9A072" stroke="#98643A" stroke-width="1.5" stroke-linejoin="round"/><text x="22" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#6B3F1C">3</text></svg>'};
 function topDraw(){var el=$('#v-top');if(el)el.innerHTML='<button class="btn sm" data-a="nav" data-v="wall" style="align-self:flex-start">رجوع للمجتمع</button>'+ptsHtml()}
-function dmBtn(n){return ANN.adm?' <button class="btn sm" data-a="lbdm" data-v="'+esc(n)+'">راسله</button>':''}
+function dmBtn(r){return ANN.adm?' <button class="btn sm" data-a="lbdm" data-v="'+r.rank+'">راسله</button>':''}
 function render_top(){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='top')topDraw()}).catch(function(){ANN.adm=false});topDraw();ptsLoad().then(function(){if(view==='top')topDraw()})}
 function ptsHtml(){
   var p=ptsParts(),h='<div class="card stack"><h2>نقاطي</h2><div class="tstats"><div><b class="num">'+p.all+'</b><span>نقطة</span></div><div><b class="num">'+Math.round(p.t/10)+'</b><span>مهمة</span></div><div><b class="num">'+fajrDays()+'</b><span>يوم فجر</span></div></div>'+
@@ -1631,8 +1631,8 @@ function ptsHtml(){
   else if(!PT.rows.length)h+='<div class="empty">ما حد بالترتيب لسا. فعّل المشاركة وكن الأول!</div>';
   else{
     var top=PT.rows.slice(0,3),ord=[top[1],top[0],top[2]].filter(Boolean);
-    h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b><span class="num small">'+r.points+' نقطة</span>'+(r.me?'':dmBtn(r.nick))+'</div>'}).join('')+'</div>';
-    h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.me?'':dmBtn(r.nick))+'</span><b class="num">'+r.points+'</b></div>'}).join('')}
+    h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b><span class="num small">'+r.points+' نقطة</span>'+(r.me?'':dmBtn(r))+'</div>'}).join('')+'</div>';
+    h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.me?'':dmBtn(r))+'</span><b class="num">'+r.points+'</b></div>'}).join('')}
   return h+'</div>'}
 
 /* ---------- إشعارات التذكير (Web Push) ---------- */
@@ -2832,7 +2832,7 @@ function homeExtra(){
 
 /* --- actions & forms --- */
 var ACT={
- lbdm:function(v){cReq('POST','rpc/admin_users',{q:v},null,true).then(function(r){r=r||[];var m=r.filter(function(u){return u.nick===v})[0]||r[0];if(!m){toast('ما لقيت الطالب');return}AD.tab='th';AD.open=false;go('admin');adOpen(m.user_id,m.nick||v)}).catch(function(){toast('تعذّر فتح المحادثة')})},
+ lbdm:function(v){cReq('POST','rpc/admin_points_leaderboard',{},null,true).then(function(r){var m=(r||[]).filter(function(u){return String(u.rank)===String(v)})[0];if(!m){toast('ما لقيت الطالب');return}AD.tab='th';go('admin');adOpen(m.user_id,m.nick)}).catch(function(){toast('تعذّر فتح المحادثة')})},
  chhide:function(v){var a=v.split('|');cReq('POST','rpc/admin_chat_hide',{i:a[0],hide:a[1]==='1'},null,true).then(function(){return chLoad()}).then(chDraw).catch(function(){toast('تعذّر')})},
  chban:function(v){if(!confirm('حظر هالمستخدم 24 ساعة عن الكتابة؟'))return;cReq('POST','rpc/admin_ban',{uid:v,hours:24,why:''},null,true).then(function(){toast('تم الحظر');if(view==='admin')adUsers()}).catch(function(){toast('تعذّر')})},
  adunban:function(v){cReq('POST','rpc/admin_unban',{uid:v},null,true).then(function(){toast('تم فك الحظر');adUsers()}).catch(function(){toast('تعذّر')})},

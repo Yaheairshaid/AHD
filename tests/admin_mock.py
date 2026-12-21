@@ -1,4 +1,4 @@
-"""لوحة المعرّف، الدردشة، الرسائل الخاصة، بطاقة التواصل، اختيار جهاز التثبيت."""
+"""لوحة المالك، الدردشة، الرسائل الخاصة، بطاقة التواصل، اختيار جهاز التثبيت."""
 import json,subprocess,sys,time,os
 sys.path.insert(0,os.path.dirname(__file__))
 from common import *
@@ -40,8 +40,8 @@ try:
     check('نافذة الرسالة الجديدة',pg.locator('#annOv').count()==1)
     pg.screenshot(path='/tmp/home_new.png')
     pg.evaluate("document.getElementById('annOv')&&document.getElementById('annOv').remove()")
-    check('بطاقة لوحة المعرّف بالرئيسية',pg.locator('#adc').count()==1)
-    check('بطاقة رد المعرّف الجديد',pg.locator('#dmc').count()==1)
+    check('بطاقة لوحة المالك بالرئيسية',pg.locator('#adc').count()==1)
+    check('بطاقة رد المالك الجديد',pg.locator('#dmc').count()==1)
     check('الإعلان المثبّت',pg.locator('#pinc').count()==1)
     check('رقم التواصل ظاهر',('0599123456' in pg.locator('#cc2').inner_text()))
     pg.click('#qrow button[data-v=wall]');pg.wait_for_timeout(1200)

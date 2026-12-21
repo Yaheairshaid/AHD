@@ -33,7 +33,7 @@ try:
     pg.fill('#aNick','اختبار');pg.fill('#aPass','Xk9-test-77');pg.click('#aGo');pg.wait_for_timeout(2500)
     for i in range(3): dismiss(pg);pg.wait_for_timeout(500)
     nav(pg,'home');pg.wait_for_timeout(2500)
-    check('صف الوصول السريع (المجتمع/الأوائل)',pg.locator('#qrow button').count()==4)
+    check('صف الوصول السريع (المجتمع/الأوائل)',pg.locator('#hub + #qrow button').count()==4)
     check('بطاقة رسائل من عهد بالرئيسية',pg.locator('#annc').count()==1)
     check('نافذة الرسالة الجديدة',pg.locator('#annOv').count()==1)
     pg.screenshot(path='/tmp/home_new.png')

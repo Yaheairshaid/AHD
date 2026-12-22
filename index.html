@@ -1695,7 +1695,7 @@ function ptsParts(){var t=S.tp||0,s=Math.floor(gSec()/300),f=fajrDays()*5;return
 function ptsTotal(){return ptsParts().all}
 function ptsLoad(){if(!cLoad()){PT.rows=null;return Promise.resolve()}
   if(PT.rows&&!PT.err&&Date.now()-(PT.at||0)<45000)return cStats();
-  return cStats().then(function(){return cReq('POST','rpc/points_leaderboard',{},null,true)}).then(function(r){PT.rows=Array.isArray(r)?r:[];PT.err='';PT.at=Date.now()}).catch(function(){PT.err='تعذر تحميل الأوائل. تأكد من الإنترنت.'})}
+  return cStats().then(function(){return cReq('POST','rpc/points_leaderboard2',{},null,true)}).then(function(r){PT.rows=Array.isArray(r)?r:[];PT.err='';PT.at=Date.now()}).catch(function(){PT.err='تعذر تحميل الأوائل. تأكد من الإنترنت.'})}
 var PTS_SHAPE={
  1:'<svg viewBox="0 0 44 44" width="52" height="52" aria-hidden="true"><path d="M7 33L4 15l10 8 8-14 8 14 10-8-3 18z" fill="#F2B632" stroke="#B9831B" stroke-width="1.5" stroke-linejoin="round"/><rect x="7" y="34" width="30" height="5" rx="2.5" fill="#D99A1E"/><circle cx="22" cy="8" r="2.4" fill="#FFE08A"/></svg>',
  2:'<svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true"><polygon points="22,3 39,12.5 39,31.5 22,41 5,31.5 5,12.5" fill="#CBD2DE" stroke="#8C97A8" stroke-width="1.5"/><text x="22" y="29" text-anchor="middle" font-size="20" font-weight="700" fill="#4B5668">2</text></svg>',
@@ -1714,8 +1714,8 @@ function ptsHtml(){
   else if(!PT.rows.length)h+='<div class="empty">ما حد بالترتيب لسا. فعّل المشاركة وكن الأول!</div>';
   else{
     var top=PT.rows.slice(0,3),ord=[top[1],top[0],top[2]].filter(Boolean);
-    h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b><span class="num small">'+r.points+' نقطة</span>'+(r.me?'':dmBtn(r))+'</div>'}).join('')+'</div>';
-    h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.me?'':dmBtn(r))+'</span><b class="num">'+r.points+'</b></div>'}).join('')}
+    h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted">'+esc(r.stream)+'</span>':'')+'<span class="num small">'+r.points+' نقطة</span>'+(r.me?'':dmBtn(r))+'</div>'}).join('')+'</div>';
+    h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted"> · '+esc(r.stream)+'</span>':'')+(r.me?'':dmBtn(r))+'</span><b class="num">'+r.points+'</b></div>'}).join('')}
   return h+'</div>'}
 
 /* ---------- إشعارات التذكير (Web Push) ---------- */

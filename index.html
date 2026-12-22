@@ -505,6 +505,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
     <section id="v-home" class="view"></section>
 
     <section id="v-timer" class="view tm" hidden>
+      <div id="studyToday"></div>
       <div class="seg" role="group" aria-label="نوع المؤقت">
         <button data-a="mode" data-v="pomo" aria-pressed="true">بومودورو</button>
         <button data-a="mode" data-v="free" aria-pressed="false">عداد حر</button>
@@ -1164,8 +1165,12 @@ function updateTimer(){
   var l=L(dk()),gp=S.goalMin?Math.min(100,Math.round(l.sec/60/S.goalMin*100)):0;
   $('#tToday').innerHTML='<div><b class="num">'+fmt(l.sec)+'</b><span>مذاكرة اليوم</span></div><div><b class="num">'+(l.p||0)+'</b><span>جلسات اليوم</span></div><div><b class="num">'+gp+'%</b><span>من هدفك</span></div>';
 }
+var STD={d:null,t:0};
+function studyTodayDraw(){var el=$('#studyToday');if(!el)return;var d=STD.d;if(!d){el.innerHTML='';return}var hrs=Math.round((d.minutes||0)/6)/10;
+ el.innerHTML='<div class="card stack" style="gap:6px;background:linear-gradient(135deg,rgba(46,158,91,.18),rgba(46,158,91,.05))"><div class="small muted">أصحابك اليوم بيذاكروا معك 💪</div><div class="row wrapc" style="gap:14px;justify-content:space-between"><div style="text-align:center;flex:1"><div class="num" style="font-size:1.6rem;font-weight:800">'+(d.people||0)+'</div><div class="small muted">طالب ذاكروا اليوم</div></div><div style="text-align:center;flex:1"><div class="num" style="font-size:1.6rem;font-weight:800">'+hrs+'</div><div class="small muted">ساعة مذاكرة مجتمعة</div></div>'+(d.now>0?'<div style="text-align:center;flex:1"><div class="num" style="font-size:1.6rem;font-weight:800;color:#2e9e5b">'+d.now+'</div><div class="small muted">بيذاكروا هلأ</div></div>':'')+'</div></div>'}
+function studyTodayLoad(){studyTodayDraw();if(!cLoad()||!CUR)return;if(Date.now()-STD.t<60000)return;STD.t=Date.now();cReq('POST','rpc/study_today',{},null,true).then(function(r){STD.d=r;studyTodayDraw()}).catch(function(){STD.t=0})}
 function renderTimer(){
-  var t=T();liveDraw();liveLoad();
+  var t=T();liveDraw();liveLoad();studyTodayLoad();
   $('#tSubject').innerHTML=S.subjects.map(function(s){return '<option'+(s===t.subject?' selected':'')+'>'+esc(s)+'</option>'}).join('')||'<option value="">عام</option>';
   if(!t.subject||S.subjects.indexOf(t.subject)<0)t.subject=S.subjects[0]||'';
   $('#pF').value=S.pset.focus;$('#pS').value=S.pset.short;$('#pL').value=S.pset.long;

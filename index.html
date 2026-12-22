@@ -2333,6 +2333,7 @@ function render_sound(){
 }
 document.addEventListener('change',function(e){
   var i=e.target.id;
+  if(i==='oFile'){var f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>15*1048576){toast('الملف كبير. سجّل أقل من دقيقتين');return}var g=$('#oGoal'),gl=g?g.value.trim():'',a=document.createElement('audio'),u=URL.createObjectURL(f);a.preload='metadata';var go=function(d){URL.revokeObjectURL(u);oSave(f,Math.max(1,Math.round(d||0)),gl)};a.onloadedmetadata=function(){go(isFinite(a.duration)?a.duration:0)};a.onerror=function(){go(0)};a.src=u;return}
   if(i==='fxLink'){S.fxLink=e.target.checked;save()}
   else if(i==='sSleep'){clearTimeout(snd.tm);var m=+e.target.value;if(m&&snd.kind!=='off'){snd.tm=setTimeout(function(){sndStop();if(view==='sound')render_sound();toast('أطفأت الصوت')},m*60000);toast('بنطفيه بعد '+m+' دقيقة')}}
 });
@@ -2645,10 +2646,11 @@ function oGet(id){return idbDo('readonly',function(s){return s.get(id)})}
 function oDel(id){return idbDo('readwrite',function(s){return s.delete(id)})}
 function render_oath(){
   var rec=!!orec.mr;
-  var h=backBtn()+'<div class="card stack" style="align-items:center;text-align:center"><h2>الحلفان بالإنجاز</h2><p class="muted" style="margin:0">سجّل بصوتك وعد بتقطعه على نفسك: شو بدك تنجز وليش. ارجع اسمعه وقت التعب والكسل.</p><div class="card flat" style="width:100%;text-align:start"><b>اقترح تقول:</b><div class="small muted" style="margin-top:4px">«أنا '+esc(S.user.name)+'، وعدت نفسي وربي يشهد إني ما راح أضيّع تعب سنتي'+(S.dream.title?'، وأوصل لحلمي إني أصير '+esc(S.dream.title):'')+'، وراح أدرس كل يوم وأنجز هدفي، ونجاحي هدية لأهلي.»</div></div><label class="label" for="oGoal" style="align-self:stretch;text-align:start">هدفك (اختياري)</label><input id="oGoal" maxlength="80" placeholder="مثال: معدل 90 وأدخل الطب" value="'+esc(orec.goal)+'"><button class="rec'+(rec?' on':'')+'" data-a="'+(rec?'ostop':'ostart')+'" aria-label="'+(rec?'إيقاف التسجيل':'بدء التسجيل')+'">'+(rec?'<span id="oTime">0:00</span>':'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>')+'</button><div class="small muted">'+(rec?'جاري التسجيل... اضغط للإيقاف والحفظ':'اضغط وابدأ احكي (حتى دقيقتين)')+'</div></div>';
+  var h=backBtn()+'<div class="card stack" style="align-items:center;text-align:center"><h2>الحلفان بالإنجاز</h2><p class="muted" style="margin:0">سجّل بصوتك وعد بتقطعه على نفسك: شو بدك تنجز وليش. ارجع اسمعه وقت التعب والكسل.</p><div class="card flat" style="width:100%;text-align:start"><b>اقترح تقول:</b><div class="small muted" style="margin-top:4px">«أنا '+esc(S.user.name)+'، وعدت نفسي وربي يشهد إني ما راح أضيّع تعب سنتي'+(S.dream.title?'، وأوصل لحلمي إني أصير '+esc(S.dream.title):'')+'، وراح أدرس كل يوم وأنجز هدفي، ونجاحي هدية لأهلي.»</div></div><label class="label" for="oGoal" style="align-self:stretch;text-align:start">هدفك (اختياري)</label><input id="oGoal" maxlength="80" placeholder="مثال: معدل 90 وأدخل الطب" value="'+esc(orec.goal)+'"><button class="rec'+(rec?' on':'')+'" data-a="'+(rec?'ostop':'ostart')+'" aria-label="'+(rec?'إيقاف التسجيل':'بدء التسجيل')+'">'+(rec?'<span id="oTime">0:00</span>':'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>')+'</button><div class="small muted">'+(rec?'جاري التسجيل... اضغط للإيقاف والحفظ':'اضغط وابدأ احكي (حتى دقيقتين)')+'</div>'+(rec?'':'<label class="btn sm" for="oFile" style="cursor:pointer">ما زبط التسجيل؟ سجّل بتطبيق التسجيل بجهازك</label><input id="oFile" type="file" accept="audio/*" capture hidden>')+'</div>';
   h+='<div class="card stack"><h2>عهودي المسجّلة</h2>'+(S.oaths.length?S.oaths.slice().reverse().map(function(o){return '<div class="post" style="flex-direction:column;gap:6px"><div class="row" style="justify-content:space-between"><b>'+(o.goal?esc(o.goal):'عهد إنجاز')+'</b><span class="small muted">'+fmtD(o.date)+' · '+o.dur+'ث</span></div><div id="oa-'+o.id+'"></div><div class="row"><button class="btn sm primary" data-a="oplay" data-v="'+o.id+'">استمع</button><button class="btn sm" data-a="odel" data-v="'+o.id+'">حذف</button></div></div>'}).join(''):emptyP('ما سجّلت عهد لسا. أول واحد بيعمله بيفرق.'))+'<p class="small muted" style="margin:0">التسجيلات محفوظة على هذا الجهاز بس، وما بتنرفع لأي مكان.</p></div>';
   $('#v-oath').innerHTML=h;
 }
+function oSave(blob,dur,goal){var id=uid();return oPut(id,blob).then(function(){S.oaths.push({id:id,date:dk(),dur:dur,goal:goal});save();toast('انحفظ عهدك. الله يعينك على الوفاء فيه');orec.goal='';render_oath()}).catch(function(){toast('تعذر حفظ التسجيل. المساحة ممتلئة أو التخزين مقفول');render_oath()})}
 function oTick(){var el=$('#oTime');if(!el)return;var s=Math.floor((Date.now()-orec.t0)/1000);el.textContent=Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);if(s>=120)ACT.ostop()}
 function oEnd(){clearInterval(orec.iv);try{orec.st&&orec.st.getTracks().forEach(function(x){x.stop()})}catch(e){}orec.mr=null;orec.st=null}
 /* --- memories album (private, on device) --- */
@@ -3011,21 +3013,24 @@ var ACT={
  utog:function(v){var a=v.split(':'),s=S.subjects[+a[0]];(S.units[s]||[]).forEach(function(x){if(x.id===a[1]){x.done=!x.done;if(x.done){x.rn=0;x.due=dayAdd(dk(),REVI[0])}else{x.due=null}}});save();render_units()},
  ostart:function(){
   var g=$('#oGoal');orec.goal=g?g.value.trim():'';
-  if(!navigator.mediaDevices||!window.MediaRecorder||!window.indexedDB){toast('المتصفح ما بيدعم التسجيل. افتح التطبيق من موقعك على Safari');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('متصفحك ما بيدعم التسجيل المباشر. استخدم زر «سجّل بتطبيق التسجيل بجهازك» تحت، أو افتح التطبيق من Safari أو Chrome');return}
+  if(!window.indexedDB){toast('التخزين مقفول بمتصفحك (وضع التصفح الخاص؟). افتح التطبيق بنافذة عادية');return}
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-    var mime=(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/mp4'))?'audio/mp4':((MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/webm'))?'audio/webm':'');
-    var mr=mime?new MediaRecorder(st,{mimeType:mime}):new MediaRecorder(st);
+    var mr=null,mime='',tries=['audio/mp4','audio/webm;codecs=opus','audio/webm',''];
+    for(var k=0;k<tries.length&&!mr;k++){try{if(tries[k]&&!(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(tries[k])))continue;mr=tries[k]?new MediaRecorder(st,{mimeType:tries[k]}):new MediaRecorder(st);mime=tries[k]}catch(e){mr=null}}
+    if(!mr){try{st.getTracks().forEach(function(x){x.stop()})}catch(e){}toast('تعذّر بدء التسجيل على هذا الجهاز. استخدم زر «سجّل بتطبيق التسجيل بجهازك»');return}
     orec.st=st;orec.mr=mr;orec.ch=[];orec.cancel=false;orec.t0=Date.now();
     mr.ondataavailable=function(e){if(e.data&&e.data.size)orec.ch.push(e.data)};
+    mr.onerror=function(){oEnd();toast('انقطع التسجيل. جرّب مرة ثانية');render_oath()};
     mr.onstop=function(){
       var dur=Math.max(1,Math.round((Date.now()-orec.t0)/1000)),type=mr.mimeType||mime||'audio/webm',blob=new Blob(orec.ch,{type:type}),goal=orec.goal,cancel=orec.cancel;
       oEnd();
-      if(cancel||!blob.size){render_oath();return}
-      var id=uid();
-      oPut(id,blob).then(function(){S.oaths.push({id:id,date:dk(),dur:dur,goal:goal});save();toast('انحفظ عهدك. الله يعينك على الوفاء فيه');orec.goal='';render_oath()}).catch(function(){toast('تعذر حفظ التسجيل');render_oath()});
+      if(cancel||!blob.size){if(!cancel)toast('ما انسجل صوت. تأكد من الميكروفون وجرّب مرة ثانية');render_oath();return}
+      oSave(blob,dur,goal);
     };
-    mr.start();orec.iv=setInterval(oTick,500);render_oath();
-  }).catch(function(){toast('لازم تسمح للميكروفون عشان تسجّل')});
+    try{mr.start(1000)}catch(e){oEnd();toast('تعذّر بدء التسجيل. استخدم زر «سجّل بتطبيق التسجيل بجهازك»');return}
+    orec.iv=setInterval(oTick,500);render_oath();
+  }).catch(function(e){var n=e&&e.name;toast(n==='NotAllowedError'||n==='SecurityError'?'الميكروفون مقفول للتطبيق. فعّله من إعدادات المتصفح أو الجهاز، أو استخدم زر «سجّل بتطبيق التسجيل بجهازك»':n==='NotFoundError'?'ما لقيت ميكروفون بالجهاز':n==='NotReadableError'?'الميكروفون مشغول بتطبيق ثاني. سكّره وجرّب':'تعذّر فتح الميكروفون ('+(n||'خطأ')+'). استخدم زر «سجّل بتطبيق التسجيل بجهازك»')});
  },
  ostop:function(){if(orec.mr&&orec.mr.state!=='inactive')orec.mr.stop()},
  oplay:function(v){oGet(v).then(function(b){if(!b){toast('التسجيل مش موجود على هذا الجهاز');return}var box=$('#oa-'+v);if(!box)return;var u=URL.createObjectURL(b);box.innerHTML='<audio controls autoplay src="'+u+'" style="width:100%"></audio>'}).catch(function(){toast('تعذر تشغيل التسجيل')})},

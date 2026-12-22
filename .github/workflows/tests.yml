@@ -30,6 +30,7 @@ jobs:
       - run: python tests/fx_mock.py
       - run: python tests/layout_mock.py
       - run: python tests/refresh_mock.py
+      - run: python tests/oath_mock.py
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

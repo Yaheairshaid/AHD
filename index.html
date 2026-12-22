@@ -1434,7 +1434,7 @@ function render_inbox(){
   if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='inbox')render_inbox()}).catch(function(){ANN.adm=false});
 }
 setTimeout(function(){if(CUR&&/[?&]inbox=1/.test(location.search))go('inbox')},1500);
-setTimeout(function(){if(!CUR)return;if(/[?&]dm=1/.test(location.search))go('dm');else if(/[?&]view=wall/.test(location.search))go('wall')},1500);
+setTimeout(function(){if(!CUR)return;if(/[?&]dm=1/.test(location.search))go('dm');else if(/[?&]view=wall/.test(location.search))go('wall');else if(/[?&]admin=1/.test(location.search)&&ANN.adm===true)go('admin')},1500);
 
 /* ---------- تواصل، دردشة، رسائل خاصة، لوحة المالك ---------- */
 var CFG={phone:'',telegram:'https://t.me/tawjhyiff',whatsapp:'https://whatsapp.com/channel/0029Vb9jPOu5a246cizAop2I',pinned_title:'',pinned_body:'',chat_on:'1',layout:'',t:0};

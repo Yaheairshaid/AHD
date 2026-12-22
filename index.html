@@ -119,6 +119,14 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--
 .seg{display:flex;background:var(--surface2);border-radius:16px;padding:4px;gap:4px}
 .seg button{flex:1;border:0;background:transparent;border-radius:12px;padding:8px 6px;cursor:pointer;min-height:42px;color:var(--muted);font-weight:500}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.seg button{transition:background .3s ease,color .3s ease,box-shadow .3s ease,transform .15s ease}
+.seg button:active{transform:scale(.96)}
+.seg button[aria-pressed=true]{animation:segIn .35s ease}
+@keyframes segIn{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+#dBox>*{animation:dIn .4s ease both}
+#dBox>*:nth-child(2){animation-delay:.05s}#dBox>*:nth-child(3){animation-delay:.1s}
+@keyframes dIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.seg button,.seg button[aria-pressed=true],#dBox>*{animation:none;transition:none}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
 .chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;white-space:nowrap;cursor:pointer;font-size:.88rem;min-height:38px;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}

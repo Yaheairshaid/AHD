@@ -34,6 +34,7 @@ jobs:
       - run: python tests/sync_mock.py
       - run: python tests/dmnotice_mock.py
       - run: python tests/studytoday_mock.py
+      - run: python tests/reply_mock.py
   live:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

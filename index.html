@@ -3339,7 +3339,13 @@ boot();
 })();
 </script>
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+var UPD={pending:false,had:false};
+function updBanner(){if(document.getElementById('updBar'))return;var d=document.createElement('div');d.id='updBar';d.style.cssText='position:fixed;inset-inline:12px;bottom:92px;z-index:96;background:#1f6f4a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='<span>في نسخة جديدة من عهد ✨</span><button class="btn sm" id="updGo" style="background:#fff;color:#1f6f4a">حدّث الآن</button>';document.body.appendChild(d);d.querySelector('#updGo').onclick=function(){location.reload()}}
+function updSafe(){try{return !(T().running||FR.on||(typeof orec!=='undefined'&&orec.mr))}catch(e){return true}}
+if('serviceWorker' in navigator){
+  UPD.had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!UPD.had){UPD.had=true;return}UPD.pending=true;updBanner()});
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){setInterval(function(){reg.update().catch(function(){})},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){reg.update().catch(function(){});if(UPD.pending&&updSafe())location.reload()}})}).catch(function(){})})}
 </script>
 </body>
 </html>

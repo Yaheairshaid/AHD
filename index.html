@@ -1690,6 +1690,7 @@ function bdDraw(){
 /* ---------- نقاط الإنجاز وترتيب الأوائل ---------- */
 var PT={rows:null,err:''};
 function fajrDays(){var n=0,l=(S.pledge&&S.pledge.log)||{};for(var k in l)if(l[k]&&l[k].fajr)n++;return n}
+function awardTask(){var d=dk();if(S.tpDay!==d){S.tpDay=d;S.tpN=0}if((S.tpN||0)>=5)return false;S.tpN=(S.tpN||0)+1;S.tp=(S.tp||0)+10;return true}
 function ptsParts(){var t=S.tp||0,s=Math.floor(gSec()/300),f=fajrDays()*5;return {t:t,s:s,f:f,all:t+s+f}}
 function ptsTotal(){return ptsParts().all}
 function ptsLoad(){if(!cLoad()){PT.rows=null;return Promise.resolve()}
@@ -3014,7 +3015,7 @@ var ACT={
  petreset:function(){S.petPos=null;save();render_pet();petDraw()},
  petclose:function(){PET.open=false;petDraw()},
  petsal:function(){var t=dk();if(!S.sal||S.sal.d!==t)S.sal={d:t,n:0};S.sal.n++;save();petPanel();toast('اللهم صلّ وسلّم على نبينا محمد')},
- ptog:function(v){var t=S.tasks.filter(function(x){return x.id===v})[0];if(!t)return;t.done=true;S.doneCount=(S.doneCount||0)+1;if(!t.pd){t.pd=true;S.tp=(S.tp||0)+10}save();petDraw();petJoy();petSay('أحسنت! +١٠ نقطة',5000);if(view==='tasks')renderTasks();if(view==='home')render('home')},
+ ptog:function(v){var t=S.tasks.filter(function(x){return x.id===v})[0];if(!t)return;t.done=true;S.doneCount=(S.doneCount||0)+1;var okp=false;if(!t.pd){t.pd=true;okp=awardTask()}save();petDraw();petJoy();petSay(okp?'أحسنت! +١٠ نقطة':'أحسنت!',5000);if(view==='tasks')renderTasks();if(view==='home')render('home')},
  cdndel:function(v){if(!confirm("تحذف هذا التاريخ؟"))return;S.cdn=(S.cdn||[]).filter(function(x){return x.id!==v});save();render_cdn()},
  intro:function(){introOverlay(true)},
  inst:function(){instOverlay(true)},
@@ -3260,7 +3261,7 @@ document.addEventListener('click',function(e){
   else if(a==='tfinish')tfinish();
   else if(a==='tskip')tskip();
   else if(a==='filter'){filter=v;renderTasks()}
-  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));if(t.done&&!t.pd){t.pd=true;S.tp=(S.tp||0)+10;toast('+10 نقاط، ما شاء الله')}save();checkAch();renderTasks()}}
+  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));if(t.done&&!t.pd){t.pd=true;toast(awardTask()?'+10 نقاط، ما شاء الله':'أحسنت! النقاط للمهام الخمسة الأولى باليوم')}save();checkAch();renderTasks()}}
   else if(a==='del'){S.tasks=S.tasks.filter(function(x){return x.id!==v});save();renderTasks()}
   else if(a==='clearDone'){S.tasks=S.tasks.filter(function(x){return !x.done});save();renderTasks()}
   else if(a==='day'){selDay=+v;renderSched()}

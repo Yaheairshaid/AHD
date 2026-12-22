@@ -638,6 +638,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
         <form id="subForm" class="row"><input id="sNew" class="grow" placeholder="مادة جديدة" maxlength="30" aria-label="مادة جديدة"><button class="btn" type="submit">أضف</button></form>
         <p class="small muted">قوائم المواد جاهزة حسب فرعك، وبتقدر تضيف أو تحذف حسب منهاجك.</p>
       </div>
+      <div id="sSync"></div>
       <div id="sContact"></div>
       <div class="card stack">
         <h2>الحساب والبيانات</h2>
@@ -865,7 +866,8 @@ function save(){if(CUR){S._ts=Date.now();lsSet(DK+CUR,JSON.stringify(S));cSched(
 /* ---------- cloud accounts: Supabase Auth + user_data/presence (RLS) ---------- */
 var CLOUD={url:'https://rtzpkzjubwkcpllildms.supabase.co',key:'sb_publishable_iIr7vKv7O70DEC6_rHj4Sw_ng_zigG6'};
 var CSK='ahd-cloud-v1';
-var cloud={sess:null,pushT:null,lastSent:''};
+var cloud={sess:null,pushT:null,lastSent:'',lastOk:0,fail:0,lastPull:0,syncing:false};var LASTERR=null;
+window.addEventListener('error',function(e){LASTERR=(e&&e.message||'error')+' @'+new Date().toISOString().slice(11,19)});window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;LASTERR='promise: '+(r&&(r.message||r.code)||r)+' @'+new Date().toISOString().slice(11,19)});
 function cLoad(){if(cloud.sess)return cloud.sess;try{cloud.sess=JSON.parse(lsGet(CSK)||'null')}catch(e){cloud.sess=null}return cloud.sess}
 function cloudOut(){cloud.sess=null;lsDel(CSK)}
 function cErr(j){var m=String((j&&(j.msg||j.error_description||j.message||j.error))||''),e=new Error(m);e.code=/invalid login|invalid_grant|invalid credentials/i.test(m)?'badcred':/already|registered/i.test(m)?'exists':/at least|short/i.test(m)?'short':/confirm/i.test(m)?'confirm':/rate limit|too many/i.test(m)?'limit':'api';return e}
@@ -906,7 +908,14 @@ function cMerge(base,remote){
 function cEnter(k,d){CUR=k;S=d;cloud.lastSent='';save();lsSet(SK,k);$('#aPass').value='';$('#aNewPass').value='';$('#aNewBox').hidden=true;$('#aGo').disabled=false;boot();cFlush();cPresence();setTimeout(remindTick,9000)}
 function cSched(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;clearTimeout(cloud.pushT);cloud.pushT=setTimeout(cPush,4000)}
 function cPush(){var s=cLoad();cloud.pushT=null;if(!s||!CUR||s.key!==CUR)return Promise.resolve();var body=JSON.stringify(S);if(body===cloud.lastSent)return Promise.resolve();
-  return cReq('POST','user_data?on_conflict=user_id',{user_id:s.uid,data:S,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){cloud.lastSent=body}).catch(function(){})}
+  return cReq('POST','user_data?on_conflict=user_id',{user_id:s.uid,data:S,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){cloud.lastSent=body;cloud.lastOk=Date.now();cloud.fail=0}).catch(function(){cloud.fail=(cloud.fail||0)+1})}
+function cSyncNow(manual){var s=cLoad();if(!s||!CUR||s.key!==CUR){if(manual)toast('سجّل دخول بحسابك أول');return Promise.resolve()}
+  if(cloud.syncing)return Promise.resolve();cloud.syncing=true;
+  return cPull().then(function(rem){cloud.lastPull=Date.now();if(rem&&(rem._ts||0)>(S._ts||0)){var m=cMerge(S,rem),dd=defaults();for(var dk0 in dd)if(m[dk0]===undefined)m[dk0]=dd[dk0];S=m;m._ts=Math.max(rem._ts||0,S._ts||0);lsSet(DK+CUR,JSON.stringify(S));cloud.lastSent='';try{render(view)}catch(e){}}return cPush()}).then(function(){cloud.syncing=false;if(manual)toast('تمت المزامنة');syncDraw()}).catch(function(){cloud.syncing=false;cloud.fail=(cloud.fail||0)+1;if(manual)toast('تعذّرت المزامنة. تأكد من الإنترنت وجرّب مرة ثانية');syncDraw()})}
+function ago(t){if(!t)return 'لسا ما صارت';var m=Math.round((Date.now()-t)/60000);return m<1?'هلأ':m<60?'قبل '+m+' د':'قبل '+Math.round(m/60)+' س'}
+function syncCard(){var bad=cloud.fail>0&&cloud.lastOk===0||cloud.fail>2;return '<div class="card stack"><div class="row" style="justify-content:space-between"><b>المزامنة بين أجهزتك</b><span class="small" style="color:'+(bad?'#e0533d':'#2e9e5b')+'">'+(bad?'● في مشكلة':'● شغّالة')+'</span></div><p class="small muted" style="margin:0;line-height:1.8">لو فتحت حسابك على أكثر من جهاز، بياناتك بتتزامن لحالها. آخر حفظ: '+ago(cloud.lastOk)+'.</p><div class="row" style="gap:8px"><button class="btn sm" data-a="syncnow">زامن الآن</button><button class="btn sm" data-a="bugrep">أبلغ عن مشكلة</button></div></div>'}
+function syncDraw(){var el=$('#sSync');if(el&&view==='set')el.innerHTML=syncCard()}
+function bugInfo(){return 'الجهاز: '+navigator.userAgent+'\nشاشة: '+innerWidth+'x'+innerHeight+' | تطبيق مثبّت: '+((matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'نعم':'لا')+' | إنترنت: '+(navigator.onLine?'نعم':'لا')+'\nآخر حفظ سحابي: '+ago(cloud.lastOk)+' | فشل متتالي: '+(cloud.fail||0)+'\nآخر خطأ: '+(LASTERR||'-')+'\nالصفحة: '+view}
 function cFlush(){clearTimeout(cloud.pushT);return cPush()}
 function cPresence(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;var t=T(),on=!!(FR.on||t.running),nm=S.hideStudy?'':String(S.user.name||'').trim().split(/\s+/)[0];
   cReq('POST','presence?on_conflict=user_id',{user_id:s.uid,studying:on,nick:on?nm:null,subject:on?(t.subject||''):null,since:on?new Date(t.startedAt||Date.now()).toISOString():null,last_seen:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',false).catch(function(){})}
@@ -932,7 +941,7 @@ function startSession(k){CUR=k;S=loadUser(k);lsSet(SK,k)}
 function logout(){save();cFlush();sndStop();if(orec.mr){orec.cancel=true;try{orec.mr.stop()}catch(e){}oEnd()}CUR=null;S=defaults();lsDel(SK);cloudOut();wakeOff();boot()}
 
 var toastT;
-function toast(msg){var el=$('#toast');el.innerHTML='<div>'+esc(msg)+'</div>';clearTimeout(toastT);toastT=setTimeout(function(){el.innerHTML=''},3200)}
+function toast(msg){if(/^تعذ/.test(msg)&&typeof navigator!=='undefined'&&navigator.onLine===false)msg='ما في إنترنت حالياً. تأكد من الاتصال وجرّب مرة ثانية';var el=$('#toast');el.innerHTML='<div>'+esc(msg)+'</div>';clearTimeout(toastT);toastT=setTimeout(function(){el.innerHTML=''},3200)}
 
 /* ---------- prayer times (offline astronomical calc) ---------- */
 var D2R=Math.PI/180;
@@ -2900,6 +2909,9 @@ var ACT={
  chhide:function(v){var a=v.split('|');cReq('POST','rpc/admin_chat_hide',{i:a[0],hide:a[1]==='1'},null,true).then(function(){return chLoad()}).then(chDraw).catch(function(){toast('تعذّر')})},
  chban:function(v){if(!confirm('حظر هالمستخدم 24 ساعة عن الكتابة؟'))return;cReq('POST','rpc/admin_ban',{uid:v,hours:24,why:''},null,true).then(function(){toast('تم الحظر');if(view==='admin')adUsers()}).catch(function(){toast('تعذّر')})},
  adunban:function(v){cReq('POST','rpc/admin_unban',{uid:v},null,true).then(function(){toast('تم فك الحظر');adUsers()}).catch(function(){toast('تعذّر')})},
+ syncnow:function(){cSyncNow(true)},
+ bugrep:function(){var t=prompt('شو المشكلة اللي واجهتك؟ اكتبها بجملة أو جملتين');if(t===null)return;t=(t||'').trim();if(t.length<3){toast('اكتب وصف قصير للمشكلة');return}
+  var m=(t+'\n\n— معلومات تلقائية —\n'+bugInfo()).slice(0,1400);cReq('POST','feedback',{kind:'bug',msg:m,nick:S.user?S.user.name:''},'return=minimal',false).then(function(){toast('وصلتنا مشكلتك، شكراً. بنتابعها')}).catch(function(){toast('تعذّر الإرسال. جرّب مرة ثانية')})},
  adhrs:function(v){AD.hrs=+v;adStats()},
  lymv:function(v){lyRead();var p=v.split('|'),L=AD.ly,i=L.o.indexOf(p[0]),j=i+(+p[1]);if(j<0||j>=L.o.length)return;var t=L.o[i];L.o[i]=L.o[j];L.o[j]=t;lyDraw()},
  lyhide:function(v){lyRead();var L=AD.ly,i=L.h.indexOf(v);if(i<0)L.h.push(v);else L.h.splice(i,1);lyDraw()},
@@ -3103,7 +3115,7 @@ document.addEventListener('input',function(e){if(e.target.id==='sVol'){snd.vol=e
 
 /* ---------- settings ---------- */
 function renderSet(){pushInsert();if(!$('#sInst'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sInst" class="mrow" data-a="inst" style="margin-top:10px"><span class="grow"><b>ثبّت التطبيق على الشاشة الرئيسية</b><span class="s">طريقة سهلة حسب هاتفك</span></span></button>');if(!$('#sRec')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<button id="sRec" class="mrow" data-a="recnew" style="margin-top:10px"><span class="grow"><b>رمز استرجاع الحساب</b><span class="s">'+(S.recSet?'أنشئ رمزاً جديداً (يلغي القديم)':'لسا ما أنشأت رمز. أنشئه لتسترجع حسابك إذا نسيت كلمة المرور')+'</span></span></button>');if(!$('#sPriv'))$('#v-set').insertAdjacentHTML('beforeend','<a id="sPriv" class="mrow" href="privacy.html" target="_blank" rel="noopener" style="margin-top:10px;text-decoration:none;color:inherit"><span class="grow"><b>سياسة الخصوصية</b><span class="s">شو بنحفظ من بياناتك وكيف بنستخدمها</span></span></a>');if(!$('#sIntro'))$('#v-set').insertAdjacentHTML('beforeend','<button id="sIntro" class="mrow" data-a="intro" style="margin-top:10px"><span class="grow"><b>فيديو تعريفي بالتطبيق</b><span class="s">جولة سريعة بدقيقة على أهم الميزات</span></span></button>');if(!$('#sUid')&&cLoad())$('#v-set').insertAdjacentHTML('beforeend','<p id="sUid" class="small muted" style="text-align:center;user-select:all">معرّف الحساب: <span dir="ltr">'+esc(cLoad().uid)+'</span></p>');if(!$('#v-set .sig'))$('#v-set').insertAdjacentHTML('beforeend',sigHtml());
-  $('#sContact').innerHTML=contactCard();var sb=$('#sBranch');sb.innerHTML=Object.keys(BRANCHES).map(function(k){return '<option>'+esc(k)+'</option>'}).join('');sb.value=S.user.stream;$('#sName').value=S.user.name;$('#sShow').checked=!S.hideStudy;$('#sGoal').value=S.goalMin;$('#sTheme').value=S.theme;
+  $('#sSync').innerHTML=syncCard();$('#sContact').innerHTML=contactCard();var sb=$('#sBranch');sb.innerHTML=Object.keys(BRANCHES).map(function(k){return '<option>'+esc(k)+'</option>'}).join('');sb.value=S.user.stream;$('#sName').value=S.user.name;$('#sShow').checked=!S.hideStudy;$('#sGoal').value=S.goalMin;$('#sTheme').value=S.theme;
   $('#sAv').innerHTML=avGrid(S.avatar,S.photo);$('#sSkins').innerHTML=skGrid(S.skin);
   $('#sSubs').innerHTML=S.subjects.map(function(s,i){return '<span class="chip">'+dot(s)+esc(s)+' <button class="x" style="min-width:30px;min-height:30px" data-a="rmsub" data-v="'+i+'" aria-label="حذف '+esc(s)+'">×</button></span>'}).join('')||'<span class="muted small">ما في مواد</span>';
   $('#wipe').textContent='إعادة ضبط بياناتي';$('#wipe').dataset.step='';
@@ -3310,7 +3322,7 @@ function boot(){
 }
 var sk=lsGet(SK);if(sk&&getAcc()[sk]){CUR=sk;S=loadUser(sk)}
 setTimeout(function(){var s=$('#splash');if(s){s.classList.add('out');setTimeout(function(){s.remove()},700)}},1800);
-document.addEventListener('visibilitychange',function(){if(document.hidden)timerPush(true)});
+document.addEventListener('visibilitychange',function(){if(document.hidden)timerPush(true);else if(CUR&&Date.now()-cloud.lastPull>45000)cSyncNow(false)});setInterval(function(){if(!document.hidden&&CUR&&Date.now()-cloud.lastPull>300000)cSyncNow(false)},60000);
 setInterval(function(){if(document.hidden)return;cPresence();liveLoad(true);cStats()},60000);setInterval(function(){if(LIVE.rows&&(view==='home'||view==='timer'))liveDraw()},30000);cPresence();window.addEventListener('pagehide',cFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)cFlush()});
 boot();
 })();

@@ -1455,10 +1455,10 @@ function render_dm(){var av=$('#v-admin');if(av)av.innerHTML='';DM.uid=null;DM.r
  dmLoad().then(function(){dmDraw();cReq('POST','rpc/dm_mark_read',{},null,true).then(function(){DM.unread=0}).catch(function(){})});
  clearInterval(DM.tm);DM.tm=setInterval(function(){if(view!=='dm'){clearInterval(DM.tm);return}dmLoad().then(dmDraw)},10000)}
 /* لوحة المالك */
-var AD={tab:'th',th:null,users:null,q:'',open:false};
+var AD={tab:'st',hrs:24,th:null,users:null,q:'',open:false};
 function render_admin(){AD.open=false;
  if(!ANN.adm){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(view==='admin')render_admin()}).catch(function(){ANN.adm=false});$('#v-admin').innerHTML='<div class="empty">هالصفحة لمالك التطبيق فقط.</div>';return}
- var dv0=$('#v-dm');if(dv0)dv0.innerHTML='';var tabs=[['th','المحادثات'],['us','المستخدمون'],['cf','الإعدادات'],['ly','ترتيب المزيد'],['bc','رسالة للجميع']];
+ var dv0=$('#v-dm');if(dv0)dv0.innerHTML='';var tabs=[['st','إحصائيات'],['th','المحادثات'],['us','المستخدمون'],['cf','الإعدادات'],['ly','ترتيب المزيد'],['bc','رسالة للجميع']];
  var h='<button class="btn sm" data-a="nav" data-v="more" style="align-self:flex-start">رجوع</button><div class="chips">'+tabs.map(function(t){return '<button class="chip" data-a="adtab" data-v="'+t[0]+'" aria-pressed="'+(AD.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div id="adBody" class="stack"></div>';
  $('#v-admin').innerHTML=h;adBody()}
 function lyDraw(){var el=$('#adBody');if(!el||AD.tab!=='ly'||!AD.ly)return;var L=AD.ly,byId={};FEATS.forEach(function(f){byId[f.id]=f});var gs=[];FEATS.forEach(function(f){if(f.g&&gs.indexOf(f.g)<0)gs.push(f.g)});
@@ -1467,9 +1467,18 @@ function lyDraw(){var el=$('#adBody');if(!el||AD.tab!=='ly'||!AD.ly)return;var L
  '<div class="msec">الميزات</div>'+L.o.map(function(id,i){var f=byId[id];if(!f)return '';var hid=L.h.indexOf(id)>=0;return '<div class="lyrow'+(hid?' hid':'')+'"><button class="btn sm" data-a="lymv" data-v="'+id+'|-1" aria-label="أعلى"'+(i?'':' disabled')+'>▲</button><button class="btn sm" data-a="lymv" data-v="'+id+'|1" aria-label="أسفل"'+(i<L.o.length-1?'':' disabled')+'>▼</button><input class="lyn" data-id="'+id+'" maxlength="40" value="'+esc(L.n[id]||f.t)+'" aria-label="اسم الميزة"><button class="btn sm" data-a="lyhide" data-v="'+id+'">'+(hid?'إظهار':'إخفاء')+'</button></div>'}).join('')+
  '<div class="row" style="gap:8px"><button class="btn primary grow" data-a="lysave">حفظ للجميع</button><button class="btn" data-a="lyreset">إرجاع الأصل</button></div></div>'}
 function lyRead(){var L=AD.ly;$$('.lyn').forEach(function(i){var f=FEATS.filter(function(x){return x.id===i.dataset.id})[0],v=i.value.trim();if(v&&f&&v!==f.t)L.n[i.dataset.id]=v;else delete L.n[i.dataset.id]});$$('.lyg').forEach(function(i){var v=i.value.trim();if(v&&v!==i.dataset.g)L.n['g:'+i.dataset.g]=v;else delete L.n['g:'+i.dataset.g]})}
+function adHM(x){try{return new Date(x).toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit',hour12:true})}catch(e){return ''}}
+function adStats(){var el=$('#adBody');if(!el)return;el.innerHTML='<div class="small muted">جاري التحميل...</div>';
+ Promise.all([cReq('POST','rpc/admin_overview',{},null,true),cReq('POST','rpc/admin_visits',{hrs:AD.hrs},null,true)]).then(function(a){if(AD.tab!=='st')return;var o=a[0]||{},v=a[1]||{rows:[]};
+  var card=function(n,l){return '<div class="card" style="padding:10px;text-align:center;flex:1 1 30%;min-width:96px"><div class="num" style="font-size:1.4rem;font-weight:800">'+n+'</div><div class="small muted">'+l+'</div></div>'};
+  var rows=(v.rows||[]).map(function(r){return '<div class="card" style="padding:10px"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(r.name)+'</b><span class="small" style="color:'+(r.online?'#2e9e5b':'inherit')+'">'+(r.online?'● داخل الآن':'خرج '+msgTime(r.ended_at))+'</span></div><div class="small muted">دخل '+msgTime(r.started_at)+' · مدّة '+(r.mins||0)+' د</div></div>'}).join('')||'<div class="empty">ما في زيارات بهالفترة.</div>';
+  el.innerHTML='<div class="row wrapc" style="gap:8px">'+card(o.total,'مسجّل')+card(o.online,'داخل الآن')+card(o.today,'نشط اليوم')+card(o.week,'نشط الأسبوع')+card(o.new_today,'جديد اليوم')+card(o.new_week,'جديد الأسبوع')+card(o.posts,'آراء الجدار')+card(o.feedback,'رأيك يهمنا')+card(o.chat,'رسائل الدردشة')+card(o.dms,'رسائل خاصة')+card(o.push,'مفعّلين الإشعارات')+card(o.installed,'ثبّتوا التطبيق*')+card(Math.round((o.study_min_week||0)/60),'ساعة مذاكرة الأسبوع')+card(o.banned,'محظورين')+'</div><p class="small muted" style="margin:0">*العدّ بيبدأ من هالتحديث: كل طالب بيتسجّل لما يفتح التطبيق من الشاشة الرئيسية.</p>'+
+  '<div class="chips">'+[[24,'24 ساعة'],[72,'3 أيام'],[168,'أسبوع']].map(function(p){return '<button class="chip" data-a="adhrs" data-v="'+p[0]+'" aria-pressed="'+(AD.hrs===p[0])+'">'+p[1]+'</button>'}).join('')+'</div>'+
+  '<div class="row wrapc" style="gap:8px">'+card(v.visits,'زيارة')+card(v.uniq,'طالب مختلف')+card(v.avg_min,'متوسط المدّة (د)')+'</div><div class="msec">الدخول والخروج</div>'+rows}).catch(function(){el.innerHTML='<div class="empty">تعذّر التحميل</div>'})}
 function adBody(){var el=$('#adBody');if(!el)return;
  if(AD.open){return}
- if(AD.tab==='th'){el.innerHTML='<div class="small muted">جاري التحميل...</div>';cReq('POST','rpc/admin_dm_threads',{},null,true).then(function(r){AD.th=r||[];if(AD.tab!=='th'||AD.open)return;el.innerHTML=(AD.th.map(function(t){return '<button class="card mrow" data-a="adopen" data-v="'+t.student_id+'|'+esc(t.nick)+'" style="text-align:start"><span class="grow"><b>'+esc(t.nick)+(t.unread?' <span class="num" style="color:#e0533d">('+t.unread+' جديد)</span>':'')+'</b><span class="s">'+esc((t.last_body||'').slice(0,60))+'</span><span class="s" style="opacity:.7">'+msgTime(t.last_at)+'</span></span></button>'}).join('')||'<div class="empty">ما في محادثات لسا.</div>')}).catch(function(){el.innerHTML='<div class="empty">تعذّر التحميل</div>'})}
+ if(AD.tab==='st'){adStats()}
+ else if(AD.tab==='th'){el.innerHTML='<div class="small muted">جاري التحميل...</div>';cReq('POST','rpc/admin_dm_threads',{},null,true).then(function(r){AD.th=r||[];if(AD.tab!=='th'||AD.open)return;el.innerHTML=(AD.th.map(function(t){return '<button class="card mrow" data-a="adopen" data-v="'+t.student_id+'|'+esc(t.nick)+'" style="text-align:start"><span class="grow"><b>'+esc(t.nick)+(t.unread?' <span class="num" style="color:#e0533d">('+t.unread+' جديد)</span>':'')+'</b><span class="s">'+esc((t.last_body||'').slice(0,60))+'</span><span class="s" style="opacity:.7">'+msgTime(t.last_at)+'</span></span></button>'}).join('')||'<div class="empty">ما في محادثات لسا.</div>')}).catch(function(){el.innerHTML='<div class="empty">تعذّر التحميل</div>'})}
  else if(AD.tab==='us'){el.innerHTML='<form class="row" data-f="adsearch"><input id="adQ" class="grow" placeholder="ابحث باسم الطالب" value="'+esc(AD.q)+'"><button class="btn" type="submit">بحث</button></form><div id="adUs" class="stack"></div>';adUsers()}
  else if(AD.tab==='ly'){AD.ly=AD.ly||(function(){var L=lay(),v=FEATS.map(function(f){return f.id}),o=L.o.filter(function(x){return v.indexOf(x)>=0});v.forEach(function(x){if(o.indexOf(x)<0)o.push(x)});
    var base=FEATS.map(function(f,i){return {id:f.id,i:i}}).sort(function(a,b){var p=L.o.indexOf(a.id),q=L.o.indexOf(b.id);return (p<0?1000+a.i:p)-(q<0?1000+b.i:q)}).map(function(x){return x.id});return {o:base,n:JSON.parse(JSON.stringify(L.n)),h:L.h.slice()}})();lyDraw()}
@@ -2879,6 +2888,7 @@ var ACT={
  chhide:function(v){var a=v.split('|');cReq('POST','rpc/admin_chat_hide',{i:a[0],hide:a[1]==='1'},null,true).then(function(){return chLoad()}).then(chDraw).catch(function(){toast('تعذّر')})},
  chban:function(v){if(!confirm('حظر هالمستخدم 24 ساعة عن الكتابة؟'))return;cReq('POST','rpc/admin_ban',{uid:v,hours:24,why:''},null,true).then(function(){toast('تم الحظر');if(view==='admin')adUsers()}).catch(function(){toast('تعذّر')})},
  adunban:function(v){cReq('POST','rpc/admin_unban',{uid:v},null,true).then(function(){toast('تم فك الحظر');adUsers()}).catch(function(){toast('تعذّر')})},
+ adhrs:function(v){AD.hrs=+v;adStats()},
  lymv:function(v){lyRead();var p=v.split('|'),L=AD.ly,i=L.o.indexOf(p[0]),j=i+(+p[1]);if(j<0||j>=L.o.length)return;var t=L.o[i];L.o[i]=L.o[j];L.o[j]=t;lyDraw()},
  lyhide:function(v){lyRead();var L=AD.ly,i=L.h.indexOf(v);if(i<0)L.h.push(v);else L.h.splice(i,1);lyDraw()},
  lyreset:function(){if(!confirm('إرجاع ترتيب وأسماء المزيد للأصل؟'))return;AD.ly=null;CFG.layout='';cReq('POST','rpc/admin_set_config',{k:'layout',v:''},null,true).then(function(){toast('رجعت للأصل');adBody()}).catch(function(){toast('تعذّر الحفظ')})},
@@ -3274,7 +3284,7 @@ setInterval(function(){
 setInterval(updatePrayerTile,30000);
 
 function boot(){
-  applyTheme();fxApply(S.user?S.fx:'none');
+  applyTheme();fxApply(S.user?S.fx:'none');try{var sa0=(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?1:0;if(S.user&&S.sa!==sa0){S.sa=sa0;save()}}catch(e){}
   if(!S.user){$('#auth').hidden=false;if(!$('#auth .sig'))$('#authForm').insertAdjacentHTML('afterend',sigHtml());$('#app').hidden=true;setAuthMode(Object.keys(getAcc()).length?'login':'signup');specChange();return}
   $('#auth').hidden=true;$('#app').hidden=false;
   if(S.subjects.indexOf(T().subject)<0)T().subject=S.subjects[0]||'';

@@ -20,6 +20,8 @@ def h(route,req):
     if 'chat_msgs' in u and req.method=='GET': return route.fulfill(content_type='application/json',body=json.dumps([{'id':'a1','user_id':'33333333-3333-3333-3333-333333333333','nick':'سجى','body':'صباح الخير','is_admin':False,'status':'ok','created_at':'2026-12-20T09:00:00Z'}]))
     if 'announcements' in u and req.method=='GET': return route.fulfill(content_type='application/json',body=json.dumps([{'id':'z1','title':'تحديث جديد','body':'نص الرسالة','created_at':'2026-12-21T01:00:00Z'}]))
     if 'posts?select=id,nick' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'id':'p1','nick':'ليان','cat':'tip','body':'اقتراح مفيد','created_at':'2026-12-20T09:00:00Z','reply':'شكراً لك'},{'id':'p2','nick':'علي','cat':'tip','body':'رأي ثاني','created_at':'2026-12-20T09:00:00Z','reply':None}]))
+    if 'rpc/admin_overview' in u: return route.fulfill(content_type='application/json',body=json.dumps({'total':265,'online':4,'today':120,'week':200,'new_today':9,'new_week':60,'posts':6,'feedback':5,'chat':4,'dms':12,'push':25,'installed':3,'study_min_week':4300,'banned':0}))
+    if 'rpc/admin_visits' in u: return route.fulfill(content_type='application/json',body=json.dumps({'visits':88,'uniq':70,'avg_min':12.5,'rows':[{'name':'زين الدين','started_at':'2026-12-21T20:00:00Z','ended_at':'2026-12-21T20:30:00Z','online':False,'mins':30}]}))
     if 'app_config' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'key':'phone','value':'0599123456'},{'key':'pinned_title','value':'إعلان مهم'}]))
     return route.fulfill(content_type='application/json',body='[]') if req.method=='GET' or 'rpc' in u else route.fulfill(status=201,content_type='application/json',body='')
 errs=[];fails=[]
@@ -68,6 +70,8 @@ try:
     pg.click('[data-a=adclose]');pg.wait_for_timeout(600)
     pg.click('[data-a=adtab][data-v=us]');pg.wait_for_timeout(900)
     check('بحث المستخدمين',pg.locator('[data-a=adopen]').count()==1)
+    pg.click('[data-a=adtab][data-v=st]');pg.wait_for_timeout(500)
+    check('إحصائيات عامة',('265' in pg.inner_text('#adBody')) and ('زين الدين' in pg.inner_text('#adBody')))
     pg.click('[data-a=adtab][data-v=cf]');pg.wait_for_timeout(500)
     check('نموذج الإعدادات',pg.locator('#cf_phone').count()==1)
     pg.screenshot(path='/tmp/admin_cf.png')

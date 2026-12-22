@@ -1458,7 +1458,7 @@ function render_inbox(){
   $('#v-inbox').innerHTML=h+contactCard();if(keep){$('#annT').value=keep[0];$('#annB').value=keep[1]}
   if(ANN.rows&&ANN.rows[0]&&S.annSeen!==ANN.rows[0].id){S.annSeen=ANN.rows[0].id;save()}
   if(!ANN.rows||Date.now()-ANN.t>20000)annLoad(true).then(function(){if(view==='inbox')render_inbox()});
-  if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;ownNav();if(ANN.adm&&view==='inbox')render_inbox()}).catch(function(){ANN.adm=false});
+  if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;ownNav();if(ANN.adm&&view==='inbox')render_inbox()}).catch(function(){});
 }
 setTimeout(function(){if(CUR&&/[?&]inbox=1/.test(location.search))go('inbox')},1500);
 setTimeout(function(){if(!CUR)return;if(/[?&]dm=1/.test(location.search))go('dm');else if(/[?&]view=wall/.test(location.search))go('wall');else if(/[?&]admin=1/.test(location.search)&&ANN.adm===true)go('admin')},1500);
@@ -1496,14 +1496,14 @@ function chDraw(){var el=$('#chList');if(!el)return;var me=cLoad()&&cLoad().uid,
  if(near)el.scrollTop=el.scrollHeight}
 function render_chat(){
  if(!$('#chList')){$('#v-chat').innerHTML=backBtn().replace('data-v="more"','data-v="wall"')+'<div class="card stack"><h2 style="margin:0">دردشة عهد</h2><p class="small muted" style="margin:0;line-height:1.8">دردشة عامة تحت رقابة مالك التطبيق. احترم زملاءك، وممنوع الإساءة والروابط والإعلانات. المخالف بينحظر.</p><div id="chList" class="stack" style="max-height:52vh;overflow:auto;gap:8px"></div><div id="qbarC"></div><form class="row" data-f="chsend" autocomplete="off"><input id="chIn" class="grow" maxlength="300" placeholder="اكتب رسالة..." aria-label="رسالة"><button class="btn primary" type="submit">إرسال</button></form></div>'}
- if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;chDraw()}).catch(function(){ANN.adm=false});
+ if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;chDraw()}).catch(function(){});
  chLoad().then(function(){chDraw();var el=$('#chList');if(el)el.scrollTop=el.scrollHeight});
  clearInterval(CH.tm);CH.tm=setInterval(function(){if(view!=='chat'){clearInterval(CH.tm);return}chLoad().then(chDraw)},8000)}
 /* رسائل خاصة */
 var DM={rows:null,uid:null,nick:'',tm:null,busy:false};
 var DMX={n:0};
 function dmBadge(){$$('.tab[data-v=more]').forEach(function(t){t.classList.toggle('hasdot',DMX.n>0)});ownNav()}
-function ownNav(){var bar=$('nav.tabs .bar2');if(!bar)return;var b=bar.querySelector('[data-a=ownrep]');var on=ANN.adm===true;bar.style.gridTemplateColumns=on?'repeat(7,1fr)':'';if(on&&!b){b=document.createElement('button');b.className='tab';b.setAttribute('data-a','ownrep');b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>ردودي';bar.insertBefore(b,bar.querySelector('[data-v=more]'))}else if(!on&&b){b.remove();return}if(b)b.classList.toggle('hasdot',DMX.n>0)}
+function ownNav(){var bar=$('nav.tabs .bar2');if(!bar)return;var b=bar.querySelector('[data-a=ownrep]');if(ANN.adm===true){try{localStorage.setItem('ahd-adm','1')}catch(e){}}else if(ANN.adm===false){try{localStorage.setItem('ahd-adm','0')}catch(e){}}var on=ANN.adm===true||(ANN.adm===null&&(function(){try{return localStorage.getItem('ahd-adm')==='1'}catch(e){return false}})());bar.style.gridTemplateColumns=on?'repeat(7,1fr)':'';if(on&&!b){b=document.createElement('button');b.className='tab';b.setAttribute('data-a','ownrep');b.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>ردودي';bar.insertBefore(b,bar.querySelector('[data-v=more]'))}else if(!on&&b){b.remove();return}if(b)b.classList.toggle('hasdot',DMX.n>0)}
 function dmPopup(m){if(S.dmPop===m.id||document.getElementById('dmOv')||document.getElementById('annOv')||document.getElementById('instOv')||document.getElementById('introOv')||document.getElementById('pushOv'))return;S.dmPop=m.id;save();var d=document.createElement('div');d.id='dmOv';d.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px';d.innerHTML='<div class="card stack" role="dialog" aria-label="رد من مالك التطبيق" style="max-width:420px;width:100%"><div class="small muted">ردّ جديد من مالك التطبيق ✓</div><p style="margin:0;line-height:1.9;white-space:pre-wrap">'+esc(String(m.body||'').slice(0,300))+'</p><div class="row" style="gap:8px"><button class="btn primary grow" id="dmGo">ردّ عليه</button><button class="btn" id="dmX">لاحقاً</button></div></div>';document.body.appendChild(d);d.querySelector('#dmX').onclick=function(){d.remove()};d.querySelector('#dmGo').onclick=function(){d.remove();go('dm')}}
 function dmCheck(){if(!cLoad()||!CUR||ANN.adm===true)return;cReq('GET','dms?select=id,body,created_at&from_admin=eq.true&read_at=is.null&order=created_at.desc&limit=1',null,null,true).then(function(r){var m=r&&r[0];DMX.n=m?1:0;dmBadge();if(m&&view!=='dm'&&!document.hidden)dmPopup(m)}).catch(function(){})}
 function dmLoad(){var u=DM.uid||(cLoad()&&cLoad().uid);return cReq('GET','dms?select=id,from_admin,body,created_at,rt&student_id=eq.'+u+'&order=created_at.asc&limit=200').then(function(r){DM.rows=r||[];return rxLoad('d',DM.rows)}).catch(function(){if(!DM.rows)DM.rows=[]})}
@@ -1515,7 +1515,7 @@ function render_dm(){var av=$('#v-admin');if(av)av.innerHTML='';DM.uid=null;DM.r
 /* لوحة المالك */
 var AD={tab:'st',hrs:24,th:null,users:null,q:'',open:false};
 function render_admin(){AD.open=false;
- if(!ANN.adm){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(view==='admin')render_admin()}).catch(function(){ANN.adm=false});$('#v-admin').innerHTML='<div class="empty">هالصفحة لمالك التطبيق فقط.</div>';return}
+ if(!ANN.adm){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(view==='admin')render_admin()}).catch(function(){});$('#v-admin').innerHTML='<div class="empty">هالصفحة لمالك التطبيق فقط.</div>';return}
  var dv0=$('#v-dm');if(dv0)dv0.innerHTML='';var tabs=[['st','إحصائيات'],['th','المحادثات'],['us','المستخدمون'],['cf','الإعدادات'],['ly','ترتيب المزيد'],['bc','رسالة للجميع']];
  var h='<button class="btn sm" data-a="nav" data-v="more" style="align-self:flex-start">رجوع</button><div class="chips">'+tabs.map(function(t){return '<button class="chip" data-a="adtab" data-v="'+t[0]+'" aria-pressed="'+(AD.tab===t[0])+'">'+t[1]+'</button>'}).join('')+'</div><div id="adBody" class="stack"></div>';
  $('#v-admin').innerHTML=h;adBody()}
@@ -1551,7 +1551,7 @@ function pinnedCard(){if(!CFG.pinned_title)return '';return '<div class="card" i
 function homeExtra2(){if(view!=='home'||!cLoad())return;cfgLoad().then(function(){var h=$('#v-home');if(!h||view!=='home')return;var old=$('#cc2');if(old)old.remove();var old2=$('#pinc');if(old2)old2.remove();
   var pc=pinnedCard();if(pc)h.insertAdjacentHTML('afterbegin',pc);h.insertAdjacentHTML('beforeend','<div id="cc2">'+contactCard(true)+'</div>');
   cReq('POST','rpc/dm_unread',{},null,true).then(function(n){if(n>0&&view==='home'&&!$('#dmc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="dmc" data-a="nav" data-v="dm"><b>ردّ جديد من مالك التطبيق ('+n+')</b><span class="small muted" style="display:block">اضغط لتقرأه</span></button>')}).catch(function(){});
-  if(ANN.adm===null)cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='home'&&!$('#adc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="adc" data-a="nav" data-v="admin"><b>لوحة المالك <span class="ownb">للمالك فقط</span></b><span class="small muted" style="display:block">محادثات، مستخدمون، إعدادات، رسالة للجميع</span></button>')}).catch(function(){ANN.adm=false});
+  if(ANN.adm===null)cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='home'&&!$('#adc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="adc" data-a="nav" data-v="admin"><b>لوحة المالك <span class="ownb">للمالك فقط</span></b><span class="small muted" style="display:block">محادثات، مستخدمون، إعدادات، رسالة للجميع</span></button>')}).catch(function(){});
   else if(ANN.adm&&!$('#adc'))$('#v-home').insertAdjacentHTML('afterbegin','<button class="card libhero" id="adc" data-a="nav" data-v="admin"><b>لوحة المالك <span class="ownb">للمالك فقط</span></b><span class="small muted" style="display:block">محادثات، مستخدمون، إعدادات، رسالة للجميع</span></button>')})}
 var AVG={edit:false};
 function avgFix(v){v=String(v||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[٫,،]/g,'.').replace('%','').trim();var n=parseFloat(v);if(!isFinite(n)||n<40||n>100)return null;return Math.round(n*10)/10}
@@ -1716,7 +1716,7 @@ var PTS_SHAPE={
  3:'<svg viewBox="0 0 44 44" width="42" height="42" aria-hidden="true"><path d="M22 3l16 6.5v11C38 31 31 38 22 41 13 38 6 31 6 20.5v-11z" fill="#D9A072" stroke="#98643A" stroke-width="1.5" stroke-linejoin="round"/><text x="22" y="29" text-anchor="middle" font-size="19" font-weight="700" fill="#6B3F1C">3</text></svg>'};
 function topDraw(){var el=$('#v-top');if(el)el.innerHTML='<button class="btn sm" data-a="nav" data-v="wall" style="align-self:flex-start">رجوع للمجتمع</button>'+ptsHtml()}
 function dmBtn(r){return ANN.adm?' <button class="btn sm" data-a="lbdm" data-v="'+r.rank+'">راسله</button>':''}
-function render_top(){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='top')topDraw()}).catch(function(){ANN.adm=false});topDraw();ptsLoad().then(function(){if(view==='top')topDraw()})}
+function render_top(){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){ANN.adm=a===true;if(ANN.adm&&view==='top')topDraw()}).catch(function(){});topDraw();ptsLoad().then(function(){if(view==='top')topDraw()})}
 function ptsHtml(){
   var p=ptsParts(),h='<div class="card stack"><h2>نقاطي</h2><div class="tstats"><div><b class="num">'+p.all+'</b><span>نقطة</span></div><div><b class="num">'+Math.round(p.t/10)+'</b><span>مهمة</span></div><div><b class="num">'+fajrDays()+'</b><span>يوم فجر</span></div></div>'+
    '<p class="small muted" style="margin:0;line-height:1.8">+10 لكل مهمة تنجزها، +1 لكل ٥ دقائق مذاكرة، +٥ لكل يوم تلتزم فيه بالفجر بتحدي عهد.</p></div>';

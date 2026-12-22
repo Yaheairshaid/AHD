@@ -876,8 +876,18 @@ function cDown(){var d=new Error('down');d.code='down';return d}
 function cPost(path,body){return fetch(CLOUD.url+'/auth/v1/'+path,{method:'POST',headers:cHead(),body:JSON.stringify(body)}).then(function(r){return r.text().then(function(t){var j;try{j=t?JSON.parse(t):{}}catch(e){throw cDown()}if(!r.ok){if(r.status>=500)throw cDown();throw cErr(j)}return j})})}
 function cSignUp(em,pw,key){return cPost('signup',{email:em,password:pw}).then(function(j){if(!j.access_token){var c=new Error('confirm');c.code='confirm';throw c}return cSaveSess(j,key)})}
 function cAuthPw(em,pw,key){return cPost('token?grant_type=password',{email:em,password:pw}).then(function(j){return cSaveSess(j,key)})}
+var refP=null;
+function cStored(){try{return JSON.parse(lsGet(CSK)||'null')}catch(e){return null}}
 function cToken(){var s=cLoad();if(!s||!s.tok)return Promise.reject(new Error('nosess'));if(Date.now()<s.exp-60000)return Promise.resolve(s.tok);
-  return cPost('token?grant_type=refresh_token',{refresh_token:s.ref}).then(function(j){return cSaveSess(j,s.key).tok},function(e){if(e.code==='badcred'||e.code==='api')cloudOut();throw e})}
+  if(refP)return refP;
+  refP=cRefresh(s).then(function(t){refP=null;return t},function(e){refP=null;throw e});return refP}
+function cRefresh(s){
+  var st=cStored();
+  if(st&&st.tok&&st.ref!==s.ref&&st.exp>Date.now()+60000){cloud.sess=st;return Promise.resolve(st.tok)}
+  if(st&&st.ref)s=st;
+  return cPost('token?grant_type=refresh_token',{refresh_token:s.ref}).then(function(j){return cSaveSess(j,s.key).tok},function(e){
+    if(e.code==='badcred'||e.code==='api'){var s2=cStored();if(s2&&s2.tok&&s2.ref!==s.ref&&s2.exp>Date.now()+60000){cloud.sess=s2;return s2.tok}cloudOut()}
+    throw e})}
 function cReq(method,path,body,prefer,keep){return cToken().then(function(tok){var h=cHead(tok);if(prefer)h.Prefer=prefer;return fetch(CLOUD.url+'/rest/v1/'+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!keep})}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||'db');return t?JSON.parse(t):null})})}
 function localPut(key,pw){var salt=rndSalt();return hashPw(pw,salt).then(function(h){var a=getAcc();a[key]={salt:salt,hash:h,created:(a[key]&&a[key].created)||dk()};setAcc(a)})}
 function localOk(u,pw){return hashPw(pw,u.salt).then(function(h){return h===u.hash})}

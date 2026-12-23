@@ -2654,11 +2654,12 @@ function qBarDraw(){var el=document.getElementById('qBar');if(!el)return;qA();
 var QMIN=null;function qMinGet(){if(QMIN===null){try{QMIN=localStorage.getItem('ahd-qmin')==='1'}catch(e){QMIN=false}}return QMIN}
 function qPosApply(el){var p=null;try{p=JSON.parse(localStorage.getItem('ahd-qpos')||'null')}catch(e){}
   var w=el.offsetWidth||300,h=el.offsetHeight||60,x,y;
-  if(p&&typeof p.x==='number'&&typeof p.y==='number'){x=p.x;y=p.y}else{x=(window.innerWidth-w)/2;y=8}
+  if(p&&typeof p.x==='number'&&typeof p.y==='number'){x=p.x;y=p.y}else{x=(window.innerWidth-w)/2;y=Math.max(8,(window.innerHeight-h)/2)}
   x=Math.min(Math.max(4,x),window.innerWidth-w-4);y=Math.min(Math.max(4,y),window.innerHeight-h-4);
   el.style.left=x+'px';el.style.top=y+'px'}
 function qTop(){var el=document.getElementById('qTop');if(!QCURN){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='qTop';el.setAttribute('role','region');el.setAttribute('aria-label','المشغّل');el.style.cssText='position:fixed;z-index:150;top:0;left:0;background:var(--surface,#fff);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px 8px;display:flex;gap:6px;align-items:center;direction:rtl;touch-action:none;max-width:calc(100vw - 8px);box-sizing:border-box';document.body.appendChild(el);qDrag(el);qPosApply(el)}
+  if(view!=='quran'){var w0=el.offsetWidth||300,h0=el.offsetHeight||60;el.style.left=Math.max(4,(window.innerWidth-w0)/2)+'px';el.style.top=Math.max(4,(window.innerHeight-h0)/2)+'px'}else if(!el.dataset.placed){el.dataset.placed='1';qPosApply(el)}
   var info=Q.list&&Q.list[QCURN-1],rc=QREC.filter(function(r){return r[0]===QCURR})[0]||QREC[0],paused=!QA||QA.paused;
   if(qMinGet()){el.style.padding='4px';el.innerHTML='<button class="btn sm" data-a="qmin" aria-label="توسيع المشغّل" style="min-height:40px;min-width:40px;border-radius:50%">'+(paused?'♪':'🔊')+'</button>';return}
   el.innerHTML='<div data-drag="1" style="min-width:0;flex:1;cursor:move;padding:0 2px"><b style="font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">'+esc(info?info.name:'سورة '+QCURN)+'</b><div class="small muted" style="font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(rc[1])+'</div></div><button class="btn sm" data-a="qplay" aria-label="'+(paused?'تشغيل':'إيقاف مؤقت')+'" style="min-height:40px">'+(paused?'▶':'⏸')+'</button><button class="btn sm" data-a="qstop" aria-label="إيقاف كامل" style="min-height:40px">⏹</button><button class="btn sm" data-a="qmin" aria-label="تصغير" style="min-height:40px">–</button><button class="btn sm" data-a="qstop" aria-label="إغلاق المشغّل" style="min-height:40px">✕</button>'}

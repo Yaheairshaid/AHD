@@ -923,8 +923,12 @@ function cMerge(base,remote){
 }
 function cEnter(k,d){setTimeout(dmCheck,5000);CUR=k;S=d;cloud.lastSent='';save();lsSet(SK,k);$('#aPass').value='';$('#aNewPass').value='';$('#aNewBox').hidden=true;$('#aGo').disabled=false;boot();cFlush();cPresence();setTimeout(remindTick,9000)}
 function cSched(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;clearTimeout(cloud.pushT);cloud.pushT=setTimeout(cPush,4000)}
-function cPush(){var s=cLoad();cloud.pushT=null;if(!s||!CUR||s.key!==CUR)return Promise.resolve();var body=JSON.stringify(S);if(body===cloud.lastSent)return Promise.resolve();
-  return cReq('POST','user_data?on_conflict=user_id',{user_id:s.uid,data:S,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){cloud.lastSent=body;cloud.lastOk=Date.now();cloud.fail=0}).catch(function(){cloud.fail=(cloud.fail||0)+1})}
+function cPush(){var s=cLoad();cloud.pushT=null;if(!s||!CUR||s.key!==CUR)return Promise.resolve();
+  /* قبل ما نكتب فوق السحابة: نسحب النسخة الموجودة وندمجها (أعلى رقم لكل يوم)، عشان جهاز قديم ما يمسح دقايق غيره */
+  return cPull().then(function(rem){if(rem){var keepT=S.timer;var m=cMerge(S,rem),dd=defaults();for(var k0 in dd)if(m[k0]===undefined)m[k0]=dd[k0];if(keepT)m.timer=keepT;m._ts=Math.max(rem._ts||0,S._ts||0,Date.now());S=m;try{lsSet(DK+CUR,JSON.stringify(S))}catch(e){}}
+    var body=JSON.stringify(S);if(body===cloud.lastSent)return;
+    return cReq('POST','user_data?on_conflict=user_id',{user_id:s.uid,data:S,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){cloud.lastSent=body;cloud.lastOk=Date.now();cloud.fail=0})})
+    .catch(function(){cloud.fail=(cloud.fail||0)+1})}
 function cSyncNow(manual){var s=cLoad();if(!s||!CUR||s.key!==CUR){if(manual)toast('سجّل دخول بحسابك أول');return Promise.resolve()}
   if(cloud.syncing)return Promise.resolve();cloud.syncing=true;
   return cPull().then(function(rem){cloud.lastPull=Date.now();if(rem&&(rem._ts||0)>(S._ts||0)){var m=cMerge(S,rem),dd=defaults();for(var dk0 in dd)if(m[dk0]===undefined)m[dk0]=dd[dk0];S=m;m._ts=Math.max(rem._ts||0,S._ts||0);lsSet(DK+CUR,JSON.stringify(S));cloud.lastSent='';try{render(view)}catch(e){}}return cPush()}).then(function(){cloud.syncing=false;if(manual)toast('تمت المزامنة');syncDraw()}).catch(function(){cloud.syncing=false;cloud.fail=(cloud.fail||0)+1;if(manual)toast('تعذّرت المزامنة. تأكد من الإنترنت وجرّب مرة ثانية');syncDraw()})}

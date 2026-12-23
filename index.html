@@ -3500,7 +3500,7 @@ function boot(){
 var sk=lsGet(SK);if(sk&&getAcc()[sk]){CUR=sk;S=loadUser(sk)}
 setTimeout(function(){var s=$('#splash');if(s){s.classList.add('out');setTimeout(function(){s.remove()},700)}},1800);
 document.addEventListener('visibilitychange',function(){if(document.hidden)timerPush(true);else{if(CUR&&Date.now()-cloud.lastPull>45000)cSyncNow(false);setTimeout(dmCheck,1200)}});setInterval(function(){if(!document.hidden)dmCheck()},90000);setTimeout(dmCheck,6000);setInterval(function(){if(!document.hidden&&CUR&&Date.now()-cloud.lastPull>300000)cSyncNow(false)},60000);
-setInterval(function(){if(document.hidden)return;cPresence();liveLoad(true);cStats()},60000);setInterval(function(){if(LIVE.rows&&(view==='home'||view==='timer'))liveDraw()},30000);cPresence();window.addEventListener('pagehide',cFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)cFlush()});
+setInterval(function(){if(!document.hidden)liveLoad(true);if(!document.hidden||T().running)cPresence();if(!document.hidden)cStats()},60000);setInterval(function(){if(LIVE.rows&&(view==='home'||view==='timer'))liveDraw()},30000);cPresence();window.addEventListener('pagehide',cFlush);document.addEventListener('visibilitychange',function(){if(document.hidden)cFlush();else{cPresence();liveLoad(true)}});
 boot();
 })();
 </script>

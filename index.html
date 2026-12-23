@@ -2051,7 +2051,7 @@ function cmAvRow(uid){var p=cm.profs[uid]||{};return '<span aria-hidden="true">'
 function cmPost(p,canDel){
   var pr=cm.profs[p.user_id]||{},mine=cm.sess&&p.user_id===cm.sess.uid,d=new Date(p.created_at);
   var ts='';try{ts=new Intl.DateTimeFormat('ar-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d)}catch(e){}
-  return '<div class="post">'+cmAvRow(p.user_id)+'<div class="pb"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(pr.nick||'طالب')+'</b><span class="small muted">'+ts+'</span></div><div class="pt">'+esc(p.body)+'</div><div class="row" style="gap:8px">'+(mine||canDel?'<button class="btn sm" data-a="cdel" data-v="'+p.id+'">حذف</button>':'')+(mine?'':'<button class="btn sm" data-a="crep" data-v="'+p.id+'">إبلاغ</button>')+'</div></div></div>';
+  return '<div class="post">'+cmAvRow(p.user_id)+'<div class="pb"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(pr.nick||'طالب')+'</b><span class="small muted">'+ts+'</span></div><div class="pt">'+esc(p.body)+'</div><div class="row" style="gap:8px">'+(mine||canDel||ANN.adm===true?'<button class="btn sm" data-a="cdel" data-v="'+p.id+'">حذف</button>':'')+(mine?'':'<button class="btn sm" data-a="crep" data-v="'+p.id+'">إبلاغ</button>')+'</div></div></div>';
 }
 function renderComm(){
   var el=$('#v-comm');
@@ -3322,8 +3322,8 @@ document.addEventListener('click',function(e){
   else if(a==='cjoin'){sb('POST','members',{group_id:v,user_id:cm.sess.uid},'return=minimal').then(function(){cm.mine[v]=1;toast('انضممت للجروب');cmLoad()}).catch(cmErr)}
   else if(a==='cleave'){sb('DELETE','members?group_id=eq.'+v+'&user_id=eq.'+cm.sess.uid).then(function(){delete cm.mine[v];cm.tab='groups';cmLoad()}).catch(cmErr)}
   else if(a==='cgdel'){if(b.dataset.sure){sb('DELETE','groups?id=eq.'+v).then(function(){cm.tab='groups';cmLoad()}).catch(cmErr)}else{b.dataset.sure='1';b.textContent='اضغط مرة ثانية للتأكيد'}}
-  else if(a==='cdel'){sb('DELETE','posts?id=eq.'+v).then(function(){cmLoad()}).catch(cmErr)}
-  else if(a==='crep'){sb('POST','reports',{post_id:v,user_id:cm.sess.uid},'return=minimal').then(function(){toast('وصلنا بلاغك، شكرا لك');b.disabled=true}).catch(function(){toast('بلّغت عنه من قبل')})}
+  else if(a==='cdel'){if(ANN.adm===true){cReq('POST','rpc/admin_delete_post',{p_id:v},null,true).then(function(){toast('تم حذف المنشور');cmLoad()}).catch(function(){toast('تعذّر الحذف، جرّب كمان شوي')});return}sb('DELETE','posts?id=eq.'+v).then(function(){cmLoad()}).catch(cmErr)}
+  else if(a==='crep'){var rU=sbSess()&&sbSess().uid;if(!rU){toast('تعذّر الإبلاغ الآن، جرّب كمان شوي');return}sb('POST','reports?on_conflict=post_id,user_id',{post_id:v,user_id:rU},'resolution=ignore-duplicates,return=minimal').then(function(){toast('وصلنا بلاغك، شكرا لك');b.disabled=true}).catch(function(){toast('تعذّر إرسال البلاغ، جرّب كمان شوي')})}
   else if(a==='cgrep'){sb('POST','reports',{group_id:v,user_id:cm.sess.uid},'return=minimal').then(function(){toast('وصلنا بلاغك، شكرا لك');b.disabled=true}).catch(function(){toast('بلّغت عنه من قبل')})}
   else if(ACT[a]&&a!=='utog'&&a!=='gchk'){ACT[a](v,b)}
   else if(a==='utog'||a==='gchk'){ACT[a](v)}

@@ -3038,6 +3038,7 @@ function homeExtra(){
   if(fOn('quran'))hero=qHero()+hero;
   hero+='<button class="card libhero" data-a="nav" data-v="top"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/></svg></span><span class="grow"><b>أوائل الطلاب</b><span class="small muted" style="display:block">نقاطك على المهمات والمذاكرة وترتيب الأوائل</span></span></button>';
   if(fOn('board'))hero+='<button class="card libhero" data-a="nav" data-v="board"><span class="mi" style="width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--surface2);color:var(--primary);flex:none"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="grow"><b>لوحة التقدم</b><span class="small muted" style="display:block">تقدمك الأسبوعي وترتيب الدارسين</span></span></button>';
+  hero='';
   if(cr)cr.insertAdjacentHTML('afterend',hero);else el.insertAdjacentHTML('afterbegin',hero);
   var q=QUOTES[Math.floor(Date.now()/864e5)%QUOTES.length],tn=0,td=0;S.subjects.forEach(function(s){var x=unitStats(s);tn+=x.n;td+=x.d});
   var due=dueCards().length,op=S.mist.filter(function(m){return !m.ok}).length;

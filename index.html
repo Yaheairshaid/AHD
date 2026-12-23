@@ -2553,7 +2553,8 @@ document.addEventListener('submit',function(e){if(e.target&&e.target.id==='wForm
 
 /* ================= quran ================= */
 var QREC=[['ar.alafasy','مشاري العفاسي',128],['ar.husary','محمود خليل الحصري',128],['ar.minshawi','محمد صديق المنشاوي (مرتّل)',128],['ar.minshawimujawwad','محمد صديق المنشاوي (مجوّد)',64],['ar.sudais','عبد الرحمن السديس',192],['ar.shuraim','سعود الشريم',128],['ar.abdulbasit','عبد الباسط عبد الصمد',192],['mq:lhdan','محمد اللحيدان',0]];
-function qAudUrl(rc,n,k){if(rc[0]==='mq:lhdan')return k?'':'https://server8.mp3quran.net/lhdan/'+('00'+n).slice(-3)+'.mp3';var b=[rc[2],128,64,192].filter(function(x,i,a){return a.indexOf(x)===i})[k||0];return b?'https://cdn.islamic.network/quran/audio-surah/'+b+'/'+rc[0]+'/'+n+'.mp3':''}
+function qAudUrl(rc,n,k){var pad=('00'+n).slice(-3);if(rc[0]==='ar.minshawi'||rc[0]==='ar.minshawimujawwad'){var mq=rc[0]==='ar.minshawi'?'https://server10.mp3quran.net/minsh/'+pad+'.mp3':'https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/'+pad+'.mp3';if(!k)return mq}
+  if(rc[0]==='mq:lhdan')return k?'':'https://server8.mp3quran.net/lhdan/'+('00'+n).slice(-3)+'.mp3';var b=[rc[2],128,64,192].filter(function(x,i,a){return a.indexOf(x)===i})[k||0];return b?'https://cdn.islamic.network/quran/audio-surah/'+b+'/'+rc[0]+'/'+n+'.mp3':''}
 var Q={aud:0,list:null,n:0,ay:null,bis:'',err:'',q:'',tm:null};
 function toAr(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.charAt(d)})}
 function qNorm(s){return String(s).replace(/[ً-ٰٟۖ-ۭـ]/g,'').replace(/ٱ/g,'ا')}

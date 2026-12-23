@@ -12,6 +12,7 @@ def h(route,req):
     if '/auth/v1/' in u: return route.fulfill(status=200,content_type='application/json',body=json.dumps({'access_token':'t','refresh_token':'r','expires_in':3600,'user':{'id':'11111111-1111-1111-1111-111111111111'}}))
     if req.method!='GET': calls.append((req.method,u.split('/v1/')[-1].split('?')[0],req.post_data))
     if 'rpc/points_leaderboard' in u: return route.fulfill(content_type='application/json',body=json.dumps(TOP))
+    if 'rpc/soc_me' in u: return route.fulfill(content_type='application/json',body=json.dumps({'gender':'m','nick':'اختبار'}))
     if req.method=='GET' or 'rpc' in u: return route.fulfill(content_type='application/json',body='[]')
     return route.fulfill(status=201,content_type='application/json',body='')
 errs=[];fails=[]

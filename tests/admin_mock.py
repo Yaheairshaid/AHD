@@ -9,6 +9,7 @@ POSTS=[]
 def h(route,req):
     u=req.url
     if '/auth/v1/' in u: return route.fulfill(content_type='application/json',body=json.dumps({'access_token':'t','refresh_token':'r','expires_in':3600,'user':{'id':'11111111-1111-1111-1111-111111111111'}}))
+    if 'rpc/soc_me' in u: return route.fulfill(content_type='application/json',body=json.dumps({'gender':'m','nick':'اختبار'}))
     if 'rpc/is_admin' in u: return route.fulfill(content_type='application/json',body='true')
     if 'rpc/dm_unread' in u: return route.fulfill(content_type='application/json',body='2')
     if 'rpc/admin_dm_threads' in u: return route.fulfill(content_type='application/json',body=json.dumps([{'student_id':'22222222-2222-2222-2222-222222222222','nick':'ليان','last_body':'مرحبا','last_at':'2026-12-20T10:00:00Z','unread':3}]))

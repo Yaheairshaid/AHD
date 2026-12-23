@@ -933,7 +933,7 @@ function syncCard(){var bad=cloud.fail>0&&cloud.lastOk===0||cloud.fail>2;return 
 function syncDraw(){var el=$('#sSync');if(el&&view==='set')el.innerHTML=syncCard()}
 function bugInfo(){return 'الجهاز: '+navigator.userAgent+'\nشاشة: '+innerWidth+'x'+innerHeight+' | تطبيق مثبّت: '+((matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'نعم':'لا')+' | إنترنت: '+(navigator.onLine?'نعم':'لا')+'\nآخر حفظ سحابي: '+ago(cloud.lastOk)+' | فشل متتالي: '+(cloud.fail||0)+'\nآخر خطأ: '+(LASTERR||'-')+'\nالصفحة: '+view}
 function cFlush(){clearTimeout(cloud.pushT);return cPush()}
-function cPresence(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;var t=T(),on=!!(FR.on||t.running),nm=S.hideStudy?'':String(S.user.name||'').trim().split(/\s+/)[0];
+function cPresence(){var s=cLoad();if(!s||!s.uid||!S)return;var t=T(),on=!!(FR.on||t.running),nm='';try{nm=S.hideStudy?'':String((S.user&&S.user.name)||'').trim().split(/\s+/)[0]}catch(e){}
   cReq('POST','presence?on_conflict=user_id',{user_id:s.uid,studying:on,nick:on?nm:null,subject:on?(t.subject||''):null,since:on?new Date(t.startedAt||Date.now()).toISOString():null,last_seen:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',false).catch(function(){})}
 var LIVE={rows:null,at:0};
 function liveHtml(){var r=LIVE.rows;if(!r)return '';

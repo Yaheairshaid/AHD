@@ -931,7 +931,7 @@ function cPush(){var s=cLoad();cloud.pushT=null;if(!s||!CUR||s.key!==CUR)return 
     .catch(function(){cloud.fail=(cloud.fail||0)+1})}
 function cSyncNow(manual){var s=cLoad();if(!s||!CUR||s.key!==CUR){if(manual)toast('سجّل دخول بحسابك أول');return Promise.resolve()}
   if(cloud.syncing)return Promise.resolve();cloud.syncing=true;
-  return cPull().then(function(rem){cloud.lastPull=Date.now();if(rem&&(rem._ts||0)>(S._ts||0)){var m=cMerge(S,rem),dd=defaults();for(var dk0 in dd)if(m[dk0]===undefined)m[dk0]=dd[dk0];S=m;m._ts=Math.max(rem._ts||0,S._ts||0);lsSet(DK+CUR,JSON.stringify(S));cloud.lastSent='';try{render(view)}catch(e){}}return cPush()}).then(function(){cloud.syncing=false;if(manual)toast('تمت المزامنة');syncDraw()}).catch(function(){cloud.syncing=false;cloud.fail=(cloud.fail||0)+1;if(manual)toast('تعذّرت المزامنة. تأكد من الإنترنت وجرّب مرة ثانية');syncDraw()})}
+  return cPull().then(function(rem){cloud.lastPull=Date.now();if(rem&&(rem._ts||0)>(S._ts||0)){var keepT0=S.timer;var m=cMerge(S,rem),dd=defaults();for(var dk0 in dd)if(m[dk0]===undefined)m[dk0]=dd[dk0];m.timer=keepT0;S=m;m._ts=Math.max(rem._ts||0,S._ts||0);lsSet(DK+CUR,JSON.stringify(S));cloud.lastSent='';try{render(view)}catch(e){}}return cPush()}).then(function(){cloud.syncing=false;if(manual)toast('تمت المزامنة');syncDraw()}).catch(function(){cloud.syncing=false;cloud.fail=(cloud.fail||0)+1;if(manual)toast('تعذّرت المزامنة. تأكد من الإنترنت وجرّب مرة ثانية');syncDraw()})}
 function ago(t){if(!t)return 'لسا ما صارت';var m=Math.round((Date.now()-t)/60000);return m<1?'هلأ':m<60?'قبل '+m+' د':'قبل '+Math.round(m/60)+' س'}
 function syncCard(){var bad=cloud.fail>0&&cloud.lastOk===0||cloud.fail>2;return '<div class="card stack"><div class="row" style="justify-content:space-between"><b>المزامنة بين أجهزتك</b><span class="small" style="color:'+(bad?'#e0533d':'#2e9e5b')+'">'+(bad?'● في مشكلة':'● شغّالة')+'</span></div><p class="small muted" style="margin:0;line-height:1.8">لو فتحت حسابك على أكثر من جهاز، بياناتك بتتزامن لحالها. آخر حفظ: '+ago(cloud.lastOk)+'.</p><div class="row" style="gap:8px"><button class="btn sm" data-a="syncnow">زامن الآن</button><button class="btn sm" data-a="bugrep">أبلغ عن مشكلة</button></div></div>'}
 function syncDraw(){var el=$('#sSync');if(el&&view==='set')el.innerHTML=syncCard()}
@@ -1173,7 +1173,7 @@ function renderAhd(){
 /* ---------- timer ---------- */
 var T=function(){return S.timer};
 function phaseLen(){var t=T(),p=S.pset;return (t.phase==='focus'?p.focus:t.phase==='short'?p.short:p.long)*60}
-function elapsed(){var t=T();return t.accum+(t.running?(Date.now()-t.startedAt)/1000:0)}
+function elapsed(){var t=T();return Math.max(0,(t.accum||0)+(t.running?(Date.now()-(t.startedAt||Date.now()))/1000:0))}
 var actx=null;
 function unlockAudio(){try{if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
 function beep(){try{if(!actx)return;[0,.28,.56].forEach(function(dl){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);var t=actx.currentTime+dl;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}

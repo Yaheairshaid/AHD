@@ -1216,7 +1216,7 @@ function timerPull(){if(!cLoad()||!CUR)return;var live=T().running||view==='time
     if((rem.rev||0)>(l.rev||0)){tApply({timer:rem})}
     if(T().running&&T().mode==='free'&&Date.now()-TICK_AT>60000){TICK_AT=Date.now();tAct('tick')}}).catch(function(){})}
 setInterval(timerPull,2000);
-function tApply(r){if(!r||!r.timer)return;S.timer=r.timer;S.log=Object.assign({},S.log||{},r.log||{});TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));if(T().running)wakeOn();else wakeOff();updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}
+function tApply(r){if(!r||!r.timer)return;S.timer=r.timer;try{setTimeout(cPresence,200)}catch(e){}S.log=Object.assign({},S.log||{},r.log||{});TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));if(T().running)wakeOn();else wakeOff();updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}
 function tAct(a,sub){if(!cLoad()||!CUR)return Promise.resolve(null);return cReq('POST','rpc/timer_action',{a:a,sub:sub||null,at:Math.round(Date.now()+skewGet())},null,false).then(function(r){tApply(r);return r}).catch(function(e){toast('تعذّر: '+String(e&&e.message||e).slice(0,120));return null})}
 function tstop(){var t=T();if(!t.running)return;if(t.mode==='free'){tAct('stop');return}creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}

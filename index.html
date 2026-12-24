@@ -1197,6 +1197,18 @@ function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
 function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
+/* تأكيد إنك مستمر: بعد كل ٥ ساعات تشغيل متواصل يسأل. إذا ما أكد خلال دقيقتين يوقف المؤقت */
+var SC={sid:null,next:5*3600,deadline:0};
+function stillShow(){if($('#stillBox'))return;var d=document.createElement('div');d.id='stillBox';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px';d.innerHTML='<div class="card stack" style="max-width:340px;text-align:center;gap:10px"><b style="font-size:1.1rem">هل أنت مستمر ولا نمت؟</b><span class="small muted">المؤقت شغّال من فترة طويلة. اضغط الزر عشان نعرف إنك تدرس.</span><span id="stillLeft" class="num small"></span><button class="btn primary" data-a="stillok">أنا مستمر</button></div>';document.body.appendChild(d);try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function stillHide(){var d=$('#stillBox');if(d)d.remove()}
+function stillCheck(){var t=T();if(!t||!t.running){SC.deadline=0;stillHide();return}
+  if(SC.sid!==t.startedAt){SC.sid=t.startedAt;SC.next=5*3600;SC.deadline=0}
+  var e=elapsed();
+  if(!SC.deadline&&e>=SC.next){SC.deadline=Date.now()+120000;stillShow()}
+  if(SC.deadline){var left=Math.max(0,Math.ceil((SC.deadline-Date.now())/1000));var L=$('#stillLeft');if(L)L.textContent='باقي '+left+' ثانية';
+    if(Date.now()>=SC.deadline){SC.deadline=0;stillHide();tstart();toast('وقّفت المؤقت لأنك ما أكّدت إنك مستمر')}}}
+ACT_STILL={stillok:function(){SC.next=elapsed()+5*3600;SC.deadline=0;stillHide();toast('تمام، كمّل')}};
+setInterval(stillCheck,5000);
 /* يحفظ الوقت أول بأول (مش بس لما تخلص الجلسة) عشان الستريك والورود ما تضيع لو وقّفت أو طلعت */
 function creditNow(){var t=T();if(!t.running||!(t.mode==='free'||t.phase==='focus')||(S.lock&&S.lock.pomo))return;var d=elapsed()-(t.cred||0);if(d>=5){credit(d);t.cred=elapsed()}}
 function credRest(t){var c=t.cred||0;t.cred=0;return c}
@@ -3076,6 +3088,7 @@ function homeExtra(){
 
 /* --- actions & forms --- */
 var ACT={
+ stillok:function(){ACT_STILL.stillok()},
  ownrep:function(){AD.tab='th';go('admin')},
  plEdit:function(d){S.planOpen=(S.planOpen===d)?null:d;render_plan()},
  plMin:function(v){var p=v.split('|'),d=p[0],j=+p[1],dl=+p[2];planEdit(d,function(c){if(c[j])c[j].m=Math.max(5,c[j].m+dl)})},

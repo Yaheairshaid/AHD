@@ -878,7 +878,9 @@ function getAcc(){try{return JSON.parse(lsGet(AK))||{}}catch(e){return {}}}
 function setAcc(a){return lsSet(AK,JSON.stringify(a))}
 function normNick(n){return String(n).trim().replace(/\s+/g,' ').toLowerCase()}
 function loadUser(k){try{var r=lsGet(DK+k);if(r){var o=JSON.parse(r),d=defaults();for(var x in o)d[x]=o[x];if(!d.fxv){d.fxv=1;d.fxLink=false}if(!d.pledge||!d.pledge.items)d.pledge=defaults().pledge;if(!d.exams)d.exams={};if(!Array.isArray(d.lib))d.lib=[];return d}}catch(e){}return defaults()}
-function save(){if(CUR){S._ts=Date.now();lsSet(DK+CUR,JSON.stringify(S));cSched();if(typeof petDraw==='function')petDraw();if(typeof pushState2==='function')pushState2()}}
+/* رقم نسخة المؤقت: كل تغيير بالمؤقت بيزيد الرقم، وأعلى رقم بيغلب عند المزامنة */
+var TJ='';function timerRev(){var t=S&&S.timer;if(!t)return;var j=JSON.stringify(Object.assign({},t,{rev:0}));if(j!==TJ){TJ=j;t.rev=(t.rev||0)+1}}
+function save(){if(CUR){timerRev();S._ts=Date.now();lsSet(DK+CUR,JSON.stringify(S));cSched();if(typeof petDraw==='function')petDraw();if(typeof pushState2==='function')pushState2()}}
 /* ---------- cloud accounts: Supabase Auth + user_data/presence (RLS) ---------- */
 var CLOUD={url:'https://rtzpkzjubwkcpllildms.supabase.co',key:'sb_publishable_iIr7vKv7O70DEC6_rHj4Sw_ng_zigG6'};
 var CSK='ahd-cloud-v1';
@@ -909,7 +911,7 @@ function cRefresh(s){
 function cReq(method,path,body,prefer,keep){return cToken().then(function(tok){var h=cHead(tok);if(prefer)h.Prefer=prefer;return fetch(CLOUD.url+'/rest/v1/'+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!keep})}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||'db');return t?JSON.parse(t):null})})}
 function localPut(key,pw){var salt=rndSalt();return hashPw(pw,salt).then(function(h){var a=getAcc();a[key]={salt:salt,hash:h,created:(a[key]&&a[key].created)||dk()};setAcc(a)})}
 function localOk(u,pw){return hashPw(pw,u.salt).then(function(h){return h===u.hash})}
-function cPull(){return cReq('GET','user_data?select=data&user_id=eq.'+cLoad().uid,null,null).then(function(rows){return rows&&rows[0]?rows[0].data:null})}
+function cPull(){skewSync();return cReq('GET','user_data?select=data&user_id=eq.'+cLoad().uid,null,null).then(function(rows){return rows&&rows[0]?rows[0].data:null})}
 function taskForget(arr){try{S.taskDel=(S.taskDel||[]).concat(arr.map(function(x){return x.id})).slice(-300)}catch(e){}}
 function cMerge(base,remote){
   if(!remote)return base;
@@ -919,6 +921,7 @@ function cMerge(base,remote){
   /* المهام المحذوفة لازم تنحذف من الجهتين، وإلا النسخة القديمة بالسحابة بترجعها */
   var tdl={};(out.taskDel||[]).concat(oth.taskDel||[]).forEach(function(d){tdl[d]=1});out.taskDel=Object.keys(tdl).slice(-300);
   out.tasks=out.tasks||[];out.tasks=out.tasks.filter(function(x){return !tdl[x.id]});var ids={};out.tasks.forEach(function(x){ids[x.id]=1});(oth.tasks||[]).forEach(function(x){if(!ids[x.id]&&!tdl[x.id]){out.tasks.push(x);ids[x.id]=1}});
+  var bt=base.timer||{},rt=remote.timer||{};out.timer=JSON.parse(JSON.stringify((rt.rev||0)>(bt.rev||0)?rt:bt));TJ=JSON.stringify(Object.assign({},out.timer,{rev:0}));
   out.lib=out.lib||[];var lids={};out.lib.forEach(function(x){lids[x.id]=1});var dl={};(out.libDel||[]).concat(oth.libDel||[]).forEach(function(d){dl[d]=1});out.libDel=Object.keys(dl).slice(-200);(oth.lib||[]).forEach(function(x){if(!lids[x.id]){out.lib.push(x);lids[x.id]=1}else{var m=out.lib.filter(function(y){return y.id===x.id})[0];if((x.mt||0)>(m.mt||0)){var ix=out.lib.indexOf(m);out.lib[ix]=x}}});out.lib=out.lib.filter(function(x){return !dl[x.id]});
   out.doneCount=Math.max(out.doneCount||0,oth.doneCount||0);out.pomos=Math.max(out.pomos||0,oth.pomos||0);out.rank=Math.max(out.rank||0,oth.rank||0);
   out.unlocked=Object.assign({},oth.unlocked||{},out.unlocked||{});
@@ -928,13 +931,13 @@ function cEnter(k,d){setTimeout(dmCheck,5000);CUR=k;S=d;cloud.lastSent='';save()
 function cSched(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;clearTimeout(cloud.pushT);cloud.pushT=setTimeout(cPush,4000)}
 function cPush(){var s=cLoad();cloud.pushT=null;if(!s||!CUR||s.key!==CUR)return Promise.resolve();
   /* قبل ما نكتب فوق السحابة: نسحب النسخة الموجودة وندمجها (أعلى رقم لكل يوم)، عشان جهاز قديم ما يمسح دقايق غيره */
-  return cPull().then(function(rem){if(rem){var keepT=S.timer;var m=cMerge(S,rem),dd=defaults();for(var k0 in dd)if(m[k0]===undefined)m[k0]=dd[k0];if(keepT)m.timer=keepT;m._ts=Math.max(rem._ts||0,S._ts||0,Date.now());S=m;try{lsSet(DK+CUR,JSON.stringify(S))}catch(e){}}
+  return cPull().then(function(rem){if(rem){var keepT=S.timer;var m=cMerge(S,rem),dd=defaults();for(var k0 in dd)if(m[k0]===undefined)m[k0]=dd[k0];m._ts=Math.max(rem._ts||0,S._ts||0,Date.now());S=m;try{lsSet(DK+CUR,JSON.stringify(S))}catch(e){}}
     var body=JSON.stringify(S);if(body===cloud.lastSent)return;
     return cReq('POST','user_data?on_conflict=user_id',{user_id:s.uid,data:S,updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){cloud.lastSent=body;cloud.lastOk=Date.now();cloud.fail=0})})
     .catch(function(){cloud.fail=(cloud.fail||0)+1})}
 function cSyncNow(manual){var s=cLoad();if(!s||!CUR||s.key!==CUR){if(manual)toast('سجّل دخول بحسابك أول');return Promise.resolve()}
   if(cloud.syncing)return Promise.resolve();cloud.syncing=true;
-  return cPull().then(function(rem){cloud.lastPull=Date.now();if(rem&&(rem._ts||0)>(S._ts||0)){var keepT0=S.timer;var m=cMerge(S,rem),dd=defaults();for(var dk0 in dd)if(m[dk0]===undefined)m[dk0]=dd[dk0];m.timer=keepT0;S=m;m._ts=Math.max(rem._ts||0,S._ts||0);lsSet(DK+CUR,JSON.stringify(S));cloud.lastSent='';try{render(view)}catch(e){}}return cPush()}).then(function(){cloud.syncing=false;if(manual)toast('تمت المزامنة');syncDraw()}).catch(function(){cloud.syncing=false;cloud.fail=(cloud.fail||0)+1;if(manual)toast('تعذّرت المزامنة. تأكد من الإنترنت وجرّب مرة ثانية');syncDraw()})}
+  return cPull().then(function(rem){cloud.lastPull=Date.now();if(rem&&(rem._ts||0)>(S._ts||0)){var keepT0=S.timer;var m=cMerge(S,rem),dd=defaults();for(var dk0 in dd)if(m[dk0]===undefined)m[dk0]=dd[dk0];S=m;m._ts=Math.max(rem._ts||0,S._ts||0);lsSet(DK+CUR,JSON.stringify(S));cloud.lastSent='';try{render(view)}catch(e){}}return cPush()}).then(function(){cloud.syncing=false;if(manual)toast('تمت المزامنة');syncDraw()}).catch(function(){cloud.syncing=false;cloud.fail=(cloud.fail||0)+1;if(manual)toast('تعذّرت المزامنة. تأكد من الإنترنت وجرّب مرة ثانية');syncDraw()})}
 function ago(t){if(!t)return 'لسا ما صارت';var m=Math.round((Date.now()-t)/60000);return m<1?'هلأ':m<60?'قبل '+m+' د':'قبل '+Math.round(m/60)+' س'}
 function syncCard(){var bad=cloud.fail>0&&cloud.lastOk===0||cloud.fail>2;return '<div class="card stack"><div class="row" style="justify-content:space-between"><b>المزامنة بين أجهزتك</b><span class="small" style="color:'+(bad?'#e0533d':'#2e9e5b')+'">'+(bad?'● في مشكلة':'● شغّالة')+'</span></div><p class="small muted" style="margin:0;line-height:1.8">لو فتحت حسابك على أكثر من جهاز، بياناتك بتتزامن لحالها. آخر حفظ: '+ago(cloud.lastOk)+'.</p><div class="row" style="gap:8px"><button class="btn sm" data-a="syncnow">زامن الآن</button><button class="btn sm" data-a="bugrep">أبلغ عن مشكلة</button></div></div>'}
 function syncDraw(){var el=$('#sSync');if(el&&view==='set')el.innerHTML=syncCard()}
@@ -1177,7 +1180,11 @@ function renderAhd(){
 /* ---------- timer ---------- */
 var T=function(){return S.timer};
 function phaseLen(){var t=T(),p=S.pset;return (t.phase==='focus'?p.focus:t.phase==='short'?p.short:p.long)*60}
-function elapsed(){var t=T();return Math.max(0,(t.accum||0)+(t.running?(Date.now()-(t.startedAt||Date.now()))/1000:0))}
+var SKEW_K='ahd-skew';function skewGet(){try{return (+localStorage.getItem(SKEW_K))||0}catch(e){return 0}}
+/* وقت السيرفر: المؤقت المشترك بيتخزن بوقت السيرفر، عشان ساعة الجهاز ما تغلط */
+function nowS(){return Date.now()+skewGet()}
+function skewSync(){try{var c=Date.now();cReq('POST','rpc/server_ms',{},null,false).then(function(r){var m=+r;if(m>1e12)lsSet(SKEW_K,String(m-(c+Date.now())/2))}).catch(function(){})}catch(e){}}
+function elapsed(){var t=T();return Math.max(0,(t.accum||0)+(t.running?(nowS()-(t.startedAt||nowS()))/1000:0))}
 var actx=null;
 function unlockAudio(){try{if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
 function beep(){try{if(!actx)return;[0,.28,.56].forEach(function(dl){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);var t=actx.currentTime+dl;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
@@ -1199,18 +1206,19 @@ function timerPush(force){
 var wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null})}).catch(function(){})}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
-function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=Date.now();wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
+function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=nowS();t.nextAsk=(t.accum||0)+2700;wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
+function tstop(){var t=T();if(!t.running)return;creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
 /* تأكيد إنك مستمر: بعد كل ٥ ساعات تشغيل متواصل يسأل. إذا ما أكد خلال دقيقتين يوقف المؤقت */
 var SC={sid:null,next:5*3600,deadline:0};
 function stillShow(){if($('#stillBox'))return;var d=document.createElement('div');d.id='stillBox';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px';d.innerHTML='<div class="card stack" style="max-width:340px;text-align:center;gap:10px"><b style="font-size:1.1rem">هل أنت مستمر ولا نمت؟</b><span class="small muted">المؤقت شغّال من فترة طويلة. اضغط الزر عشان نعرف إنك تدرس.</span><span id="stillLeft" class="num small"></span><button class="btn primary" data-a="stillok">أنا مستمر</button></div>';document.body.appendChild(d);try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
 function stillHide(){var d=$('#stillBox');if(d)d.remove()}
 function stillCheck(){var t=T();if(!t||!t.running){SC.deadline=0;stillHide();return}
-  if(SC.sid!==t.startedAt){SC.sid=t.startedAt;SC.next=5*3600;SC.deadline=0}
-  var e=elapsed();
-  if(!SC.deadline&&e>=SC.next){SC.deadline=Date.now()+120000;stillShow()}
+  if(SC.sid!==t.startedAt){SC.sid=t.startedAt;SC.deadline=0}
+  var e=elapsed();if(t.nextAsk==null)t.nextAsk=e+2700;
+  if(!SC.deadline&&e>=t.nextAsk){SC.deadline=Date.now()+120000;stillShow()}
   if(SC.deadline){var left=Math.max(0,Math.ceil((SC.deadline-Date.now())/1000));var L=$('#stillLeft');if(L)L.textContent='باقي '+left+' ثانية';
-    if(Date.now()>=SC.deadline){SC.deadline=0;stillHide();tstart();toast('وقّفت المؤقت لأنك ما أكّدت إنك مستمر')}}}
+    if(Date.now()>=SC.deadline){SC.deadline=0;stillHide();tstop();toast('وقّفت المؤقت لأنك ما أكّدت إنك مستمر')}}}
 setInterval(stillCheck,5000);
 /* يحفظ الوقت أول بأول (مش بس لما تخلص الجلسة) عشان الستريك والورود ما تضيع لو وقّفت أو طلعت */
 function creditNow(){var t=T();if(!t.running||!(t.mode==='free'||t.phase==='focus')||(S.lock&&S.lock.pomo))return;var d=elapsed()-(t.cred||0);if(d>=5){credit(d);t.cred=elapsed()}}
@@ -3099,7 +3107,7 @@ var ACT={
  plTasks:function(d){var x=buildPlan(14).filter(function(y){return y.d===d})[0];var items=planItems(d);var n=0;items.forEach(function(it){S.tasks.push({id:uid(),text:'مراجعة '+it.s+' ('+it.m+' دقيقة)',subject:it.s,done:false,ts:Date.now()});n++});save();toast('انضافت '+n+' مهام لليوم');render_plan()},
  plStart:function(sub){S.timer.subject=sub;save();go('timer');if(!T().running)setTimeout(function(){if(!T().running)tstart()},300)},
  plResetAll:function(){if(!window.confirm('ترجع الخطة كلها للترتيب التلقائي؟ التعديلات بتنمسح.'))return;S.planEd={};S.planOpen=null;save();render_plan();toast('رجعت الخطة')},
- stillok:function(){SC.next=elapsed()+5*3600;SC.deadline=0;stillHide();toast('تمام، كمّل')},
+ stillok:function(){var t=T();t.nextAsk=elapsed()+2700;save();SC.deadline=0;stillHide();toast('تمام، كمّل')},
  ownrep:function(){AD.tab='th';go('admin')},
  plEdit:function(d){S.planOpen=(S.planOpen===d)?null:d;render_plan()},
  plMin:function(v){var p=v.split('|'),d=p[0],j=+p[1],dl=+p[2];planEdit(d,function(c){if(c[j])c[j].m=Math.max(5,c[j].m+dl)})},

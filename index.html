@@ -913,17 +913,17 @@ function cReq(method,path,body,prefer,keep){return cToken().then(function(tok){v
 function localPut(key,pw){var salt=rndSalt();return hashPw(pw,salt).then(function(h){var a=getAcc();a[key]={salt:salt,hash:h,created:(a[key]&&a[key].created)||dk()};setAcc(a)})}
 function localOk(u,pw){return hashPw(pw,u.salt).then(function(h){return h===u.hash})}
 function cPull(){return cReq('GET','user_data?select=data&user_id=eq.'+cLoad().uid,null,null).then(function(rows){return rows&&rows[0]?rows[0].data:null})}
-function taskForget(arr){try{S.taskDel=(S.taskDel||[]).concat(arr.map(function(x){return x.id})).slice(-300)}catch(e){}}
+function taskForget(arr){try{S.taskDel=(S.taskDel||[]).concat(arr.map(function(x){return x.id})).slice(-2000)}catch(e){}}
 function cMerge(base,remote){
   if(!remote)return base;
   var win=(remote._ts||0)>=(base._ts||0)?remote:base,oth=win===remote?base:remote,out=JSON.parse(JSON.stringify(win)),L=out.log=out.log||{};
   Object.keys(oth.log||{}).forEach(function(d){var b=oth.log[d],a=L[d];if(!a){L[d]=JSON.parse(JSON.stringify(b));L[d].sec=Math.min(DAY_CAP,L[d].sec||0);return}
     a.sec=Math.min(DAY_CAP,Math.max(a.sec||0,b.sec||0));a.p=Math.max(a.p||0,b.p||0);a.by=a.by||{};Object.keys(b.by||{}).forEach(function(s){a.by[s]=Math.max(a.by[s]||0,b.by[s])})});
   /* المهام المحذوفة لازم تنحذف من الجهتين، وإلا النسخة القديمة بالسحابة بترجعها */
-  var tdl={};(out.taskDel||[]).concat(oth.taskDel||[]).forEach(function(d){tdl[d]=1});out.taskDel=Object.keys(tdl).slice(-300);
+  var tdl={};(out.taskDel||[]).concat(oth.taskDel||[]).forEach(function(d){tdl[d]=1});out.taskDel=Object.keys(tdl).slice(-2000);
   out.tasks=out.tasks||[];out.tasks=out.tasks.filter(function(x){return !tdl[x.id]});var ids={};out.tasks.forEach(function(x){ids[x.id]=1});(oth.tasks||[]).forEach(function(x){if(!ids[x.id]&&!tdl[x.id]){out.tasks.push(x);ids[x.id]=1}});
   var bt=base.timer||{},rt=remote.timer||{};out.timer=JSON.parse(JSON.stringify((rt.rev||0)>(bt.rev||0)?rt:bt));TJ=JSON.stringify(Object.assign({},out.timer,{rev:0}));
-  out.lib=out.lib||[];var lids={};out.lib.forEach(function(x){lids[x.id]=1});var dl={};(out.libDel||[]).concat(oth.libDel||[]).forEach(function(d){dl[d]=1});out.libDel=Object.keys(dl).slice(-200);(oth.lib||[]).forEach(function(x){if(!lids[x.id]){out.lib.push(x);lids[x.id]=1}else{var m=out.lib.filter(function(y){return y.id===x.id})[0];if((x.mt||0)>(m.mt||0)){var ix=out.lib.indexOf(m);out.lib[ix]=x}}});out.lib=out.lib.filter(function(x){return !dl[x.id]});
+  out.lib=out.lib||[];var lids={};out.lib.forEach(function(x){lids[x.id]=1});var dl={};(out.libDel||[]).concat(oth.libDel||[]).forEach(function(d){dl[d]=1});out.libDel=Object.keys(dl).slice(-2000);(oth.lib||[]).forEach(function(x){if(!lids[x.id]){out.lib.push(x);lids[x.id]=1}else{var m=out.lib.filter(function(y){return y.id===x.id})[0];if((x.mt||0)>(m.mt||0)){var ix=out.lib.indexOf(m);out.lib[ix]=x}}});out.lib=out.lib.filter(function(x){return !dl[x.id]});
   out.doneCount=Math.max(out.doneCount||0,oth.doneCount||0);out.pomos=Math.max(out.pomos||0,oth.pomos||0);out.rank=Math.max(out.rank||0,oth.rank||0);
   out.unlocked=Object.assign({},oth.unlocked||{},out.unlocked||{});
   return out;
@@ -3189,7 +3189,7 @@ var ACT={
  ladd:function(){lib.add=!lib.add;render_lib();if(lib.add)setTimeout(function(){var u=$('#lUrl');if(u)u.focus()},50)},
  lfav:function(v){var i=S.lib.filter(function(x){return x.id===v})[0];if(i){i.fav=!i.fav;i.mt=Date.now();save();render_lib()}},
  ldone:function(v){var i=S.lib.filter(function(x){return x.id===v})[0];if(i){i.done=!i.done;i.mt=Date.now();save();render_lib();if(i.done)toast('ما شاء الله، علّمناها مدروسة')}},
- ldel:function(v){if(!confirm('تحذف هذا المصدر؟'))return;S.lib=S.lib.filter(function(x){return x.id!==v});(S.libDel=S.libDel||[]).push(v);if(S.libDel.length>200)S.libDel.shift();save();render_lib()},
+ ldel:function(v){if(!confirm('تحذف هذا المصدر؟'))return;S.lib=S.lib.filter(function(x){return x.id!==v});(S.libDel=S.libDel||[]).push(v);if(S.libDel.length>2000)S.libDel.shift();save();render_lib()},
  ftog:function(v){S.feats=S.feats||{};S.feats[v]=!fOn(v);save();applyFeats();render_feat()},
  fpre:function(v){fSet(v==='all'?'all':v==='study'?FP_STUDY:v==='soul'?FP_SOUL:[]);save();applyFeats();render_feat()},
  fdone:function(){var w=featOnb;featOnb=false;S.featSet=true;save();applyFeats();go(w?'home':'more');if(w&&!S.introSeen)setTimeout(function(){introOverlay(false)},500)},

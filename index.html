@@ -1207,6 +1207,9 @@ var wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null})}).catch(function(){})}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
 function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=nowS();t.nextAsk=(t.accum||0)+2700;wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
+/* سحب المؤقت من السحابة كل ١٠ ثواني وهو شغّال أو المؤقت مفتوح: إذا فيه نسخة أحدث من جهاز ثاني نأخذها */
+function timerPull(){if(!cLoad()||!CUR)return;if(!(T().running||view==='timer'))return;cPull().then(function(rem){if(!rem||!rem.timer)return;var l=T();if((rem.timer.rev||0)>(l.rev||0)){S.timer=JSON.parse(JSON.stringify(rem.timer));TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}}).catch(function(){})}
+setInterval(timerPull,10000);
 function tstop(){var t=T();if(!t.running)return;creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
 /* تأكيد إنك مستمر: بعد كل ٥ ساعات تشغيل متواصل يسأل. إذا ما أكد خلال دقيقتين يوقف المؤقت */

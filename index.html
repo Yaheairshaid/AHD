@@ -1206,11 +1206,14 @@ function timerPush(force){
 var wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null})}).catch(function(){})}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
-function tstart(){var t=T();unlockAudio();setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=nowS();t.nextAsk=(t.accum||0)+2700;wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
+function tstart(){var t=T();unlockAudio();if(t.mode==='free'){tAct('toggle',t.subject);return}setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=nowS();t.nextAsk=(t.accum||0)+2700;wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
 /* سحب المؤقت من السحابة كل ١٠ ثواني وهو شغّال أو المؤقت مفتوح: إذا فيه نسخة أحدث من جهاز ثاني نأخذها */
-function timerPull(){if(!cLoad()||!CUR)return;if(!(T().running||view==='timer'))return;cPull().then(function(rem){if(!rem||!rem.timer)return;var l=T();if((rem.timer.rev||0)>(l.rev||0)){S.timer=JSON.parse(JSON.stringify(rem.timer));TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}}).catch(function(){})}
+function timerPull(){if(!cLoad()||!CUR)return;if(T().mode==='free'&&T().running){tAct('tick');return}if(!(T().running||view==='timer'))return;cPull().then(function(rem){if(!rem||!rem.timer)return;var l=T();if((rem.timer.rev||0)>(l.rev||0)){S.timer=JSON.parse(JSON.stringify(rem.timer));TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}}).catch(function(){})}
 setInterval(timerPull,10000);
-function tstop(){var t=T();if(!t.running)return;creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
+/* المؤقت الحر محسوب على السيرفر فقط: الجهاز يرسل الأمر، والسيرفر يحسب الوقت ويرجّع الحالة */
+function tApply(r){if(!r||!r.timer)return;S.timer=r.timer;S.log=Object.assign({},S.log||{},r.log||{});TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));if(T().running)wakeOn();else wakeOff();updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}
+function tAct(a,sub){if(!cLoad()||!CUR)return Promise.resolve(null);return cReq('POST','rpc/timer_action',{a:a,sub:sub||null},null,false).then(function(r){tApply(r);return r}).catch(function(){toast('تعذّر الوصول للسيرفر، جرّب مرة ثانية');return null})}
+function tstop(){var t=T();if(!t.running)return;if(t.mode==='free'){tAct('stop');return}creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
 /* تأكيد إنك مستمر: بعد كل ٥ ساعات تشغيل متواصل يسأل. إذا ما أكد خلال دقيقتين يوقف المؤقت */
 var SC={sid:null,next:5*3600,deadline:0};
@@ -1224,9 +1227,9 @@ function stillCheck(){var t=T();if(!t||!t.running){SC.deadline=0;stillHide();ret
     if(Date.now()>=SC.deadline){SC.deadline=0;stillHide();tstop();toast('وقّفت المؤقت لأنك ما أكّدت إنك مستمر')}}}
 setInterval(stillCheck,5000);
 /* يحفظ الوقت أول بأول (مش بس لما تخلص الجلسة) عشان الستريك والورود ما تضيع لو وقّفت أو طلعت */
-function creditNow(){var t=T();if(!t.running||!(t.mode==='free'||t.phase==='focus')||(S.lock&&S.lock.pomo))return;var d=elapsed()-(t.cred||0);if(d>=5){credit(d);t.cred=elapsed()}}
+function creditNow(){var t=T();if(t.mode==='free')return;if(!t.running||!(t.mode==='free'||t.phase==='focus')||(S.lock&&S.lock.pomo))return;var d=elapsed()-(t.cred||0);if(d>=5){credit(d);t.cred=elapsed()}}
 function credRest(t){var c=t.cred||0;t.cred=0;return c}
-function tfinish(){setTimeout(liveKick,50);var t=T();if(t.mode==='free'||t.phase==='focus')credit(elapsed()-credRest(t));t.cred=0;t.phase='focus';t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer();if(view==='home')renderHome()}
+function tfinish(){setTimeout(liveKick,50);var t=T();if(t.mode==='free'){tAct('finish');return}if(t.mode==='free'||t.phase==='focus')credit(elapsed()-credRest(t));t.cred=0;t.phase='focus';t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer();if(view==='home')renderHome()}
 function nextPhase(){var t=T();return t.phase==='focus'?(S.pomos%4===0&&S.pomos>0?'long':'short'):'focus'}
 function tskip(){setTimeout(liveKick,50);var t=T();if(t.mode!=='pomo')return;if(t.phase==='focus')credit(elapsed()-credRest(t));t.cred=0;t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function completePhase(){
@@ -3110,7 +3113,7 @@ var ACT={
  plTasks:function(d){var x=buildPlan(14).filter(function(y){return y.d===d})[0];var items=planItems(d);var n=0;items.forEach(function(it){S.tasks.push({id:uid(),text:'مراجعة '+it.s+' ('+it.m+' دقيقة)',subject:it.s,done:false,ts:Date.now()});n++});save();toast('انضافت '+n+' مهام لليوم');render_plan()},
  plStart:function(sub){S.timer.subject=sub;save();go('timer');if(!T().running)setTimeout(function(){if(!T().running)tstart()},300)},
  plResetAll:function(){if(!window.confirm('ترجع الخطة كلها للترتيب التلقائي؟ التعديلات بتنمسح.'))return;S.planEd={};S.planOpen=null;save();render_plan();toast('رجعت الخطة')},
- stillok:function(){var t=T();t.nextAsk=elapsed()+2700;save();SC.deadline=0;stillHide();toast('تمام، كمّل')},
+ stillok:function(){tAct('confirm');SC.deadline=0;stillHide();toast('تمام، كمّل')},
  ownrep:function(){AD.tab='th';go('admin')},
  plEdit:function(d){S.planOpen=(S.planOpen===d)?null:d;render_plan()},
  plMin:function(v){var p=v.split('|'),d=p[0],j=+p[1],dl=+p[2];planEdit(d,function(c){if(c[j])c[j].m=Math.max(5,c[j].m+dl)})},

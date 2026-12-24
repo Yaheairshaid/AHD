@@ -2897,7 +2897,10 @@ function gardenCheck(){
   if(S.gseen===null||S.gseen===undefined){S.gseen=h;save();return}
   if(h>S.gseen){
     var o=S.gseen;S.gseen=h;S.gnew=true;save();
-    if(Math.floor(h/12)>Math.floor(o/12))toast('مبروك! انتقلت لمرحلة '+GST[Math.floor(h/12)%GST.length].n);
+    /* المرحلة المعلنة تنحفظ على هالجهاز بس، وما تتكرر لأن المزامنة ممكن ترجع قيمة قديمة */
+    var st=Math.floor(h/12),last=-1;try{last=+(localStorage.getItem('ahd-gst')||-1)}catch(e){}
+    if(last<0)last=Math.floor(o/12);
+    if(st>last){try{localStorage.setItem('ahd-gst',String(st))}catch(e){}toast('مبروك! انتقلت لمرحلة '+GST[st%GST.length].n)}
     gardenRefresh();
   }
 }

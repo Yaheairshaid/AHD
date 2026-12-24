@@ -1748,8 +1748,8 @@ var DAYN=['السبت','الأحد','الإثنين','الثلاثاء','الأ�
 function bdWeek(){var ws=dayAdd(dk(),-wIdx(new Date())),a=[];for(var i=0;i<7;i++){var k=dayAdd(ws,i),l=S.log[k];a.push({k:k,m:l?Math.round(Math.min(l.sec,36000)/60):0,by:l?l.by||{}:{}})}return {ws:ws,days:a}}
 function lbIs(){return !(S&&S.lbOn===false)}
 function cStats(force){var s=cLoad();if(!s||!CUR||s.key!==CUR)return Promise.resolve();var w=bdWeek(),m=w.days.reduce(function(t,d){return t+d.m},0),st=streakInfo().n,nm=lbIs()?String(S.user.name||'').trim().split(/\s+/)[0]:'';
-  var pt=ptsTotal(),sig=[w.ws,m,st,lbIs(),nm,pt].join('|');if(!force&&sig===BD.sig)return Promise.resolve();
-  return cReq('POST','weekly_stats?on_conflict=user_id',{user_id:s.uid,week_start:w.ws,minutes:Math.min(m,10080),streak:Math.min(st,3650),nick:nm||null,joined:lbIs(),points:Math.min(pt,100000000),updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){BD.sig=sig}).catch(function(){})}
+  var pt=wkPts(),tot=ptsTotal(),sig=[w.ws,m,st,lbIs(),nm,pt,tot].join('|');if(!force&&sig===BD.sig)return Promise.resolve();
+  return cReq('POST','weekly_stats?on_conflict=user_id',{user_id:s.uid,week_start:w.ws,minutes:Math.min(m,10080),streak:Math.min(st,3650),nick:nm||null,joined:lbIs(),points:Math.min(pt,100000000),total_points:Math.min(tot,100000000),updated_at:new Date().toISOString()},'resolution=merge-duplicates,return=minimal',true).then(function(){BD.sig=sig}).catch(function(){})}
 function bdLoad(){if(!cLoad()){BD.rows=null;return Promise.resolve()}
   if(BD.rows&&!BD.err&&Date.now()-(BD.at||0)<45000)return cStats();
   return cStats().then(function(){return cReq('POST','rpc/leaderboard',{},null,true)}).then(function(r){BD.rows=Array.isArray(r)?r:[];BD.err='';BD.at=Date.now()}).catch(function(){BD.err='تعذر تحميل الترتيب. تأكد من الإنترنت.'})}
@@ -1776,12 +1776,14 @@ function bdDraw(){
 /* ---------- نقاط الإنجاز وترتيب الأوائل ---------- */
 var PT={rows:null,err:''};
 function fajrDays(){var n=0,l=(S.pledge&&S.pledge.log)||{};for(var k in l)if(l[k]&&l[k].fajr)n++;return n}
-function awardTask(){var d=dk();if(S.tpDay!==d){S.tpDay=d;S.tpN=0}if((S.tpN||0)>=5)return false;S.tpN=(S.tpN||0)+1;S.tp=(S.tp||0)+10;return true}
+function awardTask(){var d=dk();if(S.tpDay!==d){S.tpDay=d;S.tpN=0}if((S.tpN||0)>=5)return false;S.tpN=(S.tpN||0)+1;S.tp=(S.tp||0)+10;S.tpLog=S.tpLog||{};S.tpLog[d]=(S.tpLog[d]||0)+1;return true}
+/* نقاط الأسبوع الحالي (تتصفّر كل أسبوع)، والإجمالي = ptsTotal() */
+function wkPts(){var ws=bdWeek().ws,t=0,st=0,fj=0,tl=S.tpLog||{},lg=(S.pledge&&S.pledge.log)||{};for(var i=0;i<7;i++){var k=dayAdd(ws,i);t+=(tl[k]||0)*10;st+=((S.log[k]&&S.log[k].sec)||0);if(lg[k]&&lg[k].fajr)fj+=5}return t+Math.floor(st/300)+fj}
 function ptsParts(){var t=S.tp||0,s=Math.floor(gSec()/300),f=fajrDays()*5;return {t:t,s:s,f:f,all:t+s+f}}
 function ptsTotal(){return ptsParts().all}
 function ptsLoad(){if(!cLoad()){PT.rows=null;return Promise.resolve()}
   if(PT.rows&&!PT.err&&Date.now()-(PT.at||0)<45000)return cStats();
-  return cStats().then(function(){return cReq('POST','rpc/points_leaderboard2',{},null,true)}).then(function(r){PT.rows=Array.isArray(r)?r:[];PT.err='';PT.at=Date.now()}).catch(function(){PT.err='تعذر تحميل الأوائل. تأكد من الإنترنت.'})}
+  return cStats().then(function(){return cReq('POST','rpc/points_leaderboard2',{},null,true)}).then(function(r){PT.rows=Array.isArray(r)?r:[];PT.err='';PT.at=Date.now();return Promise.all([cReq('POST','rpc/points_total_leaderboard',{},null,true).catch(function(){return []}),cReq('POST','rpc/points_archive',{},null,true).catch(function(){return []})])}).then(function(x){if(!x)return;PT.tot=Array.isArray(x[0])?x[0]:[];PT.arch=Array.isArray(x[1])?x[1]:[]}).catch(function(){PT.err='تعذر تحميل الأوائل. تأكد من الإنترنت.'})}
 var PTS_SHAPE={
  1:'<svg viewBox="0 0 44 44" width="52" height="52" aria-hidden="true"><path d="M7 33L4 15l10 8 8-14 8 14 10-8-3 18z" fill="#F2B632" stroke="#B9831B" stroke-width="1.5" stroke-linejoin="round"/><rect x="7" y="34" width="30" height="5" rx="2.5" fill="#D99A1E"/><circle cx="22" cy="8" r="2.4" fill="#FFE08A"/></svg>',
  2:'<svg viewBox="0 0 44 44" width="46" height="46" aria-hidden="true"><polygon points="22,3 39,12.5 39,31.5 22,41 5,31.5 5,12.5" fill="#CBD2DE" stroke="#8C97A8" stroke-width="1.5"/><text x="22" y="29" text-anchor="middle" font-size="20" font-weight="700" fill="#4B5668">2</text></svg>',
@@ -1792,7 +1794,7 @@ function render_top(){if(ANN.adm===null&&cLoad())cReq('POST','rpc/is_admin',{},n
 function ptsHtml(){
   var p=ptsParts(),h='<div class="card stack"><h2>نقاطي</h2><div class="tstats"><div><b class="num">'+p.all+'</b><span>نقطة</span></div><div><b class="num">'+Math.round(p.t/10)+'</b><span>مهمة</span></div><div><b class="num">'+fajrDays()+'</b><span>يوم فجر</span></div></div>'+
    '<p class="small muted" style="margin:0;line-height:1.8">+10 لكل مهمة تنجزها، +1 لكل ٥ دقائق مذاكرة، +٥ لكل يوم تلتزم فيه بالفجر بتحدي عهد.</p></div>';
-  h+='<div class="card stack"><h2>أوائل الطلاب</h2>';
+  h+='<div class="card stack"><h2>أوائل هالأسبوع</h2>';
   if(!cLoad())return h+'<p class="muted small">سجّل دخول بحسابك لتشوف الأوائل.</p></div>';
   h+='<label class="mrow" role="switch" aria-checked="'+lbIs()+'" data-a="lbjoin" style="cursor:pointer"><span class="grow"><b>شاركني بالترتيب</b><span class="s">بيظهر اسمك الأول ونقاطك. بتقدر توقف بأي وقت.</span></span><span class="sw" aria-hidden="true"></span></label>';
   if(PT.err)h+='<p class="small">'+esc(PT.err)+'</p>';
@@ -1802,7 +1804,11 @@ function ptsHtml(){
     var top=PT.rows.slice(0,3),ord=[top[1],top[0],top[2]].filter(Boolean);
     h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted">'+esc(r.stream)+'</span>':'')+'<span class="num small">'+r.points+' نقطة</span>'+(r.me?'':dmBtn(r))+'</div>'}).join('')+'</div>';
     h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted"> · '+esc(r.stream)+'</span>':'')+(r.me?'':dmBtn(r))+'</span><b class="num">'+r.points+'</b></div>'}).join('')}
-  return h+'</div>'}
+  return h+ptsExtra()+'</div>'}
+function ptsExtra(){var h='',tot=PT.tot||[],arch=PT.arch||[];
+  if(tot.length){h+='<h2 style="margin-top:10px">الإجمالي من البداية</h2>'+tot.slice(0,10).map(function(r){return '<div class="row" style="gap:10px;padding:6px 10px"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b></span><b class="num">'+r.points+'</b></div>'}).join('')}
+  if(arch.length){var weeks={};arch.forEach(function(x){(weeks[x.week_start]=weeks[x.week_start]||[]).push(x)});h+='<h2 style="margin-top:10px">أرشيف الأسابيع</h2>'+Object.keys(weeks).map(function(w){return '<div class="card stack" style="padding:10px"><b class="small">أسبوع '+esc(w)+'</b>'+weeks[w].map(function(x){return '<div class="row" style="justify-content:space-between"><span>'+x.rank+'. '+esc(x.nick||'طالب')+'</span><b class="num">'+x.points+'</b></div>'}).join('')+'</div>'}).join('')}
+  return h}
 
 /* ---------- إشعارات التذكير (Web Push) ---------- */
 function pushSupported(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}

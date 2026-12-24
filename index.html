@@ -549,6 +549,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
           <label class="f" for="pS">راحة (د)<input id="pS" type="number" inputmode="numeric" min="1" max="60"></label>
           <label class="f" for="pL">راحة طويلة<input id="pL" type="number" inputmode="numeric" min="1" max="90"></label>
         </div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:12px"><label class="f" for="alSound">صوت المنبه<select id="alSound"><option value="bell">جرس</option><option value="chime">نغمة</option><option value="digital">رقمي</option><option value="soft">هادئ</option></select></label><label class="f" for="alDur">مدة المنبه (ث)<input id="alDur" type="number" inputmode="numeric" min="5" max="120"></label></div>
         <p class="small muted" style="margin-top:10px">بعد كل ٤ جلسات تركيز بتيجي راحة طويلة.</p>
       </details>
       <div class="tstats" id="tToday"></div>
@@ -1191,8 +1192,12 @@ function elapsed(){var t=T();return Math.max(0,(t.accum||0)+(t.running?(nowS()-(
 var actx=null;
 function unlockAudio(){try{if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
 function beep(){try{if(!actx)return;[0,.28,.56].forEach(function(dl){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);var t=actx.currentTime+dl;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.start(t);o.stop(t+.25)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
-var ringN=[];
-function ringStop(){ringN.forEach(function(o){try{o.stop()}catch(e){}});ringN=[];try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
+var ringN=[],ALM={tm:null,end:0};
+function almTone(f,ty,st,du,gn){var o=actx.createOscillator(),g=actx.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(actx.destination);var t=actx.currentTime+st;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gn,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+du);o.start(t);o.stop(t+du+.05);ringN.push(o)}
+function almPattern(s){if(s==='chime'){almTone(660,'sine',0,.5,.25);almTone(990,'sine',.35,.7,.25)}else if(s==='digital'){[0,.15,.3].forEach(function(d){almTone(1100,'square',d,.1,.12)})}else if(s==='soft'){almTone(440,'sine',0,1.4,.2)}else{[0,.28,.56].forEach(function(d){almTone(880,'sine',d,.22,.25)})}}
+/* المنبه: يعيد الصوت اللي اختاره الطالب، والمدة اللي حددها (ثانية) */
+function alarmPlay(){ringStop();unlockAudio();if(!actx)return;var al=S.alarm||{s:'bell',d:20};var dur=Math.max(5,Math.min(120,+al.d||20));ALM.end=Date.now()+dur*1000;almPattern(al.s);if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){};ALM.tm=setInterval(function(){if(Date.now()>=ALM.end){ringStop();return}almPattern(al.s)},1600)}
+function ringStop(){clearInterval(ALM.tm);ALM.tm=null;ringN.forEach(function(o){try{o.stop()}catch(e){}});ringN=[];try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
 function ring(){ringStop()}
 function tmBanner(ti,bd,nx){var o=document.getElementById('tmOv');if(o)o.remove();var el=document.createElement('div');el.id='tmOv';el.setAttribute('role','alertdialog');el.setAttribute('aria-label',ti);
   el.innerHTML='<div class="tmb"><b>'+esc(ti)+'</b><span>'+esc(bd)+'</span><div class="row" style="gap:8px"><button class="btn primary" data-a="tmgo">'+esc(nx)+'</button><button class="btn" data-a="tmx">إغلاق</button></div></div>';document.body.appendChild(el)}
@@ -1244,7 +1249,7 @@ function completePhase(){
   t.cred=0;t.phase=nextPhase();t.accum=0;t.running=false;t.startedAt=null;wakeOff();save();
   var late=late0,ti=wasFocus?'انتهت جلسة التركيز':'انتهت الراحة',bd=wasFocus?'برافو! خذ راحة '+(t.phase==='long'?S.pset.long:S.pset.short)+' دقايق':'يلا نرجع نركز',nx=wasFocus?'ابدأ الراحة':'ابدأ التركيز';
   timerPush(true);
-  if(late<=20){ring();tmSys(ti,bd)}
+  if(late<=20){alarmPlay();tmSys(ti,bd)}
   tmBanner(ti,late>20?bd+' (قبل '+Math.max(1,Math.round(late/60))+' دقيقة)':bd,nx);
   checkAch();updateTimer();
 }
@@ -1279,7 +1284,7 @@ function renderTimer(){
   var t=T();liveDraw();liveLoad();studyTodayLoad();
   $('#tSubject').innerHTML=S.subjects.map(function(s){return '<option'+(s===t.subject?' selected':'')+'>'+esc(s)+'</option>'}).join('')||'<option value="">عام</option>';
   if(!t.subject||S.subjects.indexOf(t.subject)<0)t.subject=S.subjects[0]||'';
-  $('#pF').value=S.pset.focus;$('#pS').value=S.pset.short;$('#pL').value=S.pset.long;
+  $('#pF').value=S.pset.focus;$('#pS').value=S.pset.short;$('#pL').value=S.pset.long;if($('#alSound')){$('#alSound').value=(S.alarm||{}).s||'bell';$('#alDur').value=(S.alarm||{}).d||20}
   updateTimer();
 }
 
@@ -3549,6 +3554,7 @@ $('#blockForm').addEventListener('submit',function(e){e.preventDefault();var f=$
   (S.sched[selDay]||(S.sched[selDay]=[])).push({id:uid(),from:f,to:t,subject:$('#bSub').value});save();renderSched()});
 $('#subForm').addEventListener('submit',function(e){e.preventDefault();var x=$('#sNew').value.trim();if(x&&S.subjects.indexOf(x)<0){S.subjects.push(x);$('#sNew').value='';save();renderSet()}});
 $('#tSubject').addEventListener('change',function(){T().subject=this.value;save()});
+if($('#alSound'))$('#alSound').addEventListener('change',function(){S.alarm={s:$('#alSound').value,d:(S.alarm||{}).d||20};save()});if($('#alDur'))$('#alDur').addEventListener('change',function(){var v=Math.max(5,Math.min(120,+$('#alDur').value||20));$('#alDur').value=v;S.alarm={s:(S.alarm||{}).s||'bell',d:v};save()});
 [['#pF','focus',120],['#pS','short',60],['#pL','long',90]].forEach(function(p){$(p[0]).addEventListener('change',function(){var v=Math.max(1,Math.min(p[2],parseInt(this.value,10)||1));S.pset[p[1]]=v;this.value=v;save();updateTimer()})});
 $('#sName').addEventListener('change',function(){var v=this.value.trim();if(v){S.user.name=v;save()}});
 $('#sBranch').addEventListener('change',function(){var v=this.value;if(!BRANCHES[v]||v===S.user.stream)return;S.user.stream=v;S.user.spec='';S.subjects=subjectsFor(v,'');if(S.timer&&S.subjects.indexOf(S.timer.subject)<0)S.timer.subject=S.subjects[0]||'';MQ.br=v;MQ.sub='';MQ.bt={};lib.sub='';save();renderSet();toast('تغيّر فرعك إلى '+v)});

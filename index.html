@@ -910,12 +910,15 @@ function cReq(method,path,body,prefer,keep){return cToken().then(function(tok){v
 function localPut(key,pw){var salt=rndSalt();return hashPw(pw,salt).then(function(h){var a=getAcc();a[key]={salt:salt,hash:h,created:(a[key]&&a[key].created)||dk()};setAcc(a)})}
 function localOk(u,pw){return hashPw(pw,u.salt).then(function(h){return h===u.hash})}
 function cPull(){return cReq('GET','user_data?select=data&user_id=eq.'+cLoad().uid,null,null).then(function(rows){return rows&&rows[0]?rows[0].data:null})}
+function taskForget(arr){try{S.taskDel=(S.taskDel||[]).concat(arr.map(function(x){return x.id})).slice(-300)}catch(e){}}
 function cMerge(base,remote){
   if(!remote)return base;
   var win=(remote._ts||0)>=(base._ts||0)?remote:base,oth=win===remote?base:remote,out=JSON.parse(JSON.stringify(win)),L=out.log=out.log||{};
   Object.keys(oth.log||{}).forEach(function(d){var b=oth.log[d],a=L[d];if(!a){L[d]=JSON.parse(JSON.stringify(b));return}
     a.sec=Math.max(a.sec||0,b.sec||0);a.p=Math.max(a.p||0,b.p||0);a.by=a.by||{};Object.keys(b.by||{}).forEach(function(s){a.by[s]=Math.max(a.by[s]||0,b.by[s])})});
-  out.tasks=out.tasks||[];var ids={};out.tasks.forEach(function(x){ids[x.id]=1});(oth.tasks||[]).forEach(function(x){if(!ids[x.id]){out.tasks.push(x);ids[x.id]=1}});
+  /* المهام المحذوفة لازم تنحذف من الجهتين، وإلا النسخة القديمة بالسحابة بترجعها */
+  var tdl={};(out.taskDel||[]).concat(oth.taskDel||[]).forEach(function(d){tdl[d]=1});out.taskDel=Object.keys(tdl).slice(-300);
+  out.tasks=out.tasks||[];out.tasks=out.tasks.filter(function(x){return !tdl[x.id]});var ids={};out.tasks.forEach(function(x){ids[x.id]=1});(oth.tasks||[]).forEach(function(x){if(!ids[x.id]&&!tdl[x.id]){out.tasks.push(x);ids[x.id]=1}});
   out.lib=out.lib||[];var lids={};out.lib.forEach(function(x){lids[x.id]=1});var dl={};(out.libDel||[]).concat(oth.libDel||[]).forEach(function(d){dl[d]=1});out.libDel=Object.keys(dl).slice(-200);(oth.lib||[]).forEach(function(x){if(!lids[x.id]){out.lib.push(x);lids[x.id]=1}else{var m=out.lib.filter(function(y){return y.id===x.id})[0];if((x.mt||0)>(m.mt||0)){var ix=out.lib.indexOf(m);out.lib[ix]=x}}});out.lib=out.lib.filter(function(x){return !dl[x.id]});
   out.doneCount=Math.max(out.doneCount||0,oth.doneCount||0);out.pomos=Math.max(out.pomos||0,oth.pomos||0);out.rank=Math.max(out.rank||0,oth.rank||0);
   out.unlocked=Object.assign({},oth.unlocked||{},out.unlocked||{});
@@ -3462,8 +3465,8 @@ document.addEventListener('click',function(e){
   else if(a==='tskip')tskip();
   else if(a==='filter'){filter=v;renderTasks()}
   else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;if(t.done)t.doneAt=Date.now();else delete t.doneAt;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));if(t.done&&!t.pd){t.pd=true;toast(awardTask()?'+10 نقاط، ما شاء الله':'أحسنت! النقاط للمهام الخمسة الأولى باليوم')}save();checkAch();renderTasks()}}
-  else if(a==='del'){S.tasks=S.tasks.filter(function(x){return x.id!==v});save();renderTasks()}
-  else if(a==='clearDone'){S.tasks=S.tasks.filter(function(x){return !x.done});save();renderTasks()}
+  else if(a==='del'){taskForget(S.tasks.filter(function(x){return x.id===v}));S.tasks=S.tasks.filter(function(x){return x.id!==v});save();renderTasks()}
+  else if(a==='clearDone'){taskForget(S.tasks.filter(function(x){return x.done}));S.tasks=S.tasks.filter(function(x){return !x.done});save();renderTasks()}
   else if(a==='day'){selDay=+v;renderSched()}
   else if(a==='delblock'){S.sched[selDay]=(S.sched[selDay]||[]).filter(function(x){return x.id!==v});save();renderSched()}
   else if(a==='startblock'){T().subject=v;save();go('timer')}

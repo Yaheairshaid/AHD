@@ -914,8 +914,8 @@ function taskForget(arr){try{S.taskDel=(S.taskDel||[]).concat(arr.map(function(x
 function cMerge(base,remote){
   if(!remote)return base;
   var win=(remote._ts||0)>=(base._ts||0)?remote:base,oth=win===remote?base:remote,out=JSON.parse(JSON.stringify(win)),L=out.log=out.log||{};
-  Object.keys(oth.log||{}).forEach(function(d){var b=oth.log[d],a=L[d];if(!a){L[d]=JSON.parse(JSON.stringify(b));return}
-    a.sec=Math.max(a.sec||0,b.sec||0);a.p=Math.max(a.p||0,b.p||0);a.by=a.by||{};Object.keys(b.by||{}).forEach(function(s){a.by[s]=Math.max(a.by[s]||0,b.by[s])})});
+  Object.keys(oth.log||{}).forEach(function(d){var b=oth.log[d],a=L[d];if(!a){L[d]=JSON.parse(JSON.stringify(b));L[d].sec=Math.min(DAY_CAP,L[d].sec||0);return}
+    a.sec=Math.min(DAY_CAP,Math.max(a.sec||0,b.sec||0));a.p=Math.max(a.p||0,b.p||0);a.by=a.by||{};Object.keys(b.by||{}).forEach(function(s){a.by[s]=Math.max(a.by[s]||0,b.by[s])})});
   /* المهام المحذوفة لازم تنحذف من الجهتين، وإلا النسخة القديمة بالسحابة بترجعها */
   var tdl={};(out.taskDel||[]).concat(oth.taskDel||[]).forEach(function(d){tdl[d]=1});out.taskDel=Object.keys(tdl).slice(-300);
   out.tasks=out.tasks||[];out.tasks=out.tasks.filter(function(x){return !tdl[x.id]});var ids={};out.tasks.forEach(function(x){ids[x.id]=1});(oth.tasks||[]).forEach(function(x){if(!ids[x.id]&&!tdl[x.id]){out.tasks.push(x);ids[x.id]=1}});
@@ -1012,7 +1012,8 @@ function until(at,now){var m=Math.max(0,Math.round((at-now)/60000)),h=Math.floor
 
 /* ---------- study log ---------- */
 function L(k){return S.log[k]||{sec:0,by:{},p:0}}
-function addSeconds(sec,sub){var k=dk(),l=S.log[k]||(S.log[k]={sec:0,by:{},p:0});l.sec+=sec;if(sub)l.by[sub]=(l.by[sub]||0)+sec;save();checkAch()}
+var DAY_CAP=12*3600;/* أقصى وقت دراسة بيوم واحد */
+function addSeconds(sec,sub){var k=dk(),l=S.log[k]||(S.log[k]={sec:0,by:{},p:0});l.sec=Math.min(DAY_CAP,l.sec+sec);if(sub)l.by[sub]=(l.by[sub]||0)+sec;save();checkAch()}
 function qual(k){return (S.log[k]&&S.log[k].sec||0)>=MIN_STREAK}
 function streakInfo(){var d=new Date(),todayDone=qual(dk(d)),n=0;if(!todayDone)d.setDate(d.getDate()-1);while(qual(dk(d))){n++;d.setDate(d.getDate()-1)}return {n:n,todayDone:todayDone}}
 function bestStreak(){var ks=Object.keys(S.log).filter(qual).sort(),best=0,run=0,prev=null;ks.forEach(function(k){run=(prev&&diffDays(prev,k)===1)?run+1:1;if(run>best)best=run;prev=k});return best}

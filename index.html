@@ -911,7 +911,7 @@ function cRefresh(s){
 function cReq(method,path,body,prefer,keep){return cToken().then(function(tok){var h=cHead(tok);if(prefer)h.Prefer=prefer;return fetch(CLOUD.url+'/rest/v1/'+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined,keepalive:!!keep})}).then(function(r){return r.text().then(function(t){if(!r.ok)throw new Error(t||'db');return t?JSON.parse(t):null})})}
 function localPut(key,pw){var salt=rndSalt();return hashPw(pw,salt).then(function(h){var a=getAcc();a[key]={salt:salt,hash:h,created:(a[key]&&a[key].created)||dk()};setAcc(a)})}
 function localOk(u,pw){return hashPw(pw,u.salt).then(function(h){return h===u.hash})}
-function cPull(){skewSync();return cReq('GET','user_data?select=data&user_id=eq.'+cLoad().uid,null,null).then(function(rows){return rows&&rows[0]?rows[0].data:null})}
+function cPull(){return cReq('GET','user_data?select=data&user_id=eq.'+cLoad().uid,null,null).then(function(rows){return rows&&rows[0]?rows[0].data:null})}
 function taskForget(arr){try{S.taskDel=(S.taskDel||[]).concat(arr.map(function(x){return x.id})).slice(-300)}catch(e){}}
 function cMerge(base,remote){
   if(!remote)return base;
@@ -1180,10 +1180,12 @@ function renderAhd(){
 /* ---------- timer ---------- */
 var T=function(){return S.timer};
 function phaseLen(){var t=T(),p=S.pset;return (t.phase==='focus'?p.focus:t.phase==='short'?p.short:p.long)*60}
-var SKEW_K='ahd-skew';function skewGet(){try{return (+localStorage.getItem(SKEW_K))||0}catch(e){return 0}}
-/* وقت السيرفر: المؤقت المشترك بيتخزن بوقت السيرفر، عشان ساعة الجهاز ما تغلط */
+var SKEW_K='ahd-skew';
+/* فرق ساعة الجهاز عن السيرفر: نحفظ القياس اللي زمن رحلته أصغر (أدق قياس) */
+function skewGet(){try{var v=JSON.parse(localStorage.getItem(SKEW_K)||'0');return typeof v==='number'?v:(+v.off||0)}catch(e){return 0}}
+function skewFrom(c,now,m){m=+m;if(!(m>1e12))return;var rtt=now-c,old=null;try{old=JSON.parse(localStorage.getItem(SKEW_K)||'null')}catch(e){}if(old&&typeof old==='object'&&rtt>old.rtt&&now-old.at<600000)return;lsSet(SKEW_K,JSON.stringify({off:Math.round(m-(c+now)/2),rtt:rtt,at:now}))}
+/* وقت الحالي بالسيرفر (مقرّب لمللي ثانية) */
 function nowS(){return Math.round(Date.now()+skewGet())}
-function skewSync(){try{var c=Date.now();cReq('POST','rpc/server_ms',{},null,false).then(function(r){var m=+r;if(m>1e12)lsSet(SKEW_K,String(Math.round(m-(c+Date.now())/2)))}).catch(function(){})}catch(e){}}
 function elapsed(){var t=T();return Math.max(0,(t.accum||0)+(t.running?(nowS()-(t.startedAt||nowS()))/1000:0))}
 var actx=null;
 function unlockAudio(){try{if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C()}if(actx&&actx.state==='suspended')actx.resume()}catch(e){}}
@@ -1206,11 +1208,14 @@ function timerPush(force){
 var wake=null;
 function wakeOn(){try{if(navigator.wakeLock&&!wake){navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null})}).catch(function(){})}}catch(e){}}
 function wakeOff(){try{if(wake){wake.release();wake=null}}catch(e){}}
-function tstart(){var t=T();unlockAudio();if(t.mode==='free'){tAct('toggle',t.subject);return}setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=nowS();t.nextAsk=(t.accum||0)+2700;wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
-/* سحب المؤقت من السحابة كل ١٠ ثواني وهو شغّال أو المؤقت مفتوح: إذا فيه نسخة أحدث من جهاز ثاني نأخذها */
-function timerPull(){if(!cLoad()||!CUR)return;if(T().mode==='free'&&T().running){tAct('tick');return}if(!(T().running||view==='timer'))return;cPull().then(function(rem){if(!rem||!rem.timer)return;var l=T();if((rem.timer.rev||0)>(l.rev||0)){S.timer=JSON.parse(JSON.stringify(rem.timer));TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}}).catch(function(){})}
-setInterval(timerPull,10000);
-/* المؤقت الحر محسوب على السيرفر فقط: الجهاز يرسل الأمر، والسيرفر يحسب الوقت ويرجّع الحالة */
+function tstart(){var t=T();unlockAudio();if(t.mode==='free'){tAct(t.running?'stop':'start',t.subject);return}setTimeout(function(){timerPush(true)},30);if(t.running){creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff()}else{t.running=true;t.startedAt=nowS();t.nextAsk=(t.accum||0)+2700;wakeOn();if(t.mode==='pomo'&&t.phase==='focus'&&S.pset.lock&&!S.lock){var rem=phaseLen()-elapsed();if(rem>5)lkBegin({sub:t.subject,start:Date.now(),end:Date.now()+rem*1000,away:0,out:0,hid:0,pomo:true})}}save();updateTimer();liveKick()}
+/* كل ثانيتين نقرأ حالة المؤقت من السيرفر (قراءة فقط)، وكل دقيقة نرسل تسجيل للدقايق */
+var TICK_AT=0;
+function timerPull(){if(!cLoad()||!CUR)return;var live=T().running||view==='timer';if(!live)return;var c=Date.now();
+  cReq('POST','rpc/timer_get',{},null,false).then(function(r){if(!r)return;skewFrom(c,Date.now(),r.now);var rem=r.timer;if(!rem)return;var l=T();
+    if((rem.rev||0)!==(l.rev||0)){tApply({timer:rem})}
+    if(T().running&&T().mode==='free'&&Date.now()-TICK_AT>60000){TICK_AT=Date.now();tAct('tick')}}).catch(function(){})}
+setInterval(timerPull,2000);
 function tApply(r){if(!r||!r.timer)return;S.timer=r.timer;S.log=Object.assign({},S.log||{},r.log||{});TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));if(T().running)wakeOn();else wakeOff();updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}
 function tAct(a,sub){if(!cLoad()||!CUR)return Promise.resolve(null);return cReq('POST','rpc/timer_action',{a:a,sub:sub||null,at:Math.round(Date.now()+skewGet())},null,false).then(function(r){tApply(r);return r}).catch(function(e){toast('تعذّر: '+String(e&&e.message||e).slice(0,120));return null})}
 function tstop(){var t=T();if(!t.running)return;if(t.mode==='free'){tAct('stop');return}creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}

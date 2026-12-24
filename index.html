@@ -1207,7 +1207,6 @@ function stillCheck(){var t=T();if(!t||!t.running){SC.deadline=0;stillHide();ret
   if(!SC.deadline&&e>=SC.next){SC.deadline=Date.now()+120000;stillShow()}
   if(SC.deadline){var left=Math.max(0,Math.ceil((SC.deadline-Date.now())/1000));var L=$('#stillLeft');if(L)L.textContent='باقي '+left+' ثانية';
     if(Date.now()>=SC.deadline){SC.deadline=0;stillHide();tstart();toast('وقّفت المؤقت لأنك ما أكّدت إنك مستمر')}}}
-ACT_STILL={stillok:function(){SC.next=elapsed()+5*3600;SC.deadline=0;stillHide();toast('تمام، كمّل')}};
 setInterval(stillCheck,5000);
 /* يحفظ الوقت أول بأول (مش بس لما تخلص الجلسة) عشان الستريك والورود ما تضيع لو وقّفت أو طلعت */
 function creditNow(){var t=T();if(!t.running||!(t.mode==='free'||t.phase==='focus')||(S.lock&&S.lock.pomo))return;var d=elapsed()-(t.cred||0);if(d>=5){credit(d);t.cred=elapsed()}}
@@ -3088,7 +3087,7 @@ function homeExtra(){
 
 /* --- actions & forms --- */
 var ACT={
- stillok:function(){ACT_STILL.stillok()},
+ stillok:function(){SC.next=elapsed()+5*3600;SC.deadline=0;stillHide();toast('تمام، كمّل')},
  ownrep:function(){AD.tab='th';go('admin')},
  plEdit:function(d){S.planOpen=(S.planOpen===d)?null:d;render_plan()},
  plMin:function(v){var p=v.split('|'),d=p[0],j=+p[1],dl=+p[2];planEdit(d,function(c){if(c[j])c[j].m=Math.max(5,c[j].m+dl)})},

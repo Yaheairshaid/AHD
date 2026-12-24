@@ -527,8 +527,8 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
       <div class="card tmcard">
         <div class="phases" id="tPhases" aria-hidden="true"><span data-p="focus">تركيز</span><span data-p="short">راحة قصيرة</span><span data-p="long">راحة طويلة</span></div>
         <div class="ring tmring" id="tRing">
-          <svg width="250" height="250" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="tArc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg>
-          <div class="mid"><div class="big num" id="tTime">25:00</div><div class="label" id="tSub"></div></div>
+          <svg width="250" height="250" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="tArc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100" style="stroke-linecap:butt"/></svg>
+          <div class="mid"><div class="big num" id="tTime" dir="ltr">25:00</div><div class="label" id="tSub"></div></div>
         </div>
         <div class="dots" id="tDots" aria-hidden="true"></div>
         <p class="tmsg" id="tMsg"></p>
@@ -1234,7 +1234,7 @@ function updateTimer(){
   v.dataset.mode=t.mode;v.dataset.phase=isP?t.phase:'focus';
   var el=elapsed(),len=phaseLen();
   if(isP)$('#tTime').textContent=mmss(len-el);else{var s=Math.floor(el);$('#tTime').textContent=(s>=3600?pad(Math.floor(s/3600))+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
-  $('#tArc').setAttribute('stroke-dasharray',(isP?Math.min(100,el/len*100):((el%3600)/3600*100)).toFixed(1)+' 100');
+  var arcV=(isP?Math.min(100,el/len*100):((el%3600)/3600*100));$('#tArc').setAttribute('stroke-dasharray',(arcV>0.2?arcV:0).toFixed(1)+' 100');
   $('#tRing').classList.toggle('run',run);
   $('#tSub').textContent=isP?(t.phase==='focus'?'جلسة '+((S.pomos%4)+1)+' من 4':(t.phase==='short'?'راحة قصيرة':'راحة طويلة')):'بدون حد';
   var done=S.pomos%4,cyc=(t.phase==='long'&&S.pomos>0&&done===0)?4:done;

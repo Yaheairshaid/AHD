@@ -3484,7 +3484,7 @@ document.addEventListener('click',function(e){
   else if(a==='tfinish')tfinish();
   else if(a==='tskip')tskip();
   else if(a==='filter'){filter=v;renderTasks()}
-  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;if(t.done)t.doneAt=Date.now();else delete t.doneAt;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));if(t.done&&!t.pd){t.pd=true;toast(awardTask()?'+10 نقاط، ما شاء الله':'أحسنت! النقاط للمهام الخمسة الأولى باليوم')}save();checkAch();renderTasks()}}
+  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;if(t.done)t.doneAt=Date.now();else delete t.doneAt;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));save();if(t.done){cPush().then(function(){return cReq('POST','rpc/task_award',{tid:v},null,false)}).then(function(r){if(!r)return;if(r.ok){toast('+10 نقاط، ما شاء الله');S.tp=r.tp;S.tpN=r.today;save()}else if(r.reason==='daily_limit')toast('أحسنت! النقاط للمهام الخمسة الأولى باليوم')}).catch(function(){})}checkAch();renderTasks()}}
   else if(a==='del'){taskForget(S.tasks.filter(function(x){return x.id===v}));S.tasks=S.tasks.filter(function(x){return x.id!==v});save();renderTasks()}
   else if(a==='clearDone'){taskForget(S.tasks.filter(function(x){return x.done}));S.tasks=S.tasks.filter(function(x){return !x.done});save();renderTasks()}
   else if(a==='day'){selDay=+v;renderSched()}

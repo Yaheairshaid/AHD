@@ -1223,7 +1223,7 @@ function timerPull(){if(!cLoad()||!CUR)return;var live=T().running||view==='time
     if(T().running&&T().mode==='free'&&Date.now()-TICK_AT>60000){TICK_AT=Date.now();tAct('tick')}}).catch(function(){})}
 setInterval(timerPull,2000);
 function tApply(r){if(!r||!r.timer)return;S.timer=r.timer;try{setTimeout(cPresence,200)}catch(e){}S.log=Object.assign({},S.log||{},r.log||{});TJ=JSON.stringify(Object.assign({},S.timer,{rev:0}));lsSet(DK+CUR,JSON.stringify(S));if(T().running)wakeOn();else wakeOff();updateTimer();if(view==='timer'){try{render(view)}catch(e){}}}
-function tAct(a,sub){if(!cLoad()||!CUR)return Promise.resolve(null);return cReq('POST','rpc/timer_action',{a:a,sub:sub||null,at:Math.round(Date.now()+skewGet())},null,false).then(function(r){tApply(r);return r}).catch(function(e){toast('تعذّر: '+String(e&&e.message||e).slice(0,120));return null})}
+function tAct(a,sub){if(!cLoad()||!CUR)return Promise.resolve(null);if(a==='mode')return cReq('POST','rpc/timer_set_mode',{m:sub},null,false).then(function(r){tApply(r);return r}).catch(function(){toast('تعذّر تغيير الوضع، جرّب مرة ثانية');return null});return cReq('POST','rpc/timer_action',{a:a,sub:sub||null,at:Math.round(Date.now()+skewGet())},null,false).then(function(r){tApply(r);return r}).catch(function(e){toast('تعذّر: '+String(e&&e.message||e).slice(0,120));return null})}
 function tstop(){var t=T();if(!t.running)return;if(t.mode==='free'){tAct('stop');return}creditNow();t.accum=elapsed();t.running=false;t.startedAt=null;wakeOff();save();updateTimer()}
 function credit(sec){if(sec>=5)addSeconds(Math.round(sec),T().subject)}
 /* تأكيد إنك مستمر: بعد كل ٥ ساعات تشغيل متواصل يسأل. إذا ما أكد خلال دقيقتين يوقف المؤقت */
@@ -3484,7 +3484,7 @@ document.addEventListener('click',function(e){
   else if(a==='avphoto'){avCtx=b.closest('#sAv')?'set':'auth';$('#avFile').value='';$('#avFile').click()}
   else if(a==='avrm'){if(b.closest('#sAv')){S.photo='';if(S.avatar==='photo')S.avatar='flag';save();setHdrAv();$('#sAv').innerHTML=avGrid(S.avatar,'')}else{selPhoto='';if(selAv==='photo')selAv='flag';$('#avPick').innerHTML=avGrid(selAv,'')}}
   else if(a==='avpick'){if(b.closest('#sAv')){S.avatar=v;save();setHdrAv();$('#sAv').innerHTML=avGrid(v,S.photo)}else{selectAv(v,$('#avPick'))}}
-  else if(a==='mode'){if(v!==T().mode){tfinish();T().mode=v;save();updateTimer()}}
+  else if(a==='mode'){if(v!==T().mode){var goM=function(){T().mode=v;save();updateTimer();tAct('mode',v)};if(T().mode==='free'){tAct('finish').then(goM)}else{tfinish();goM()}}}
   else if(a==='tpreset'){var q=v.split(',').map(Number);if(T().running){toast('أوقف المؤقت أولاً');return}S.pset={focus:q[0],short:q[1],long:q[2]};$('#pF').value=q[0];$('#pS').value=q[1];$('#pL').value=q[2];save();updateTimer()}
   else if(a==='tstart')tstart();
   else if(a==='tfinish')tfinish();

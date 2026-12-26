@@ -691,7 +691,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
     <button class="tab" data-a="nav" data-v="ahd"><svg class="i" viewBox="0 0 24 24"><path d="M5 3v18M7 5h12l-3.5 4.5L19 14H7"/></svg>عهدي</button>
     <button class="tab" data-a="nav" data-v="tasks"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M3.5 6l1.5 1.5L7 5M3.5 12l1.5 1.5L7 11M3.5 18l1.5 1.5L7 17"/></svg>المهام</button>
     <button class="tab" data-a="nav" data-v="lib"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3M20 5v13h-7"/></svg>المكتبة</button>
-    <button class="tab" data-a="nav" data-v="comm"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4M14.5 14.6c2.6-.2 4.6 1.2 5.2 3.9"/></svg>المجتمع</button>
+    <button class="tab" data-a="nav" data-v="wall"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4M14.5 14.6c2.6-.2 4.6 1.2 5.2 3.9"/></svg>المجتمع</button>
     <button class="tab" data-a="nav" data-v="more"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>المزيد</button>
   </div></nav>
 </div>
@@ -2742,7 +2742,8 @@ function wallLoad(){
     cReq('GET','reactions?select=post_id,kind,user_id&limit=3000',null,null)
   ]).then(function(r){WALL.list=r[0]||[];WALL.mine=r[1]||[];WALL.rx=r[2]||[];WALL.err=''}).catch(function(){WALL.err='تعذر تحميل الآراء. تأكد من الإنترنت.'});
 }
-function wallOpen(){wallRender();wallLoad().then(function(){if(view==='wall')wallRender()});if(cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){WALL.adm=a===true;if(!WALL.adm)return;return cReq('POST','rpc/admin_pending',{},null,true).then(function(r){WALL.pend=r||[];if(view==='wall')wallRender()})}).catch(function(){})}
+function socBtnWall(){var v=$('#v-wall');if(v&&!v.querySelector('[data-a="socgo"]'))v.insertAdjacentHTML('afterbegin','<button class="btn primary" data-a="socgo" style="width:100%;margin-bottom:8px">👥 أصدقائي ومحادثاتي</button>')}
+function wallOpen(){wallRender();socBtnWall();wallLoad().then(function(){if(view==='wall'){wallRender();socBtnWall()}});if(cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){WALL.adm=a===true;if(!WALL.adm)return;return cReq('POST','rpc/admin_pending',{},null,true).then(function(r){WALL.pend=r||[];if(view==='wall')wallRender()})}).catch(function(){})}
 function wallRender(){
   var v=$('#v-wall');if(!v)return;
   if(!cLoad()){v.innerHTML=backBtn()+'<div class="card stack"><h2>جدار الآراء</h2><p class="muted" style="margin:0">لازم تسجّل دخول بحسابك عشان تشوف الآراء وتكتب.</p></div>';return}

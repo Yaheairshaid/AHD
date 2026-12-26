@@ -317,6 +317,21 @@ textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:
 .dov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:linear-gradient(165deg,var(--h1),var(--h2) 58%,var(--h3) 150%);color:#fff;text-align:center;overflow:auto}
 @media(max-width:480px){.hrow{gap:6px}.hrow .grow{min-width:0}.hrow h1{overflow:hidden;text-overflow:ellipsis}.hrow .icon-btn{width:38px;height:38px;border-radius:12px}.hubb{font-size:.68rem;padding:8px 2px}}
 .chm{background:var(--surface2);border-radius:14px;padding:8px 12px;max-width:92%;align-self:flex-start}.chm.me{align-self:flex-end;background:color-mix(in srgb,var(--primary) 22%,var(--surface2))}.chm.hid{opacity:.45}
+/* شكل واتساب: فقاعات بذيل، وقت صغير، ألوان مرتبة */
+.chm{border-radius:16px 16px 16px 4px;padding:7px 11px 6px;box-shadow:0 1px 1px rgba(0,0,0,.08);max-width:86%}
+.chm.me{border-radius:16px 16px 4px 16px;background:#d9fdd3}
+:root:not([data-theme="light"]) .chm.me,:root[data-theme="dark"] .chm.me{background:#005c4b}
+.chm .small.muted{font-size:.78em;margin-bottom:2px}
+#dmList,#chList{background-color:var(--surface2);background-image:radial-gradient(circle at 20% 30%,color-mix(in srgb,var(--primary) 7%,transparent) 0 2px,transparent 3px),radial-gradient(circle at 70% 70%,color-mix(in srgb,var(--primary) 6%,transparent) 0 2px,transparent 3px);background-size:38px 38px;border-radius:16px;padding:10px}
+#dmList .chm,#chList .chm{align-self:flex-start}
+#dmList .chm.me,#chList .chm.me{align-self:flex-end}
+/* خلفيات المشاهد */
+:root[data-skin="nature"] body{background:radial-gradient(ellipse 120% 40% at 50% 100%,#3f7d3a 0 60%,transparent 61%),radial-gradient(ellipse 90% 30% at 10% 100%,#4f9446 0 60%,transparent 61%),linear-gradient(#8fd3f4,#d7f3d2 70%,#7bbf5a) fixed}
+:root[data-skin="grass"] body{background:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 3px,transparent 3px 14px),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 9px),linear-gradient(#3d8b37,#5fae4b 50%,#2f6f2b) fixed}
+:root[data-skin="planets"] body{background:radial-gradient(circle at 82% 18%,#ffb86b 0 9%,#c2612a 9.5%,transparent 10%),radial-gradient(circle at 18% 78%,#8fb8ff 0 4%,transparent 4.5%),radial-gradient(circle at 60% 40%,#fff 0 .15%,transparent .3%),radial-gradient(circle at 30% 20%,#fff 0 .12%,transparent .25%),radial-gradient(circle at 75% 65%,#fff 0 .12%,transparent .25%),linear-gradient(#070b1f,#17124a 60%,#2a1550) fixed}
+:root[data-skin="sun"] body{background:radial-gradient(circle at 50% 12%,#fff6a8 0 6%,#ffd23f 6.5%,rgba(255,210,63,0) 22%),linear-gradient(#2f8fe0,#7cc8f5 55%,#ffe7a3) fixed}
+:root[data-skin="moon"] body{background:radial-gradient(circle at 78% 16%,#f4f1de 0 6%,#d9d6c0 6.5%,rgba(0,0,0,0) 8%),radial-gradient(circle at 12% 30%,#fff 0 .15%,transparent .3%),radial-gradient(circle at 40% 10%,#fff 0 .12%,transparent .25%),radial-gradient(circle at 90% 50%,#fff 0 .12%,transparent .25%),linear-gradient(#0b1638,#1b2a5c 70%,#2b3a6e) fixed}
+:root[data-skin="street"] body{background:repeating-linear-gradient(90deg,#f5d547 0 40px,transparent 40px 80px) 50% 88%/100% 6px no-repeat,radial-gradient(ellipse 60px 22px at 22% 86%,#e53935 0 60%,transparent 61%),radial-gradient(ellipse 60px 22px at 70% 86%,#1e88e5 0 60%,transparent 61%),linear-gradient(#9fd8f5 0 35%,#8d8d8d 35% 80%,#3a3a3a 80%) fixed}
 @media(max-width:480px){body:not([data-v=home]) #hdrMem,body:not([data-v=home]) #hdrFx{display:none}}
 #hlpOv{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}#hlpOv .card{max-width:420px;width:100%}[hidden]{display:none!important}
 #tmOv{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;z-index:80;display:flex;justify-content:center;animation:tmin .3s ease-out}.tmb{width:100%;max-width:460px;background:var(--surface);color:var(--fg);border:2px solid var(--primary);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:14px;display:flex;flex-direction:column;gap:8px}.tmb b{font-size:18px}@keyframes tmin{from{transform:translateY(-30px);opacity:0}}
@@ -2090,7 +2105,7 @@ function renderBooks(){
 }
 
 /* ---------- skins ---------- */
-var SKINS=[{id:'fajr',n:'الفجر',a:226,a2:241,b:12},{id:'night',n:'الليل',a:240,a2:255,b:280},{id:'emerald',n:'الزمرد',a:165,a2:178,b:38},{id:'ocean',n:'المحيط',a:205,a2:218,b:175},{id:'sunset',n:'الغروب',a:335,a2:350,b:28},{id:'violet',n:'البنفسجي',a:282,a2:295,b:330}];
+var SKINS=[{id:'fajr',n:'الفجر',a:226,a2:241,b:12},{id:'night',n:'الليل',a:240,a2:255,b:280},{id:'emerald',n:'الزمرد',a:165,a2:178,b:38},{id:'ocean',n:'المحيط',a:205,a2:218,b:175},{id:'sunset',n:'الغروب',a:335,a2:350,b:28},{id:'violet',n:'البنفسجي',a:282,a2:295,b:330},{id:'nature',n:'الطبيعة',a:120,a2:130,b:200},{id:'grass',n:'العشب',a:110,a2:120,b:90},{id:'planets',n:'الكواكب',a:255,a2:265,b:25},{id:'sun',n:'الشمس',a:205,a2:210,b:45},{id:'moon',n:'القمر',a:230,a2:240,b:60},{id:'street',n:'الشارع',a:0,a2:0,b:50}];
 function skGrid(sel){return SKINS.map(function(s){return '<button type="button" class="skopt" role="radio" aria-checked="'+(s.id===(sel||'fajr'))+'" data-a="skin" data-v="'+s.id+'" aria-label="واجهة '+s.n+'"><i style="background:linear-gradient(160deg,hsl('+s.a+' 58% 14%),hsl('+s.a2+' 44% 30%),hsl('+s.b+' 78% 56%))"></i><span>'+s.n+'</span></button>'}).join('')}
 
 /* ---------- tasbih ---------- */

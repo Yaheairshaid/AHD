@@ -2742,7 +2742,7 @@ function wallLoad(){
     cReq('GET','reactions?select=post_id,kind,user_id&limit=3000',null,null)
   ]).then(function(r){WALL.list=r[0]||[];WALL.mine=r[1]||[];WALL.rx=r[2]||[];WALL.err=''}).catch(function(){WALL.err='تعذر تحميل الآراء. تأكد من الإنترنت.'});
 }
-function socBtnWall(){var v=$('#v-wall');if(!v||v.querySelector('[data-a="socgo"]'))return;v.insertAdjacentHTML('afterbegin','<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+'<button class="btn sm" data-a="nav" data-v="chat">💬 الدردشة العامة</button>'+'<button class="btn sm" data-a="socfind">🔎 ابحث عن صديق</button>'+'<button class="btn sm" data-a="socgo">👥 أصدقائي ومحادثاتي</button></div>')}
+function socBtnWall(){var v=$('#v-wall');if(!v||v.querySelector('[data-a="socgo"]'))return;v.insertAdjacentHTML('afterbegin','<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+'<button class="btn sm" data-a="nav" data-v="chat">💬 الدردشة العامة</button>'+'<button class="btn sm" data-a="socfind">🔎 ابحث عن صديق</button>'+'<button class="btn sm" data-a="nav" data-v="top">🏆 أوائل الطلاب</button><button class="btn sm" data-a="socgo">💬 محادثاتي مع أصدقائي</button></div>')}
 function wallOpen(){wallRender();socBtnWall();wallLoad().then(function(){if(view==='wall'){wallRender();socBtnWall()}});if(cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){WALL.adm=a===true;if(!WALL.adm)return;return cReq('POST','rpc/admin_pending',{},null,true).then(function(r){WALL.pend=r||[];if(view==='wall')wallRender()})}).catch(function(){})}
 function wallRender(){
   var v=$('#v-wall');if(!v)return;

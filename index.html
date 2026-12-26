@@ -2742,7 +2742,8 @@ function wallLoad(){
     cReq('GET','reactions?select=post_id,kind,user_id&limit=3000',null,null)
   ]).then(function(r){WALL.list=r[0]||[];WALL.mine=r[1]||[];WALL.rx=r[2]||[];WALL.err=''}).catch(function(){WALL.err='تعذر تحميل الآراء. تأكد من الإنترنت.'});
 }
-function socBtnWall(){var v=$('#v-wall');if(!v||v.querySelector('[data-a="socgo"]'))return;v.insertAdjacentHTML('afterbegin','<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+'<button class="btn sm" data-a="nav" data-v="chat">💬 الدردشة العامة</button>'+'<button class="btn sm" data-a="socfind">🔎 ابحث عن صديق</button>'+'<button class="btn sm" data-a="nav" data-v="top">🏆 أوائل الطلاب</button><button class="btn sm" data-a="socgo">💬 محادثاتي مع أصدقائي</button></div>')}
+function socRowWall(){return '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+'<button class="btn sm" data-a="nav" data-v="chat">💬 الدردشة العامة</button>'+'<button class="btn sm" data-a="socfind">🔎 ابحث عن صديق</button>'+'<button class="btn sm" data-a="nav" data-v="top">🏆 أوائل الطلاب</button>'+'<button class="btn sm" data-a="socgo">💬 محادثاتي مع أصدقائي</button></div>'}
+function socBtnWall(){}
 function wallOpen(){wallRender();socBtnWall();wallLoad().then(function(){if(view==='wall'){wallRender();socBtnWall()}});if(cLoad())cReq('POST','rpc/is_admin',{},null,true).then(function(a){WALL.adm=a===true;if(!WALL.adm)return;return cReq('POST','rpc/admin_pending',{},null,true).then(function(r){WALL.pend=r||[];if(view==='wall')wallRender()})}).catch(function(){})}
 function wallRender(){
   var v=$('#v-wall');if(!v)return;
@@ -2764,7 +2765,7 @@ function wallRender(){
   if(WALL.mine.length)h+='<div class="card stack"><h2>آرائي</h2>'+WALL.mine.map(function(p){return '<div class="row" style="justify-content:space-between;gap:8px"><span class="small" style="flex:1;min-width:0;overflow-wrap:anywhere">'+esc(p.body)+(p.reply?'<br><b>رد مالك التطبيق:</b> '+esc(p.reply):'')+'</span><span class="chip" style="min-height:26px;cursor:default">'+(p.status==='approved'?'منشور':p.status==='pending'?'قيد المراجعة':'مخفي')+'</span></div>'}).join('')+'</div>';
   if(WALL.adm&&WALL.pend&&WALL.pend.length)h+='<div class="card stack"><h2>بانتظار المراجعة ('+WALL.pend.length+')</h2>'+WALL.pend.map(function(p){return '<div class="stack" style="gap:6px;padding:8px 0;border-bottom:1px solid var(--line)"><div class="small muted">'+esc(p.nick||'طالب')+' · '+esc(catName(p.cat))+(p.reports>0?' · '+p.reports+' بلاغ':'')+'</div><p style="margin:0">'+esc(p.body)+'</p><div class="row"><button class="btn sm primary" data-a="wadm" data-v="'+p.id+'|approved">انشر</button><button class="btn sm" data-a="wadm" data-v="'+p.id+'|rejected">ارفض</button></div></div>'}).join('')+'</div>';
   if(WALL.err)h+='<p class="small">'+esc(WALL.err)+'</p>';
-  v.innerHTML='<button class="card libhero" data-a="nav" data-v="top" style="margin-bottom:12px"><span class="grow"><b>أوائل الطلاب</b><span class="small muted" style="display:block">نقاطك على المهمات وترتيب الأوائل</span></span></button>'+h;
+  v.innerHTML=socRowWall()+h;
 }
 function wallPost(){
   var t=$('#wTxt').value.trim(),err=$('#wErr'),me=cLoad()&&cLoad().uid;err.textContent='';

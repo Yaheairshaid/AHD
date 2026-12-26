@@ -970,7 +970,7 @@ function syncDraw(){var el=$('#sSync');if(el&&view==='set')el.innerHTML=syncCard
 function bugInfo(){return 'الجهاز: '+navigator.userAgent+'\nشاشة: '+innerWidth+'x'+innerHeight+' | تطبيق مثبّت: '+((matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'نعم':'لا')+' | إنترنت: '+(navigator.onLine?'نعم':'لا')+'\nآخر حفظ سحابي: '+ago(cloud.lastOk)+' | فشل متتالي: '+(cloud.fail||0)+'\nآخر خطأ: '+(LASTERR||'-')+'\nالصفحة: '+view}
 function cFlush(){clearTimeout(cloud.pushT);return cPush().catch(function(){})}
 var PRES_ON=false;
-function cPresence(){var s=cLoad();if(!s||!s.uid||!S)return;var t=T(),on=!!(FR.on||t.running);
+function cPresence(){var s=cLoad();if(!s||!s.uid||!S||s.key!==CUR)return;var t=T(),on=!!(FR.on||t.running);
   /* الجهاز اللي ما عنده مؤقت شغّال ما يكتب (عشان ما يمسح حالة جهاز ثاني شغّال)؛ بس يكتب مرة وحدة لما يوقف هو */
   if(!on&&!PRES_ON)return;PRES_ON=on;
   var nm='';try{nm=S.hideStudy?'':String((S.user&&S.user.name)||'').trim().split(/\s+/)[0]}catch(e){}

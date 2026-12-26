@@ -319,6 +319,7 @@ textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:
 .chm{background:var(--surface2);border-radius:14px;padding:8px 12px;max-width:92%;align-self:flex-start}.chm.me{align-self:flex-end;background:color-mix(in srgb,var(--primary) 22%,var(--surface2))}.chm.hid{opacity:.45}
 /* فتح شاشة (محادثة/أصدقاء): تختفي قائمة الشريط، والمحادثة تملى الشاشة وخانة الكتابة تحت */
 body.sheet-open nav.tabs{display:none}
+body.kb-open nav.tabs{display:none}
 #socSheet.chat>div{height:100dvh;max-height:100dvh;border-radius:0!important}
 #socSheet.chat #socThr{flex:1;max-height:none;min-height:0}
 /* شكل واتساب: فقاعات بذيل، وقت صغير، ألوان مرتبة */
@@ -1133,6 +1134,7 @@ function socProf(uid){cReq('POST','rpc/soc_profile',{p_uid:uid},null,true).then(
 }).catch(function(){toast('تعذّر فتح الملف')})}
 function socReqGo(uid){cReq('POST','rpc/soc_request',{p_to:uid},null,true).then(function(){toast('أُرسل طلب الصداقة');socClose()}).catch(function(){toast('تعذّر إرسال الطلب')})}
 function socGenWarn(uid){socSheet('تنبيه قبل الطلب','<p class="small" style="margin:0;line-height:1.9">يرجى: ما تبعث طلب صداقة لبنت. إذا كان في شي مش مناسب، بلّغ عنه مباشرة.</p><button class="btn primary" data-a="socreq2" data-v="'+uid+'">فهمت، أكمل</button>')}
+document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.matches&&t.matches('input[type=text],input:not([type]),textarea,input[type=search]')){document.body.classList.add('kb-open')}});document.addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea')))document.body.classList.remove('kb-open')},150)});
 function socChatInit(){var sd=document.getElementById('socSheet');if(sd)sd.classList.add('chat');var th=document.getElementById('socThr'),mi=document.getElementById('socMsg');if(th)th.scrollTop=th.scrollHeight;if(mi){mi.focus();mi.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var b=document.querySelector('[data-a="socsend"]');if(b&&mi.value.trim())b.click()}}}}
 function socChat(uid){cReq('POST','rpc/soc_thread',{p_with:uid},null,true).then(function(rows){var me=cLoad()&&cLoad().uid;var h=(rows||[]).map(function(m){var mine=m.from_id===me;return '<div class="row" style="justify-content:'+(mine?'flex-end':'flex-start')+';gap:6px"><span class="card flat small" style="max-width:80%;white-space:pre-wrap;padding:8px 10px">'+esc(m.body)+'</span>'+(mine?'':'<button class="btn sm" data-a="socrepm" data-v="'+uid+'|'+m.id+'" aria-label="إبلاغ عن الرسالة">⚑</button>')+'</div>'}).join('')||'<div class="small muted">ابدأ المحادثة.</div>';
   socSheet('محادثة خاصة','<div id="socThr" class="stack" style="gap:6px;max-height:50vh;overflow:auto">'+h+'</div><div class="row" style="gap:6px"><input id="socMsg" maxlength="500" placeholder="اكتب رسالة" style="flex:1"><button class="btn primary" data-a="socsend" data-v="'+uid+'">إرسال</button></div>');socChatInit();

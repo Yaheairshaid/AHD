@@ -1312,9 +1312,11 @@ var STD={d:null,t:0};
 function studyTodayDraw(){var el=$('#studyToday');if(!el)return;var d=STD.d;if(!d){el.innerHTML='';return}var hrs=Math.round((d.minutes||0)/6)/10;
  el.innerHTML='<div class="card stack" style="gap:6px;background:linear-gradient(135deg,rgba(46,158,91,.18),rgba(46,158,91,.05))"><div class="small muted">أصحابك اليوم بيذاكروا معك 💪</div><div class="row wrapc" style="gap:14px;justify-content:space-between"><div style="text-align:center;flex:1"><div class="num" style="font-size:1.6rem;font-weight:800">'+(d.people||0)+'</div><div class="small muted">طالب ذاكروا اليوم</div></div><div style="text-align:center;flex:1"><div class="num" style="font-size:1.6rem;font-weight:800">'+hrs+'</div><div class="small muted">ساعة مذاكرة مجتمعة</div></div>'+(d.now>0?'<div style="text-align:center;flex:1"><div class="num" style="font-size:1.6rem;font-weight:800;color:#2e9e5b">'+d.now+'</div><div class="small muted">بيذاكروا هلأ</div></div>':'')+'</div></div>'}
 function studyTodayLoad(){studyTodayDraw();if(!cLoad()||!CUR)return;if(Date.now()-STD.t<60000)return;STD.t=Date.now();cReq('POST','rpc/study_today',{},null,true).then(function(r){STD.d=r;studyTodayDraw()}).catch(function(){STD.t=0})}
+function fitSel(id){try{var s=document.getElementById(id);if(!s)return;var o=s.options[s.selectedIndex],txt=o?o.text:'';var cs=getComputedStyle(s),ctx=fitSel.c||(fitSel.c=document.createElement('canvas').getContext('2d')),fs=16;var room=s.clientWidth-42;if(room<40)return;var fam=cs.fontFamily,w;for(;fs>=11;fs--){ctx.font='700 '+fs+'px '+fam;w=ctx.measureText(txt).width;if(w<=room)break}s.style.fontSize=fs+'px'}catch(e){}}
 function renderTimer(){
   var t=T();liveDraw();liveLoad();studyTodayLoad();
   $('#tSubject').innerHTML=S.subjects.map(function(s){return '<option'+(s===t.subject?' selected':'')+'>'+esc(s)+'</option>'}).join('')||'<option value="">عام</option>';
+  fitSel('tSubject');
   if(!t.subject||S.subjects.indexOf(t.subject)<0)t.subject=S.subjects[0]||'';
   $('#pF').value=S.pset.focus;$('#pS').value=S.pset.short;$('#pL').value=S.pset.long;if($('#alSound')){$('#alSound').value=(S.alarm||{}).s||'bell';$('#alDur').value=(S.alarm||{}).d||20}
   updateTimer();
@@ -3696,7 +3698,7 @@ $('#blockForm').addEventListener('submit',function(e){e.preventDefault();var f=$
   if(toMin(t)<=toMin(f)){toast('وقت النهاية لازم يكون بعد البداية');return}
   (S.sched[selDay]||(S.sched[selDay]=[])).push({id:uid(),from:f,to:t,subject:$('#bSub').value});save();renderSched()});
 $('#subForm').addEventListener('submit',function(e){e.preventDefault();var x=$('#sNew').value.trim();if(x&&S.subjects.indexOf(x)<0){S.subjects.push(x);$('#sNew').value='';save();renderSet()}});
-$('#tSubject').addEventListener('change',function(){T().subject=this.value;save()});
+$('#tSubject').addEventListener('change',function(){T().subject=this.value;save();fitSel('tSubject')});
 if($('#alSound'))$('#alSound').addEventListener('change',function(){S.alarm={s:$('#alSound').value,d:(S.alarm||{}).d||20};save();try{unlockAudio();if(actx){if(actx.state==='suspended')actx.resume();ringStop();almPattern(S.alarm.s)}}catch(e){}});if($('#alDur'))$('#alDur').addEventListener('change',function(){var v=Math.max(5,Math.min(120,+$('#alDur').value||20));$('#alDur').value=v;S.alarm={s:(S.alarm||{}).s||'bell',d:v};save()});
 [['#pF','focus',120],['#pS','short',60],['#pL','long',90]].forEach(function(p){$(p[0]).addEventListener('change',function(){var v=Math.max(1,Math.min(p[2],parseInt(this.value,10)||1));S.pset[p[1]]=v;this.value=v;save();updateTimer()})});
 $('#sName').addEventListener('change',function(){var v=this.value.trim();if(v){S.user.name=v;save()}});

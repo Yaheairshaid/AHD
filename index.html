@@ -903,7 +903,8 @@ function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function getAcc(){try{return JSON.parse(lsGet(AK))||{}}catch(e){return {}}}
 function setAcc(a){return lsSet(AK,JSON.stringify(a))}
 function normNick(n){return String(n).trim().replace(/\s+/g,' ').toLowerCase()}
-function loadUser(k){try{var r=lsGet(DK+k);if(r){var o=JSON.parse(r),d=defaults();for(var x in o)d[x]=o[x];if(!d.fxv){d.fxv=1;d.fxLink=false}if(!d.pledge||!d.pledge.items)d.pledge=defaults().pledge;if(!d.exams)d.exams={};if(!Array.isArray(d.lib))d.lib=[];return d}}catch(e){}return defaults()}
+function specFixStr(t){return String(t).split('ميكاترونيكس السيارات').join('أوتو ميكاترونكس').split('أوتوميكاترونكس').join('أوتو ميكاترونكس')}
+function loadUser(k){try{var r=lsGet(DK+k);if(r){var o=JSON.parse(specFixStr(r)),d=defaults();for(var x in o)d[x]=o[x];if(!d.fxv){d.fxv=1;d.fxLink=false}if(!d.pledge||!d.pledge.items)d.pledge=defaults().pledge;if(!d.exams)d.exams={};if(!Array.isArray(d.lib))d.lib=[];return d}}catch(e){}return defaults()}
 /* رقم نسخة المؤقت: كل تغيير بالمؤقت بيزيد الرقم، وأعلى رقم بيغلب عند المزامنة */
 var TJ='';function timerRev(){var t=S&&S.timer;if(!t)return;var j=JSON.stringify(Object.assign({},t,{rev:0}));if(j!==TJ){TJ=j;t.rev=(t.rev||0)+1}}
 function save(){if(CUR){timerRev();S._ts=Date.now();lsSet(DK+CUR,JSON.stringify(S));cSched();if(typeof petDraw==='function')petDraw();if(typeof pushState2==='function')pushState2()}}
@@ -953,7 +954,7 @@ function cMerge(base,remote){
   out.unlocked=Object.assign({},oth.unlocked||{},out.unlocked||{});
   return out;
 }
-function cEnter(k,d){setTimeout(dmCheck,5000);CUR=k;S=d;cloud.lastSent='';save();lsSet(SK,k);$('#aPass').value='';$('#aNewPass').value='';$('#aNewBox').hidden=true;$('#aGo').disabled=false;boot();cFlush();cPresence();setTimeout(remindTick,9000)}
+function cEnter(k,d){setTimeout(dmCheck,5000);CUR=k;try{d=JSON.parse(specFixStr(JSON.stringify(d)))}catch(e){};S=d;cloud.lastSent='';save();lsSet(SK,k);$('#aPass').value='';$('#aNewPass').value='';$('#aNewBox').hidden=true;$('#aGo').disabled=false;boot();cFlush();cPresence();setTimeout(remindTick,9000)}
 function cSched(){var s=cLoad();if(!s||!CUR||s.key!==CUR)return;clearTimeout(cloud.pushT);cloud.pushT=setTimeout(function(){cPush().catch(function(){})},4000)}
 function cPush(){var s=cLoad();cloud.pushT=null;if(!s||!CUR||s.key!==CUR)return Promise.resolve();
   /* قبل ما نكتب فوق السحابة: نسحب النسخة الموجودة وندمجها (أعلى رقم لكل يوم)، عشان جهاز قديم ما يمسح دقايق غيره */

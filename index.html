@@ -3741,6 +3741,10 @@ if('serviceWorker' in navigator){
   UPD.had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',function(){if(!UPD.had){UPD.had=true;return}UPD.pending=true;updBanner()});
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(reg){setInterval(function(){reg.update().catch(function(){})},1800000);document.addEventListener('visibilitychange',function(){if(!document.hidden){reg.update().catch(function(){});if(UPD.pending&&updSafe())location.reload()}})}).catch(function(){})})}
+
+(function(){var ids=['tSubject','lSub','kSub','bSub','mqSub','mqBr'],tm=0;function all(){ids.forEach(function(i){if(document.getElementById(i))fitSel(i)})}
+document.addEventListener('change',function(e){if(e.target&&e.target.tagName==='SELECT')fitSel(e.target.id)});
+try{new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(all,60)}).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
 </script>
 </body>
 </html>

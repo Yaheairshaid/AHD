@@ -40,15 +40,7 @@
 #dmList,#chList{height:calc(var(--app-h,100dvh) - 250px);min-height:240px;max-height:none!important;padding-bottom:8px}
 .mact{min-height:0;padding:3px 9px;font-size:12px;line-height:1.4;opacity:.9;border-radius:14px}
 
-/* الدردشة بملء الشاشة مثل واتساب */
-:has(> .card > #chList),:has(> .card > #dmList){position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;height:var(--app-h,100dvh);padding:8px 10px 0;margin:0;box-sizing:border-box;overflow:hidden;background:var(--bg,#16181f)}
-:has(> .card > #chList) > *:not(.card),:has(> .card > #dmList) > *:not(.card){flex-shrink:0}
-:has(> .card > #chList) > .card,:has(> .card > #dmList) > .card{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:0;margin:0;padding:0;width:100%;max-width:none;border-radius:0;box-shadow:none;background:transparent;border:0}
-:has(> .card > #chList) > .card > *:not(#chList):not(#dmList),:has(> .card > #dmList) > .card > *:not(#chList):not(#dmList){flex-shrink:0}
-:has(> .card > #chList) > .card > p,:has(> .card > #dmList) > .card > p{display:none}
-#chList,#dmList{flex:1 1 auto;min-height:0;height:auto!important;max-height:none!important;padding:6px 2px}
-#dmAtt:empty,#chAtt:empty,#qbarC:empty,#qbarD:empty{display:none}
-.cmp{flex-shrink:0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#dmList,#chList{height:calc(var(--app-h,100dvh) - 250px);min-height:240px;max-height:none!important;padding-bottom:8px}
 </style>
 <title>عهد التوجيهي</title>
 <meta name="description" content="عهد التوجيهي: مؤقّت دراسة، مهام وملاحظات، مكتبة مصادر، ترتيب الطلاب وإنجازات، ورفيق يشجعك. مجاني لطلاب التوجيهي.">

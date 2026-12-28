@@ -37,7 +37,7 @@
 .cmp-b{background:#0003;color:inherit;font-size:22px}
 .cmp-s{background:var(--primary,#2e8b6e);color:#fff}
 #dmTray[hidden],#chTray[hidden]{display:none!important}
-#dmList,#chList{height:calc(100dvh - 250px);min-height:240px;max-height:none!important;padding-bottom:8px}
+#dmList,#chList{height:calc(var(--app-h,100dvh) - 250px);min-height:240px;max-height:none!important;padding-bottom:8px}
 </style>
 <title>عهد التوجيهي</title>
 <meta name="description" content="عهد التوجيهي: مؤقّت دراسة، مهام وملاحظات، مكتبة مصادر، ترتيب الطلاب وإنجازات، ورفيق يشجعك. مجاني لطلاب التوجيهي.">
@@ -3762,6 +3762,9 @@ document.addEventListener('keydown',function(e){var t=e.target;if(!t||!t.classLi
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('cmp-in'))return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,130)+'px'});
 document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.querySelector)return;var ta=f.querySelector('.cmp-in');if(ta)setTimeout(function(){ta.style.height='auto'},350)},true);
 })();
+
+(function(){function setH(){try{var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px')}catch(e){}}
+if(window.visualViewport){window.visualViewport.addEventListener('resize',setH);window.visualViewport.addEventListener('scroll',setH)}window.addEventListener('resize',setH);setH()})();
 </script>
 </body>
 </html>

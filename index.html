@@ -38,6 +38,7 @@
 .cmp-s{background:var(--primary,#2e8b6e);color:#fff}
 #dmTray[hidden],#chTray[hidden]{display:none!important}
 #dmList,#chList{height:calc(var(--app-h,100dvh) - 250px);min-height:240px;max-height:none!important;padding-bottom:8px}
+.mact{min-height:0;padding:3px 9px;font-size:12px;line-height:1.4;opacity:.9;border-radius:14px}
 </style>
 <title>عهد التوجيهي</title>
 <meta name="description" content="عهد التوجيهي: مؤقّت دراسة، مهام وملاحظات، مكتبة مصادر، ترتيب الطلاب وإنجازات، ورفيق يشجعك. مجاني لطلاب التوجيهي.">
@@ -1628,7 +1629,7 @@ function perkLoad(){if(!cLoad())return;cReq('GET','perks?select=title,body',null
 function rqWho(k,w){if(k==='d'){if(w==='أنت'||w==='الطالب')return DM.uid?'الطالب':'أنت'}return w}
 function msgExtra(k,m){var rx=(RX[k]||{})[m.id]||{},mine=rx.m||[],cnt=rx.c||{};
  var q=m.rt?'<div class="small" style="border-inline-start:3px solid var(--primary);padding:4px 8px;margin:4px 0;opacity:.9;border-radius:6px;background:#0001"><b>'+esc(rqWho(k,m.rt.who||''))+'</b>: '+esc(String(m.rt.body||'').slice(0,140))+'</div>':'';
- var r='<div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">'+RXE.filter(function(e){return cnt[e]>0}).map(function(e){var n=cnt[e],on=mine.indexOf(e)>=0;return '<button class="btn sm" data-a="rx" data-v="'+k+'|'+m.id+'|'+e+'" aria-pressed="'+on+'" aria-label="تفاعل '+e+'" style="padding:2px 8px;'+(on?'border-color:var(--primary);':'')+'">'+e+' '+n+'</button>'}).join('')+'<button class="btn sm" data-a="rxp" data-v="'+k+'|'+m.id+'" aria-label="أضف تفاعل">😊+</button><button class="btn sm" data-a="qr" data-v="'+k+'|'+m.id+'">رد</button></div>';
+ var r='<div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">'+RXE.filter(function(e){return cnt[e]>0}).map(function(e){var n=cnt[e],on=mine.indexOf(e)>=0;return '<button class="btn sm mact" data-a="rx" data-v="'+k+'|'+m.id+'|'+e+'" aria-pressed="'+on+'" aria-label="تفاعل '+e+'" style="padding:2px 8px;'+(on?'border-color:var(--primary);':'')+'">'+e+' '+n+'</button>'}).join('')+'<button class="btn sm mact" data-a="rxp" data-v="'+k+'|'+m.id+'" aria-label="أضف تفاعل">😊+</button><button class="btn sm mact" data-a="qr" data-v="'+k+'|'+m.id+'">رد</button></div>';
  return {q:q,r:r}}
 function qbar(k){var el=$(k==='c'?'#qbarC':'#qbarD');if(!el)return;var q=RPL[k];el.innerHTML=q?'<div class="small" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-inline-start:3px solid var(--primary);background:#0001;border-radius:8px"><span>ردّ على '+esc(rqWho(k,q.who))+': '+esc(q.body.slice(0,60))+'</span><button class="btn sm" data-a="qrx" data-v="'+k+'" aria-label="إلغاء الرد">×</button></div>':''}
 var CH={rows:null,tm:null,busy:false};

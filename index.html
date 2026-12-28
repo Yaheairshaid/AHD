@@ -44,7 +44,6 @@
 
 /* الكتابة تلزق فوق الكيبورد مباشرة */
 :root{--navh:84px}
-body.kb-open{--navh:0px}
 form.cmp{position:fixed;left:0;right:0;bottom:calc(var(--kb,0px) + var(--navh));z-index:60;margin:0;padding:8px 12px;background:var(--bg,#161a22);box-sizing:border-box}
 #chList,#dmList{height:auto!important;flex:none!important;max-height:calc(100dvh - 210px)!important;padding-bottom:120px!important}
 </style>
@@ -3775,7 +3774,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(!f||!f.querySel
 (function(){function setH(){try{var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--app-h',h+'px')}catch(e){}}
 if(window.visualViewport){window.visualViewport.addEventListener('resize',setH);window.visualViewport.addEventListener('scroll',setH)}window.addEventListener('resize',setH);setH()})();
 
-(function(){function kb(){try{var vv=window.visualViewport;var h=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty('--kb',h+'px')}catch(e){}}
+(function(){function kb(){try{var vv=window.visualViewport;var h=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty('--kb',h+'px');var n=document.querySelector('nav.tabs');var nh=n&&getComputedStyle(n).display!=='none'?n.offsetHeight:0;document.documentElement.style.setProperty('--navh',nh+'px')}catch(e){}}
 if(window.visualViewport){window.visualViewport.addEventListener('resize',kb);window.visualViewport.addEventListener('scroll',kb)}
 window.addEventListener('resize',kb);document.addEventListener('focusin',kb);document.addEventListener('focusout',function(){setTimeout(kb,300)});kb()})();
 </script>

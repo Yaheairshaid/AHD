@@ -181,7 +181,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--
 .phases span{padding:6px 14px;border-radius:999px;font-size:.82rem;color:var(--muted);transition:background .3s,color .3s}
 .tm[data-phase=focus] .phases [data-p=focus],.tm[data-phase=short] .phases [data-p=short],.tm[data-phase=long] .phases [data-p=long]{background:var(--surface);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .tm[data-mode=free] .phases,.tm[data-mode=free] .dots,.tm[data-mode=free] .presets,.tm[data-mode=free] #tSkip{display:none}
-.tmstage{position:relative;display:flex;align-items:center;gap:12px;direction:ltr}
+.tmstage{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr}
 .tmskins{display:flex;flex-direction:column;gap:8px}
 .tsk{width:46px;height:46px;border-radius:14px;border:2px solid var(--surface2);background:var(--surface);font-size:1.3rem;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
 .tsk[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
@@ -580,7 +580,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
       </div>
       <div class="card tmcard">
         <div class="phases" id="tPhases" aria-hidden="true"><span data-p="focus">تركيز</span><span data-p="short">راحة قصيرة</span><span data-p="long">راحة طويلة</span></div>
-        <div class="tmstage"><div class="tmskins" id="tSkins" role="group" aria-label="شكل المؤقت"></div><div class="ring tmring" id="tRing">
+        <div class="tmstage"><div class="ring tmring" id="tRing">
           <svg width="250" height="250" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="tArc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100" style="stroke-linecap:butt"/></svg>
           <div class="mid"><div class="big num" id="tTime" dir="ltr">25:00</div><div class="label" id="tSub"></div></div>
         </div></div>
@@ -1334,7 +1334,7 @@ var PRESETS=[[25,5,15,'كلاسيكي'],[50,10,20,'تركيز عميق'],[15,3,1
 var PL_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',PL_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 var TTL='عهد التوجيهي';
 function tPresetsHtml(){var p=S.pset;return PRESETS.map(function(x){return '<button class="chip" data-a="tpreset" data-v="'+x[0]+','+x[1]+','+x[2]+'" aria-pressed="'+(p.focus===x[0]&&p.short===x[1]&&p.long===x[2])+'">'+x[0]+' / '+x[1]+' · '+x[3]+'</button>'}).join('')}
-var TSKINS=[['ring','كلاسيكي','⭕']];
+var TSKINS=[];
 function tmSkinBuild(){var box=$('#tSkins');if(!box)return;if(!box.children.length)box.innerHTML=TSKINS.map(function(k){return '<button class="tsk" type="button" data-a="tskin" data-v="'+k[0]+'" aria-label="شكل '+k[1]+'" aria-pressed="false">'+k[2]+'</button>'}).join('');if(!SOCME&&cLoad())socMeLoad().then(function(){tmSkinSync()}).catch(function(){})}
 var TMFX={base:0,last:0,n:0,lay:null};
 var TMFX_MAX=180,TMFX_EMO={};

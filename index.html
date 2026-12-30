@@ -737,7 +737,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <style>#gramOv{position:fixed;inset:0;z-index:95;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 40px}#gramOv[hidden]{display:none}#gramOv .units{display:flex;flex-direction:column;gap:8px;margin:12px 0}</style>
-<div id="gramOv" hidden><div style="display:flex;justify-content:flex-start;margin-bottom:8px"><button class="btn sm" id="gramX">✕ إغلاق</button></div><section id="view"></section><button id="home" hidden></button></div>
+<div id="gramOv" hidden><div style="display:flex;justify-content:flex-start;margin-bottom:8px"><button class="btn sm" id="gramX">✕ إغلاق</button></div><iframe id="gramFr" title="القواعد" style="display:block;border:0;width:100%;height:calc(100vh - 80px);height:calc(100dvh - 80px);border-radius:12px"></iframe></div>
 </div>
 
 <script>
@@ -3342,11 +3342,7 @@ function homeExtra(){
 }
 
 /* --- actions & forms --- */
-function gramOpen(){var o=document.getElementById('gramOv');if(!o)return;o.hidden=false;var x=document.getElementById('gramX');if(x)x.onclick=function(){o.hidden=true};
- if(GRAM_LD){document.getElementById('home').click();return}GRAM_LD=true;window.BANK=window.BANK||{};
- window.__gramH={$:function(id){return document.getElementById(id)},home:function(){var v=document.getElementById('view');v.innerHTML='<h2>📖 القراءة والقواعد</h2><div class="units"></div>';var u=v.querySelector('.units');for(var i=0;i<4;i++){var b=document.createElement('button');b.className='btn';b.textContent='الوحدة '+(i+1);b.onclick=function(){};u.appendChild(b)}},btn:function(p,t,f,c){var b=document.createElement('button');b.className='btn '+(c||'');b.innerHTML=t;b.onclick=f;p.appendChild(b);return b},mix:function(a){a=(a||[]).slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a},beep:function(){},party:function(){},bdi:function(t){return '<bdi>'+t+'</bdi>'},W:[],BANK:window.BANK};
- var sc=document.createElement('script');sc.src='owner-grammar.js?v=1';document.head.appendChild(sc)}
-var GRAM_LD=false;
+function gramOpen(){var o=document.getElementById('gramOv');if(!o)return;o.hidden=false;var x=document.getElementById('gramX');if(x)x.onclick=function(){o.hidden=true};var f=document.getElementById('gramFr');if(f&&!f.getAttribute('src'))f.src='owner-grammar-7k3q9.html'}
 var ACT={
  plTasks:function(d){var x=buildPlan(14).filter(function(y){return y.d===d})[0];var items=planItems(d);var n=0;items.forEach(function(it){S.tasks.push({id:uid(),text:'مراجعة '+it.s+' ('+it.m+' دقيقة)',subject:it.s,done:false,ts:Date.now()});n++});save();toast('انضافت '+n+' مهام لليوم');render_plan()},
  plStart:function(sub){S.timer.subject=sub;save();go('timer');if(!T().running)setTimeout(function(){if(!T().running)tstart()},300)},

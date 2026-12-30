@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مغامرة أزمنة المضارع</title>
+<meta name="claude:search" content="لعبة عربية لتعلم أزمنة المضارع الأربعة في الإنجليزية لطلاب التوجيهي. أربع مراحل فيها شرح وخط زمني، وآلة لتركيب الجمل، وأسئلة اختيار من متعدد بأصوات ونقاط ونجوم، وتحدٍّ مختلط.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f1fb;--card:#fff;--ink:#231a4a;--main:#4b32a8;--on:#fff;--hi:#e0a100;--ok:#d5f2df;--no:#fde0e6;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141028;--card:#221b42;--ink:#efeaff;--main:#b3a0ff;--on:#1a1238;--hi:#ffc93c;--ok:#1d4d36;--no:#54222f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141028;--card:#221b42;--ink:#efeaff;--main:#b3a0ff;--on:#1a1238;--hi:#ffc93c;--ok:#1d4d36;--no:#54222f}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.7 'Baloo Bhaijaan 2',sans-serif}
+main{max-width:34rem;margin:auto;padding:1rem}
+header{background:var(--main);color:var(--on);border-radius:1.4rem;padding:1rem;text-align:center;border-bottom:.5rem solid var(--hi)}header small{display:block;direction:ltr;font-weight:600}
+details{border:2px solid var(--main);border-radius:.8rem;padding:.4rem .8rem;margin:.5rem 0}summary{cursor:pointer;font-weight:800}
+.node{border:2px solid var(--main);border-radius:.8rem;padding:.4rem;text-align:center;margin:.4rem 0}.branch{border-inline-start:4px solid var(--hi);padding-inline-start:.8rem}
+footer{direction:ltr;text-align:center;font-weight:800;padding:1rem}
+h1{font-size:2rem;margin:0}
+.units{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.units button{min-height:9rem;font-size:1.1rem;border-radius:1.4rem;border-bottom-width:.5rem}.units b{display:block;font-size:2.4rem}h2{font-size:1.2rem;margin:.2rem 0}
+button{font:600 1rem 'Baloo Bhaijaan 2',sans-serif;border:2px solid var(--main);background:var(--card);color:var(--ink);border-radius:.8rem;padding:.4rem .8rem;cursor:pointer}
+button[aria-pressed=true]{background:var(--main);color:var(--on)}
+section{background:var(--card);border-radius:1rem;padding:1rem;margin:.7rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.level{display:block;width:100%;text-align:start;margin:.6rem 0;font-size:1.15rem;border-inline-start-width:.8rem}
+.en{direction:ltr;unicode-bidi:isolate;display:block;text-align:left}
+.opt{display:block;width:100%;margin:.5rem 0;direction:ltr;text-align:left}
+.opt::before{content:"○ "}.opt.ok{background:var(--ok)}.opt.ok::before{content:"✔ "}.opt.no{background:var(--no)}.opt.no::before{content:"✘ "}
+#fb{border-radius:.8rem;padding:.6rem}
+#prog{height:.7rem;background:var(--bg);border-radius:1rem}#prog i{display:block;height:100%;background:var(--hi);border-radius:1rem;transition:width .3s}
+.line{display:flex;direction:ltr;justify-content:space-between;text-align:center;border-top:4px solid var(--main);margin:1rem 0 .5rem}
+.line span{flex:1;font-size:.9rem}.line .on{color:var(--hi);font-weight:800;font-size:1.3rem}
+#out{direction:ltr;font-size:1.3rem;font-weight:800;text-align:center;border:3px dashed var(--main);border-radius:1rem;padding:.6rem}
+.fall{position:fixed;top:0;font-size:1.5rem;pointer-events:none;animation:f 1.4s ease-in forwards}
+@keyframes f{to{transform:translateY(100vh) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>👑 عهد القواعد</h1><small>Ahed Grammar</small><small>Made by Eng.yahea _irshaid</small></header>
+<div class="row"><b id="total"></b><button id="snd"></button><button id="home">🏠 الوحدات</button></div>
+<div id="view"></div>
+<footer>✨ Made by Eng.yahea _irshaid ✨</footer>
+</main>
+<script>
+const T=[
+{n:'Present Simple',a:'المضارع البسيط',i:'🔁',when:'العادات والمتكرر والحقائق الثابتة',rule:['He/She/It + verb+s','I/We/You/They + verb','do/does + not + verb','Do/Does + subject + verb?'],ex:['Ali plays football on Fridays.','Water boils at 100°C.','Do you like tea?'],key:'always, usually, often, sometimes, never, every day, daily',line:[1,1,1],q:`
+My father ___ coffee every morning.|drinks|drink|is drinking|عادة متكررة، وMy father مفرد فنضيف s.
+They ___ TV on school days.|do not watch|does not watch|not watching|عادة منفية مع They، فنستخدم do not.
+___ your sister speak French?|Does|Do|Is|your sister مفرد، والفعل speak مجرد، فنسأل بـ Does.
+He does not ___ early on Fridays.|get up|gets up|getting up|بعد does not يأتي الفعل مجرداً.
+The sun ___ in the east.|rises|rise|is rising|حقيقة ثابتة، وThe sun مفرد.
+Omar ___ English every night.|studies|studys|study|عادة، وstudy تصبح studies.
+We ___ always busy on Mondays.|are|is|do|busy صفة، فنحتاج فعل be، ومع We نستخدم are.
+Where ___ your parents work?|do|does|are|your parents جمع، وwork فعل رئيسي.
+She ___ two brothers.|has|have|is having|have بمعنى الملكية تصبح has مع She.`},
+{n:'Present Continuous',a:'المضارع المستمر',i:'🏃',when:'حدث يجري الآن أو في هذه الفترة، وترتيبات قريبة',rule:['am/is/are + verb+ing','am/is/are + not + verb+ing','Am/Is/Are + subject + verb+ing?'],ex:['I am studying now.','She is not sleeping.','Are they playing?'],key:'now, right now, at the moment, Look!, Listen!, these days',line:[0,1,0],q:`
+Look! The baby ___.|is sleeping|sleeps|has slept|Look! تدل على حدث الآن، وThe baby مفرد.
+I ___ my homework at the moment.|am doing|do|have done|at the moment تعني الآن، ومع I نستخدم am.
+Listen! Someone ___ at the door.|is knocking|knocks|knock|Listen! تدل على حدث يجري الآن.
+They ___ TV right now.|are not watching|do not watch|is not watching|right now مع They: are not + ing.
+___ you listening to me now?|Are|Do|Have|السؤال فيه listening، فنبدأ بفعل be.
+He is ___ in the pool now.|swimming|swiming|swim|swim تضاعف الميم قبل ing.
+We ___ with our uncle these days.|are staying|stay|stays|وضع مؤقت في هذه الفترة.
+She ___ a letter now.|is writing|writes|is writeing|write نحذف منها e ثم نضيف ing.
+I ___ the answer now.|know|am knowing|knows|know فعل حالة لا يأتي عادة بصيغة ing.`},
+{n:'Present Perfect',a:'المضارع التام',i:'✅',when:'حدث انتهى وأثره أو علاقته بالحاضر مستمرة، وتجارب الحياة',rule:['have/has + V3','have/has + not + V3','Have/Has + subject + V3?'],ex:['I have finished my homework.','She has never visited Petra.','Have you eaten yet?'],key:'just, already, yet, ever, never, since, for, so far, recently',line:[1,1,0],q:`
+I ___ my homework, so I can play now.|have finished|finish|am finishing|انتهى الواجب ونتيجته ظاهرة الآن.
+She has just ___.|arrived|arrive|arriving|بعد has نستخدم التصريف الثالث V3.
+___ you ever visited Petra?|Have|Did|Are|ever وvisited (V3) تدلان على تجربة، ومع you نستخدم Have.
+He has not called me ___.|yet|already|ago|yet تأتي في آخر الجملة المنفية.
+We have lived here ___ 2015.|since|for|ago|2015 نقطة بداية، فنستخدم since.
+They have known him ___ three years.|for|since|from|three years مدة، فنستخدم for.
+Ali has ___ three emails so far.|written|wrote|writing|التصريف الثالث لـ write هو written.
+My mother ___ already cooked lunch.|has|have|is|My mother مفرد، فنستخدم has.
+I have never ___ such a big fish.|seen|saw|see|التصريف الثالث لـ see هو seen.`},
+{n:'Present Perfect Continuous',a:'المضارع التام المستمر',i:'⏳',when:'حدث بدأ في الماضي وما زال مستمراً أو توقف للتو، مع التركيز على المدة',rule:['have/has + been + verb+ing','have/has + not + been + verb+ing','Have/Has + subject + been + verb+ing?'],ex:['I have been studying for two hours.','It has been raining since morning.','How long have you been waiting?'],key:'for, since, all day, all morning, How long',line:[1,1,0],q:`
+I ___ for two hours, and I am still studying.|have been studying|study|am study|بدأ في الماضي وما زال مستمراً.
+It ___ since morning.|has been raining|is raining|rains|since مع حدث مستمر، وIt تأخذ has.
+How long ___ you been waiting?|have|are|do|قبل been نستخدم have مع you.
+She has ___ cooking all morning.|been|be|being|التركيب: has + been + ing.
+They have been ___ football since 4 o’clock.|playing|played|play|بعد been هنا يأتي الفعل مع ing.
+He is tired because he ___.|has been running|runs|have been running|نشاط توقف للتو وأثره ظاهر، وhe تأخذ has.
+We ___ been sleeping well recently.|have not|are not|do not|النفي: have not been + ing.
+___ your brother been working all day?|Has|Have|Is|your brother مفرد، فنبدأ بـ Has.
+Your eyes are red. ___ you been crying?|Have|Are|Did|أثر ظاهر لنشاط قريب: Have + you + been.`}];
+const $=id=>document.getElementById(id),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const bdi=s=>s.replace(/[A-Za-z][A-Za-z0-9 \/+’?!().]*/g,'<bdi>$&</bdi>');
+T.forEach(t=>t.q=t.q.trim().split('\n').map(l=>l.split('|')));
+const SQ=`
+I ___ this lesson now.|understand|am understanding|understands|understand فعل ثابت رغم وجود now.
+She ___ a new phone at the moment.|wants|is wanting|want|want فعل شعور ثابت، ومع She نضيف s.
+This bag ___ to me.|belongs|is belonging|belong|belong فعل ملكية ثابت.
+I can’t talk, I ___ lunch.|am having|have|has|have هنا بمعنى يتناول، فتقبل ing.
+I ___ him since 2020.|have known|have been knowing|am knowing|know ثابت، فنستخدم التام البسيط مع since.
+We ___ that you are right.|believe|are believing|believes|believe فعل تفكير ثابت.`.trim().split('\n').map(l=>l.split('|'));
+let best=[0,0,0,0,0,0],sound=true,ac;
+try{best=JSON.parse(localStorage.getItem('best'))||best}catch(e){}
+function beep(notes){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.11;o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function party(){for(let k=0;k<20;k++){const s=document.createElement('span');s.className='fall';s.textContent=['⭐','🎉','🟢','🔺'][k%4];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.append(s);setTimeout(()=>s.remove(),2000)}}
+function head(){$('total').textContent='🏅 '+best.reduce((a,b)=>a+b,0)+' نقطة';$('snd').textContent=sound?'🔊 الصوت':'🔇 صامت'}
+function btn(box,text,fn,cls){const b=document.createElement('button');b.innerHTML=text;b.className=cls||'';b.onclick=fn;box.append(b);return b}
+const stars=(p,n)=>'⭐'.repeat(p>=n*9?3:p>=n*7?2:p>=n*4?1:0);
+function home(){head();const v=$('view');v.innerHTML='<div class="units"></div>';
+['الأولى','الثانية','الثالثة','الرابعة'].forEach((n,k)=>btn(v.firstChild,`<b>${['📘','📗','📙','📕'][k]}</b>قواعد الوحدة ${n}`,k?()=>{v.innerHTML=`<section><h2>قواعد الوحدة ${n}</h2></section>`}:unit1))}
+function unit1(){head();const v=$('view');v.innerHTML='<h2>قواعد الوحدة الأولى: أزمنة المضارع</h2>';
+T.forEach((t,k)=>btn(v,`${t.i} <bdi>${t.n}</bdi><br>${t.a} ${stars(best[k],t.q.length)}`,()=>lesson(k),'level'));
+btn(v,'🏆 التحدي المختلط: ميّز بين الأزمنة '+stars(best[4],12),()=>play(4),'level');
+btn(v,'🛠️ آلة تركيب الجمل',make,'level');
+btn(v,'🧭 الخريطة المفاهيمية والدلائل',map,'level');
+btn(v,'💗 الأفعال الثابتة: الشعور والحواس',stative,'level')}
+const en=x=>`<span class="en">${x}</span>`;
+function map(){$('view').innerHTML='<section><div class="node"><b>أزمنة المضارع: ماذا تريد أن تقول؟</b></div><div class="branch">'+[['عادة أو حقيقة؟',0],['يحدث الآن أو مؤقت؟',1],['انتهى وله أثر الآن، أو تجربة، أو كم أنجزت؟',2],['مستمر منذ مدة، والتركيز على المدة؟',3]].map(([x,k])=>`<div class="node">${x}<br>⬇️<br><b><bdi>${T[k].n}</bdi></b>${en(T[k].rule[0])}</div>`).join('')+'</div></section><section><h2>🔎 الدلائل</h2>'+T.map(t=>`<details><summary><bdi>${t.n}</bdi></summary>${en(t.key)}</details>`).join('')+'<p>الدليل يساعدك، لكن المعنى هو الحكم. مثلاً <bdi>for</bdi> و<bdi>since</bdi> تأتيان مع التام ومع التام المستمر.</p><details><summary><bdi>for / since</bdi></summary>for للمدة، و since لنقطة البداية.'+en('for two days , since Monday')+'</details><details><summary>عدد أم مدة؟</summary>العدد مع التام، والمدة مع التام المستمر.'+en('I have written three pages.')+en('I have been writing for an hour.')+'</details></section>'}
+function stative(){$('view').innerHTML='<section><h2>💗 أفعال ثابتة (جامدة)</h2>تصف حالة وليست حركة، فلا تأتي عادة مع <bdi>ing</bdi>.'+[['❤️ الشعور','like, love, hate, want, need, prefer, hope'],['🧠 التفكير','know, believe, understand, remember, suppose, realise, recognise, agree, mean'],['👀 الحواس','see, hear, smell, taste'],['🎒 الملكية والحالة','have, own, belong, seem']].map(([a,b])=>`<details open><summary>${a}</summary>${en(b)}</details>`).join('')+'</section><section><h2>⚠️ انتبه: معنى يتغير</h2>'+en('I think it is true. (رأي)')+en('I am thinking about my exam. (تفكير الآن)')+en('I have a car. (ملكية)')+en('I am having lunch. (أتناول)')+en('This soup tastes good. (حالة)')+en('He is tasting the soup. (فعل)')+'</section>';
+btn($('view'),'اختبر نفسك ▶',()=>play(5))}
+function lesson(k){const t=T[k],v=$('view'),list=a=>a.map(x=>`<span class="en">${x}</span>`).join('');
+v.innerHTML=`<section><h2>${t.i} ${t.a}</h2>${bdi(t.when)}<div class="line">${['الماضي','الآن','المستقبل'].map((x,j)=>`<span class="${t.line[j]?'on':''}">${t.line[j]?'●<br>':''}${x}</span>`).join('')}</div><h2>القاعدة</h2>${list(t.rule)}<h2>أمثلة</h2>${list(t.ex)}<h2>الكلمات الدالة</h2>${list([t.key])}</section>`;
+btn(v,'ابدأ اللعب ▶',()=>play(k));window.scrollTo(0,0)}
+function play(k){
+const list=mix(k===5?SQ:k<4?T[k].q:T.flatMap(t=>mix(t.q).slice(0,3))),v=$('view');let i=0,pts=0,streak=0,right=0;
+function show(){const[q,a,b,c,why]=list[i];
+v.innerHTML=`<section><div id="prog"><i style="width:${i/list.length*100}%"></i></div><div>سؤال ${i+1} من ${list.length} | ⭐ ${pts} | 🔥 ${streak}</div><h2 class="en">${q}</h2><div id="opts"></div><div id="fb" aria-live="polite"></div></section>`;
+mix([a,b,c]).forEach(x=>{const e=btn($('opts'),x,()=>{
+const good=x===a;document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(o.textContent===a)o.classList.add('ok')});
+if(good){right++;streak++;pts+=10;beep([523,659,784]);if(streak%3===0)party()}else{streak=0;e.classList.add('no');beep([220,160])}
+const f=$('fb');f.style.background=good?'var(--ok)':'var(--no)';
+f.innerHTML=`<b>${good?'🎯 أحسنت!':'❌ ليست صحيحة'}</b><span class="en">${q.replace('___','<b><u>'+a+'</u></b>')}</span>السبب: ${bdi(why)}`;
+btn(v,i<list.length-1?'السؤال التالي':'النتيجة',()=>{++i<list.length?show():end()}).scrollIntoView({block:'nearest'})},'opt')})}
+function end(){best[k]=Math.max(best[k]||0,pts);try{localStorage.setItem('best',JSON.stringify(best))}catch(e){}
+head();v.innerHTML=`<section><h2>${stars(pts,list.length)} أجبت ${right} من ${list.length}</h2>نقاطك: ${pts}</section>`;beep([523,659,784,1047]);if(right*10>=list.length*7)party();
+btn(v,'العب مرة أخرى',()=>play(k))}
+show()}
+function make(){
+const v=$('view'),O=[['I','You','He','She','We','They'],['بسيط','مستمر','تام','تام مستمر'],['إثبات','نفي','سؤال'],['play','study','write']],S=['He','بسيط','إثبات','play'];
+const F={play:['plays','playing','played'],study:['studies','studying','studied'],write:['writes','writing','written']},obj={play:'football',study:'English',write:'a story'};
+v.innerHTML='<section><h2>اختر وشاهد الجملة تتغير</h2><div id="rows"></div><div id="out" aria-live="polite"></div></section>';
+function draw(){$('rows').innerHTML='';O.forEach((opts,r)=>{const d=document.createElement('div');d.className='row';$('rows').append(d);opts.forEach(o=>btn(d,o,()=>{S[r]=o;beep([440]);draw()}).setAttribute('aria-pressed',S[r]===o))});
+const[s,t,type,verb]=S,he=s==='He'||s==='She',[third,ing,v3]=F[verb];let aux,rest;
+if(t==='بسيط'){aux=he?'does':'do';rest=verb}
+else if(t==='مستمر'){aux=s==='I'?'am':he?'is':'are';rest=ing}
+else{aux=he?'has':'have';rest=t==='تام'?v3:'been '+ing}
+const sub=s==='I'?'I':s.toLowerCase(),end=rest+' '+obj[verb];
+$('out').textContent=type==='سؤال'?`${aux[0].toUpperCase()+aux.slice(1)} ${sub} ${end}?`:type==='نفي'?`${s} ${aux} not ${end}.`:t==='بسيط'?`${s} ${he?third:verb} ${obj[verb]}.`:`${s} ${aux} ${end}.`}
+draw()}
+const W=[`
+get used to|يعتاد على|v|New students soon ___ waking up early.
+confident|واثق|a|She practised a lot, so she feels ___ about speaking in public.
+creative|إبداعي / مبدع|a|He is very ___; he draws and designs beautiful things.
+excuse|عذر|n|“My dog ate my homework” is a silly ___.
+factor|عامل|n|Price is an important ___ when I choose a phone.
+field|حقل / مجال|n|She is an expert in the ___ of medicine.
+foundation course|دورة تأسيسية|n|Before starting the art degree, he took a one-year ___.
+like-minded|متشابه في التفكير والميول|a|I joined the club to meet ___ people who share my attitudes.
+on show|معروض|p|The students’ paintings are ___ in the hall for everyone to see.
+optional|اختياري|a|The trip is ___; you don’t have to go.
+participate in|يشارك في|v|All students can ___ the competition.
+potential|إمكانية|n|This young player has great ___ for the future.
+routine|روتين|n|Brushing my teeth is part of my daily ___.
+set|مجموعة|n|I bought a complete ___ of six cups.
+stuck|عالق|a|The car is ___ in the mud and cannot move.
+zone|منطقة|n|No cars are allowed in this ___ of the city.`,`
+aware of|مدرك / مطّلع|a|Are you ___ the dangers of smoking?
+convinced|مقتنع|a|After seeing the proof, I am ___ that it is true.
+disappointed|خائب الأمل|a|He was ___ when he got an unexpected low mark.
+fees|الرسوم|n|University ___ are paid every term.
+inevitable|حتمي / لا مفر منه|a|Getting older is ___; nobody can avoid it.
+nowadays|في الوقت الحاضر|d|___, most people have smartphones, unlike in the past.
+persevere|يثابر|v|If you ___ and don’t give up, you will succeed.
+patient|صبور|a|A good teacher is ___ and never minds waiting.
+impatient|غير صبور|a|He gets ___ when he has to wait in a queue.
+personal|شخصي|a|Don’t ask strangers ___ questions about their private life.
+point|هدف / فائدة|n|What is the ___ of studying if you never revise?
+priority|أولوية|n|My family is my first ___, before anything else.
+revise|يراجع|v|I must ___ my lessons before the exam.
+revision|مراجعة|n|I did a lot of ___ the night before the test.
+reward|يكافئ / جائزة|n|She got a ___ for returning the lost wallet.
+on the market|متوفر في الأسواق|p|This new phone is not ___ yet, so you can’t buy it.
+on demand|عند الطلب|p|You can watch films ___, whenever you want.
+high priority|أولوية عالية|n|Safety is given ___ in our school.`,`
+coincidence|مصادفة|n|We wore the same shirt by ___; we didn’t plan it.
+misunderstanding|سوء تفاهم|n|We argued because of a ___: he got the wrong idea.
+unintended|غير مقصود|a|I’m sorry, the insult was ___; I didn’t mean it.
+keep in touch|يبقى على اتصال|v|Let’s ___ by email after you travel.
+mention|يذكر|v|Please don’t ___ the party to him; it’s a secret.
+turn out|يتبيّن|v|The day may ___ to be sunny after all.
+put up|يستضيف / يأوي|v|Can you ___ my cousin for the night? He has nowhere to sleep.
+colleague|زميل|n|My father invited a ___ from his office.
+catch up (with)|يلتقي ويتبادل الأخبار|v|Let’s meet for coffee and ___ on each other’s news.
+straight|فوراً / مباشرة|d|After school I went ___ home without stopping.
+bald|أصلع|a|My grandfather is ___; he has no hair.
+pat|يربت|v|You can ___ the baby gently on the back.
+stranger|شخص غريب|n|Never open the door to a ___ you don’t know.
+error|خطأ|n|The computer showed an ___ message.
+run into|يقابل صدفة|v|I hope I don’t ___ my old teacher at the mall today.
+knowledge|معرفة|n|Reading increases your ___ of the world.
+reluctant|متردد|a|He was ___ to jump because he was not willing to get hurt.
+the latter|الأخير|p|I have tea and coffee; I prefer ___, meaning coffee.
+come across|يجد بالصدفة|v|You may ___ old photos while cleaning your room.
+unintended meanings|معانٍ غير مقصودة|n|Bad translation can give words ___.`,`
+shrink|يتقلص|v|Wool clothes may ___ and get smaller in hot water.
+addicted to|مدمن على|a|He can’t stop playing; he is ___ video games.
+potential|محتمل / ممكن|n|The company sees ___ for future growth in this idea.
+vary|يختلف|v|Prices ___ from one shop to another.
+justified|مبرر|a|Her anger was ___; she had a right to complain.
+panic|ذعر / رعب|v|Don’t ___; stay calm and think properly.
+fear|خوف / فزع|n|Many children have a ___ of the dark.
+capable|قادر على|a|She is ___ of solving very hard problems.
+motivated|متشجع|a|Good marks made him ___ to study harder.
+citizen|مواطن|n|Every ___ of a country has rights and duties.
+trend|اتجاه / توجه|n|Online shopping is a growing ___.
+network|شبكة|n|A ___ of roads connects all the towns.
+remote|بعيد / نائي|a|They live in a ___ village that is difficult to get to.
+hub|مركز|n|The city is the central ___ of trade in the region.
+restrictions|قيود|n|There are ___ that limit how fast you can drive.
+borders|حدود|n|The river forms one of the ___ between the two countries.
+questionnaire|استبيان|n|Please answer the questions in this ___.`].flatMap((t,u)=>t.trim().split('\n').map(l=>{const[w,ar,p,s]=l.split('|');return{w,ar,p,s,u}}));
+const NM=['الأولى','الثانية','الثالثة','الرابعة'],NEAR=['panic,fear','error,misunderstanding','unintended,unintended meanings','priority,high priority,point','confident,convinced','run into,come across','borders,restrictions','revise,revision','field,zone,hub'];
+const near=(a,b)=>a.w===b.w||a.ar===b.ar||NEAR.some(g=>{g=g.split(',');return g.includes(a.w)&&g.includes(b.w)});
+function words(units){head();const v=$('view'),sel=new Set(units);let type=2,num=10;
+function draw(){v.innerHTML='<section><h2>📚 كلمات: ضع دائرة</h2><b>اختر الوحدات</b><div class="row"></div><b>نوع الأسئلة</b><div class="row"></div><b>عدد الأسئلة</b><div class="row"></div></section>';const r=v.querySelectorAll('.row');
+const chip=(row,t,on,fn)=>btn(r[row],t,()=>{fn();draw()}).setAttribute('aria-pressed',on);
+NM.forEach((n,u)=>chip(0,n,sel.has(u),()=>sel.has(u)?sel.delete(u):sel.add(u)));
+['المعنى','توظيف الكلمة','متخربشة'].forEach((n,k)=>chip(1,n,type===k,()=>type=k));
+[10,20,0].forEach(n=>chip(2,n||'كل الكلمات',num===n,()=>num=n));
+if(sel.size)btn(v,'ابدأ ▶',()=>{let l=mix(W.filter(x=>sel.has(x.u)));quiz(num?l.slice(0,num):l,type,()=>words([...sel]))})}
+draw()}
+function quiz(list,type,again){const v=$('view');let i=0,right=0;
+function show(){const x=list[i],use=type===1||(type===2&&Math.random()<.5),key=use?'w':'ar';
+let pool=mix(W.filter(o=>!near(o,x)&&(!use||o.p===x.p)));if(pool.length<2)pool=mix(W.filter(o=>!near(o,x)));
+v.innerHTML=`<section><div id="prog"><i style="width:${i/list.length*100}%"></i></div><div>سؤال ${i+1} من ${list.length} | ✔ ${right}</div><div>${use?'ضع دائرة على الكلمة المناسبة:':'ضع دائرة على معنى الكلمة:'}</div><h2 class="en">${use?x.s:x.w}</h2><div id="opts"></div><div id="fb" aria-live="polite"></div></section>`;
+mix([x,pool[0],pool[1]]).forEach(o=>{const e=btn($('opts'),o[key],()=>{const good=o===x;$('opts').querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.textContent===x[key])b.classList.add('ok')});
+if(good){right++;beep([523,784])}else{e.classList.add('no');beep([220,160])}
+$('fb').style.background=good?'var(--ok)':'var(--no)';$('fb').innerHTML=`<b>${good?'🎯 أحسنت!':'❌ ليست صحيحة'}</b><span class="en">${x.w}</span>المعنى: ${x.ar}`+(use?en(x.s.replace('___','<u>'+x.w+'</u>')):'');
+btn(v,i<list.length-1?'السؤال التالي':'النتيجة',()=>{if(++i<list.length)return show();v.innerHTML=`<section><h2>🏁 أجبت ${right} من ${list.length}</h2></section>`;if(right*10>=list.length*7)party();btn(v,'تدريب جديد',again)})},'opt');e.dir='auto'})}
+show()}
+const grammar1=unit1;
+unit1=function(){grammar1();btn($('view'),'📚 كلمات الوحدة الأولى',()=>words([0]),'level')};
+home=function(){head();const v=$('view');v.innerHTML='<div class="units"></div>';
+NM.forEach((n,u)=>btn(v.firstChild,`<b>${['📘','📗','📙','📕'][u]}</b>الوحدة ${n}`,u?()=>{v.innerHTML=`<h2>الوحدة ${n}</h2><section>قواعد الوحدة ${n}: فارغة حالياً</section>`;btn(v,`📚 كلمات الوحدة ${n}`,()=>words([u]),'level')}:unit1));
+btn(v,'🔀 أسئلة متخربشة على عدة وحدات',()=>words([0,1,2,3]),'level')};
+$('home').onclick=home;$('snd').onclick=()=>{sound=!sound;head()};
+home();
+</script>
+<script src="units.js"></script>
+<script src="extra.js"></script>
+<script src="more.js"></script>
+<script src="v2.js"></script>
+<script src="reading.js"></script>
+</body>
+</html>

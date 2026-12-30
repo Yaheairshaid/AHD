@@ -1342,19 +1342,20 @@ var TSKINS=[['ring','كلاسيكي','⭕'],['rose','وردي','🌸'],['road','
 function tmSkinBuild(){var box=$('#tSkins');if(!box)return;if(!box.children.length)box.innerHTML=TSKINS.map(function(k){return '<button class="tsk" type="button" data-a="tskin" data-v="'+k[0]+'" aria-label="شكل '+k[1]+'" aria-pressed="false">'+k[2]+'</button>'}).join('');if(!SOCME&&cLoad())socMeLoad().then(function(){tmSkinSync()}).catch(function(){})}
 var TMFX={base:0,last:0,n:0,lay:null};
 var TMFX_MAX=180,TMFX_EMO={rose:'🌹',road:'🏎️'};
-function tmFxLoad(){try{var v=+localStorage.getItem('ahd-tmfx');TMFX.base=v>0?v:0}catch(e){}}
-function tmFxSave(){try{localStorage.setItem('ahd-tmfx',String(Math.round(TMFX.base)))}catch(e){}}
+function tmFxLoad(){TMFX.day=dk();try{var o=JSON.parse(localStorage.getItem('ahd-tmfx')||'null');TMFX.base=(o&&o.d===TMFX.day&&o.v>0)?o.v:0}catch(e){TMFX.base=0}}
+function tmFxSave(){try{localStorage.setItem('ahd-tmfx',JSON.stringify({d:TMFX.day,v:Math.round(TMFX.base)}))}catch(e){}}
 function tmFxReset(){TMFX.base=0;TMFX.last=0;TMFX.n=0;tmFxSave();tmFxDraw()}
 function tmFxTick(){var t=T(),el=elapsed(),study=(t.mode==='free'||t.phase==='focus');
+  if(TMFX.day!==dk()){TMFX.day=dk();TMFX.base=0;TMFX.last=0;tmFxSave()}
   if(el<TMFX.last-0.5){TMFX.base+=TMFX.last;TMFX.last=0;tmFxSave()}
   TMFX.last=study?el:0;
   var m=Math.min(TMFX_MAX,Math.floor((TMFX.base+TMFX.last)/60));
   TMFX.n=m;tmFxDraw();
 }
-function tmRects(v,vr){var out=[];v.querySelectorAll('button,input,select,textarea,label,#tRing').forEach(function(e){if(e.closest('#tmFx'))return;var r=e.getBoundingClientRect();if(r.width&&r.height)out.push([r.left-vr.left,r.top-vr.top,r.right-vr.left,r.bottom-vr.top])});return out}
+function tmRects(v,vr){var out=[];v.querySelectorAll('*').forEach(function(e){if(e.closest('#tmFx')||e.closest('svg')&&e.tagName.toLowerCase()!=='svg')return;var hit=/^(BUTTON|INPUT|SELECT|TEXTAREA|LABEL|SVG)$/.test(e.tagName)||e.id==='tRing'||Array.prototype.some.call(e.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim()});if(!hit)return;var r=e.getBoundingClientRect();if(r.width&&r.height)out.push([r.left-vr.left,r.top-vr.top,r.right-vr.left,r.bottom-vr.top])});return out}
 function tmLayout(W,H,cx,cy,R,rects){
-  var s=Math.max(18,Math.min(56,Math.sqrt(0.9*Math.max(1,W*H-Math.PI*R*R)/TMFX_MAX)));
-  var D=s*0.8,st=Math.max(8,D/2),mx=s*0.8,my=s*0.5,C=[],P=[],u=[];
+  var s=Math.max(16,Math.min(30,Math.sqrt(0.9*Math.max(1,W*H-Math.PI*R*R)/TMFX_MAX)));
+  var D=s*0.8,st=Math.max(8,D/2),mx=s*0.9,my=s*0.9,C=[],P=[],u=[];
   function blocked(x,y){for(var k=0;k<rects.length;k++){var q=rects[k];if(x>q[0]-mx&&x<q[2]+mx&&y>q[1]-my&&y<q[3]+my)return true}return false}
   for(var y=my;y<=H-my;y+=st)for(var x=mx;x<=W-mx;x+=st){if(blocked(x,y))continue;var d=Math.hypot(x-cx,y-cy);if(d>=R+s*0.5)C.push([x,y,d,Math.atan2(y-cy,x-cx)])}
   C.sort(function(a,b){return (a[2]-b[2])||(a[3]-b[3])});

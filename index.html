@@ -935,7 +935,7 @@ function dot(sub){return '<span class="dot" style="--h:'+hue(sub)+'"></span>'}
 function diffDays(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5)}
 function addDays(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return dk(d)}
 function avSvg(id,size,src){if(id==='photo'&&(src||S.photo))return '<img src="'+(src||S.photo)+'" width="'+size+'" height="'+size+'" alt="" style="width:'+size+'px;height:'+size+'px;border-radius:50%;object-fit:cover;display:block">';var a=AV.filter(function(x){return x.id===id})[0]||AV[0];return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ag-'+a.id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a.c1+'"/><stop offset="1" stop-color="'+a.c2+'"/></linearGradient></defs><circle cx="24" cy="24" r="24" fill="url(#ag-'+a.id+')"/>'+a.g.replace(/\{c\}/g,a.c2)+'</svg>'}
-function avGrid(sel,photo){var cam='<button type="button" class="btn primary" data-a="avphoto" style="grid-column:1/-1;width:100%;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> ارفع صورتك أنت</button>',mine=photo?'<button type="button" class="avopt" role="radio" aria-checked="'+(sel==='photo')+'" aria-label="صورتي" data-a="avpick" data-v="photo">'+avSvg('photo',54,photo)+'</button>':'';return cam+mine+AV.map(function(a){return '<button type="button" class="avopt" role="radio" aria-checked="'+(a.id===sel)+'" aria-label="أفتار '+a.id+'" data-a="avpick" data-v="'+a.id+'">'+avSvg(a.id,54)+'</button>'}).join('')+(photo?'<button type="button" class="btn sm" data-a="avrm" style="grid-column:1/-1">إزالة صورتي</button>':'')}
+function avGrid(sel,photo){var cam='<button type="button" class="btn primary" data-a="avphoto" style="grid-column:1/-1;width:100%;gap:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> ارفع صورتك أنت</button>',mine=photo?'<button type="button" class="avopt" role="radio" aria-checked="'+(sel==='photo')+'" aria-label="صورتي" data-a="avpick" data-v="photo">'+avSvg('photo',54,photo)+'</button>':'';return cam+mine+AV.filter(function(a,i){return window.AVALL||i<3||a.id===sel}).map(function(a){return '<button type="button" class="avopt" role="radio" aria-checked="'+(a.id===sel)+'" aria-label="أفتار '+a.id+'" data-a="avpick" data-v="'+a.id+'">'+avSvg(a.id,54)+'</button>'}).join('')+(!window.AVALL&&AV.length>3?'<button type="button" class="btn sm" data-a="avmore" style="grid-column:1/-1">عرض المزيد</button>':'')+(photo?'<button type="button" class="btn sm" data-a="avrm" style="grid-column:1/-1">إزالة صورتي</button>':'')}
 
 function defaults(){return {user:null,feats:{},featSet:false,lib:[],goalMin:180,examDate:'',exams:{},subjects:[],tasks:[],log:{},sched:{},unlocked:{},adhkar:{},pomos:0,doneCount:0,
   pset:{focus:25,short:5,long:15},theme:'',city:'القدس',method:'mwl',fajrAdj:0,avatar:'flag',skin:'fajr',tasbih:{cur:'سبحان الله',count:0,target:33,rounds:0,total:0,days:{}},
@@ -2559,7 +2559,7 @@ function fxP(k,init){
   return p;
 }
 function fxMake(k){
-  var div={rain:6500,stars:5000,snow:8000,fly:30000,leaves:50000,petals:50000,bubbles:45000,embers:16000,aurora:140000,meteor:1e9,fog:60000,dust:12000,waves:1e9,drizzle:5000,hail:9000,steam:30000}[k]||20000,n=Math.round(fx.w*fx.h/div);
+  var div={rain:6500,stars:5000,snow:20000,fly:30000,leaves:50000,petals:50000,bubbles:45000,embers:16000,aurora:140000,meteor:1e9,fog:60000,dust:12000,waves:1e9,drizzle:5000,hail:9000,steam:30000}[k]||20000,n=Math.round(fx.w*fx.h/div);
   n=Math.max(k==='aurora'?4:10,Math.min(n,k==='rain'?170:120));if(k==='meteor'||k==='waves')n=0;
   var a=[];for(var i=0;i<n;i++)a.push(fxP(k,true));return a;
 }
@@ -3738,6 +3738,7 @@ document.addEventListener('click',function(e){
   if(a==='nav'){if(v==='mem')memOpen=null;go(v)}
   else if(a==='theme'){S.theme=isDark()?'light':'dark';applyTheme();save()}
   else if(a==='avphoto'){avCtx=b.closest('#sAv')?'set':'auth';$('#avFile').value='';$('#avFile').click()}
+  else if(a==='avmore'){window.AVALL=true;if($('#avPick'))$('#avPick').innerHTML=avGrid(selAv,selPhoto);else if($('#sAv'))$('#sAv').innerHTML=avGrid(S.avatar,S.photo)}
   else if(a==='avrm'){if(b.closest('#sAv')){S.photo='';if(S.avatar==='photo')S.avatar='flag';save();setHdrAv();$('#sAv').innerHTML=avGrid(S.avatar,'')}else{selPhoto='';if(selAv==='photo')selAv='flag';$('#avPick').innerHTML=avGrid(selAv,'')}}
   else if(a==='avpick'){if(b.closest('#sAv')){S.avatar=v;save();setHdrAv();$('#sAv').innerHTML=avGrid(v,S.photo)}else{selectAv(v,$('#avPick'))}}
   else if(a==='mode'){if(v!==T().mode){var goM=function(){T().mode=v;save();updateTimer();tAct('mode',v)};if(T().mode==='free'){tAct('finish').then(goM)}else{tfinish();goM()}}}

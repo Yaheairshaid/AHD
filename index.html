@@ -1481,8 +1481,9 @@ function featsView(){var L=lay(),adm=ANN.adm===true,a=FEATS.map(function(f,i){va
 var CONTACT_TEL='0567228921',CONTACT_WA='https://wa.me/970567228921';
 function gramOk(){var me=cLoad&&cLoad();return !!(ANN.adm===true||(me&&me.uid==='e4d640da-4b3d-42af-8c0d-746e48c97cc3'))}
 function renderMore(){
-  var h=mrow('feat','خصّص ميزاتك','اختر الميزات اللي بدك تشوفها وخبّي الباقي','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),last=null,hid=0;
+  var h='';
   if(gramOk())h+='<button class="mrow" data-a="subj"><span class="mi"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3M20 5v13h-7"/></svg></span><span class="grow"><b>المواد الدراسية</b><span class="s">مواد إضافية ومراجع، وتنضاف مواد جديدة لاحقاً</span></span></button>';
+  h+=mrow('feat','خصّص ميزاتك','اختر الميزات اللي بدك تشوفها وخبّي الباقي','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>');var last=null,hid=0;
   if(ANN.adm)h+=mrow('admin','لوحة المالك'+ownB('admin'),'محادثات، مستخدمون، ترتيب المزيد، رسالة للجميع','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>');
   featsView().forEach(function(f){
     if(!fOn(f.id)){hid++;return}

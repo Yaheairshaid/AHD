@@ -2840,14 +2840,14 @@ window.addEventListener('beforeunload',function(e){if(S&&S.lock&&lkLeft()>0){e.p
 window.addEventListener('popstate',function(){if(S&&S.lock&&lkLeft()>0){try{history.pushState({lk:1},'')}catch(e){}}});
 
 /* ================= جدار الآراء ================= */
-var WALL={list:[],mine:[],rx:[],cat:'all',newCat:'idea',draft:'',cats:[['idea','اقتراح للتطبيق'],['tip','نصيحة دراسية'],['q','سؤال لزملائي'],['hype','كلمة تحفيز']],rk:['ملهم','فكرة حلوة']};
+var WALL={list:[],mine:[],rx:[],cat:'all',newCat:'idea',draft:'',img:null,cats:[['idea','اقتراح للتطبيق'],['tip','نصيحة دراسية'],['q','سؤال لزملائي'],['hype','كلمة تحفيز']],rk:['ملهم','فكرة حلوة']};
 var WCOL=['#FFE9A8','#CFF3E0','#D6E8FF','#FFD6E3','#E6DCFF'];
 function catName(c){var x=WALL.cats.filter(function(y){return y[0]===c})[0];return x?x[1]:''}
 function wallLoad(){
   if(!cLoad())return Promise.resolve();
   var me=cLoad().uid;
   return Promise.all([
-    cReq('GET','posts?select=id,nick,cat,body,created_at,reply&status=eq.approved&order=created_at.desc&limit=60',null,null),
+    cReq('GET','posts?select=id,nick,cat,body,created_at,reply,img&status=eq.approved&order=created_at.desc&limit=60',null,null),
     cReq('GET','posts?select=id,body,cat,status,reply&user_id=eq.'+me+'&order=created_at.desc&limit=30',null,null),
     cReq('GET','reactions?select=post_id,kind,user_id&limit=3000',null,null)
   ]).then(function(r){WALL.list=r[0]||[];WALL.mine=r[1]||[];WALL.rx=r[2]||[];WALL.err=''}).catch(function(){WALL.err='تعذر تحميل الآراء. تأكد من الإنترنت.'});
@@ -2865,10 +2865,10 @@ function wallRender(){
   var h=backBtn()+'<div class="card stack"><h2>جدار الآراء</h2><p class="small muted" style="margin:0">شارك اقتراح أو نصيحة أو سؤال مع زملائك. كل رأي بيتراجع قبل ما ينشر، ومش لازم تكتب اسمك الكامل.</p>'+
    '<form id="wForm" class="stack"><div class="chips wrapc">'+WALL.cats.map(function(c){return '<button type="button" class="chip" data-a="wnew" data-v="'+c[0]+'" aria-pressed="'+(WALL.newCat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>'+
    '<label class="f" for="wTxt">رأيك (٢٨٠ حرف كحد أقصى)<textarea id="wTxt" maxlength="280" rows="3">'+esc(WALL.draft)+'</textarea></label>'+
-   '<button class="btn primary" type="submit" id="wGo">أرسل للمراجعة</button><p id="wErr" class="small" style="margin:0;color:#B42318" role="alert"></p></form></div>';
+   '<div class="row" style="gap:8px;align-items:center"><input type="file" id="wImgF" accept="image/*" hidden><button type="button" class="btn sm" data-a="wimg">📷 إضافة صورة</button>'+(WALL.img?'<span class="small">✓ صورة مرفقة</span><button type="button" class="btn sm" data-a="wimgrm">إزالة</button>':'')+'</div><button class="btn primary" type="submit" id="wGo">أرسل للمراجعة</button><p id="wErr" class="small" style="margin:0;color:#B42318" role="alert"></p></form></div>';
   h+='<div class="chips wrapc">'+[['all','الكل']].concat(WALL.cats).map(function(c){return '<button class="chip" data-a="wfilter" data-v="'+c[0]+'" aria-pressed="'+(WALL.cat===c[0])+'">'+c[1]+'</button>'}).join('')+'</div>';
   h+=list.length?'<div class="wall">'+list.map(function(p,i){
-      return '<article class="note" style="background:'+WCOL[i%WCOL.length]+'"><div class="ntag">'+esc(catName(p.cat))+'</div><p>'+esc(p.body)+'</p>'+(p.reply?'<div class="small" style="margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55);color:#1d2b26"><b>مالك التطبيق ✓</b> '+esc(p.reply)+'</div>':'')+'<div class="nfoot"><b>'+esc(p.nick||'طالب')+'</b><span class="nrx">'+
+      return '<article class="note" style="background:'+WCOL[i%WCOL.length]+'"><div class="ntag">'+esc(catName(p.cat))+'</div><p>'+esc(p.body)+'</p>'+(p.img?'<img src="'+esc(p.img)+'" loading="lazy" alt="صورة الرأي" style="max-width:100%;border-radius:12px;margin:6px 0">':'')+(p.reply?'<div class="small" style="margin:6px 0;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55);color:#1d2b26"><b>مالك التطبيق ✓</b> '+esc(p.reply)+'</div>':'')+'<div class="nfoot"><b>'+esc(p.nick||'طالب')+'</b>'+(WALL.adm?'<button class="btn sm" data-a="wdel" data-v="'+p.id+'">حذف</button>':'')+'<span class="nrx">'+
       WALL.rk.map(function(k){return '<button data-a="wrx" data-v="'+p.id+'|'+k+'" class="'+(mine(p.id,k)?'on':'')+'" aria-pressed="'+mine(p.id,k)+'">'+esc(k)+' '+cnt(p.id,k)+'</button>'}).join('')+
       '<button class="rep" data-a="wrep" data-v="'+p.id+'">إبلاغ</button>'+(WALL.adm?'<button class="rep" data-a="wreply" data-v="'+p.id+'">'+(p.reply?'تعديل الرد':'رد')+'</button>':'')+'</span></div></article>'}).join('')+'</div>'
     :'<p class="muted small">ما في آراء منشورة بعد. كن أول من يكتب.</p>';
@@ -2882,9 +2882,15 @@ function wallPost(){
   if(!me){err.textContent='سجّل دخول بحسابك أولاً';return}
   if(t.length<5){err.textContent='اكتب رأيك (٥ حروف على الأقل)';return}
   $('#wGo').disabled=true;
-  cReq('POST','posts',{user_id:me,cat:WALL.newCat,body:t,status:'pending'},'return=minimal').then(function(){WALL.draft='';toast('وصل رأيك، بينراجع قبل ما ينشر');return wallLoad()}).then(function(){if(view==='wall')wallRender()}).catch(function(){var e2=$('#wErr'),bb=$('#wGo');if(e2)e2.textContent='ما قدرنا نرسل الرأي. تأكد من الإنترنت، أو وصلت الحد اليومي (٣ آراء)';if(bb)bb.disabled=false});
+  cReq('POST','posts',{user_id:me,cat:WALL.newCat,body:t,status:'pending',img:WALL.img||null},'return=minimal').then(function(){WALL.draft='';WALL.img=null;toast('وصل رأيك، بينراجع قبل ما ينشر');return wallLoad()}).then(function(){if(view==='wall')wallRender()}).catch(function(){var e2=$('#wErr'),bb=$('#wGo');if(e2)e2.textContent='ما قدرنا نرسل الرأي. تأكد من الإنترنت، أو وصلت الحد اليومي (٣ آراء)';if(bb)bb.disabled=false});
 }
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='wTxt')WALL.draft=e.target.value});
+document.addEventListener('change',function(e){if(!e.target||e.target.id!=='wImgF')return;var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>10*1048576){toast('الصورة كبيرة. الحد 10 ميجا');return}
+  toast('جاري رفع الصورة...');
+  cToken().then(function(tok){var ext=(f.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').slice(0,5)||'jpg';var me=cLoad().uid,path=me+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    var h=cHead(tok);h['Content-Type']=f.type||'image/jpeg';
+    return fetch(CLOUD.url+'/storage/v1/object/chat-media/'+path,{method:'POST',headers:h,body:f}).then(function(r){if(!r.ok)throw new Error('up');WALL.img=CLOUD.url+'/storage/v1/object/public/chat-media/'+path;toast('تم رفع الصورة');wallRender()})}).catch(function(){toast('تعذّر رفع الصورة، جرّب كمان شوي')})});
 document.addEventListener('submit',function(e){if(e.target&&e.target.id==='wForm'){e.preventDefault();wallPost()}});
 
 /* ================= quran ================= */
@@ -3351,6 +3357,9 @@ var ACT={
  stillok:function(){tAct('confirm');SC.deadline=0;stillHide();toast('تمام، كمّل')},
  ownrep:function(){AD.tab='th';go('admin')},
  gram:function(){gramOpen()},
+ wimg:function(){var i=$('#wImgF');if(i)i.click()},
+ wimgrm:function(){WALL.img=null;wallRender()},
+ wdel:function(v){if(!confirm('تحذف هالرأي؟'))return;cReq('POST','rpc/admin_delete_post',{p_id:v},null,true).then(function(){toast('تم حذف الرأي');return wallLoad()}).then(function(){if(view==='wall')wallRender()}).catch(function(){toast('تعذّر الحذف، جرّب كمان شوي')})},
  subj:function(){var v=$('#v-more');if(!v)return;v.innerHTML='<h2>المواد الدراسية</h2><button class="mrow" data-a="gram"><span class="mi"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3M20 5v13h-7"/></svg></span><span class="grow"><b>القواعد الإنجليزية</b><span class="s">قواعد وقراءة وكلمات وأسئلة</span></span></button><button class="btn" data-a="subjback">رجوع</button>';window.scrollTo(0,0)},
  subjback:function(){renderMore()},
  plEdit:function(d){S.planOpen=(S.planOpen===d)?null:d;render_plan()},

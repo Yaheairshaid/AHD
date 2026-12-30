@@ -1479,7 +1479,7 @@ function featsView(){var L=lay(),adm=ANN.adm===true,a=FEATS.map(function(f,i){va
  a=a.filter(function(f){if(f.id==='inbox'&&!adm)return false;return adm||!f._h});
  a.sort(function(x,y){var p=L.o.indexOf(x.id),q=L.o.indexOf(y.id);p=p<0?1000+x._i:p;q=q<0?1000+y._i:q;return p-q});return a}
 var CONTACT_TEL='0567228921',CONTACT_WA='https://wa.me/970567228921';
-function gramOk(){var me=cLoad&&cLoad();return !!(ANN.adm===true||(me&&me.uid==='e4d640da-4b3d-42af-8c0d-746e48c97cc3'))}
+function gramOk(){return true}
 function renderMore(){
   var h='';
   if(gramOk())h+='<button class="mrow" data-a="subj"><span class="mi"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 013 3v12a2 2 0 00-2-2H4zM20 5h-6a3 3 0 00-3 3M20 5v13h-7"/></svg></span><span class="grow"><b>المواد الدراسية</b><span class="s">مواد إضافية ومراجع، وتنضاف مواد جديدة لاحقاً</span></span></button>';

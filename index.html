@@ -2051,9 +2051,11 @@ function ptsHtml0(){
   else if(!PT.rows.length)h+='<div class="empty">ما حد بالترتيب لسا. فعّل المشاركة وكن الأول!</div>';
   else{
     var top=PT.rows.slice(0,3),ord=[top[1],top[0],top[2]].filter(Boolean);
-    h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted">'+esc(r.stream)+'</span>':'')+'<span class="num small">'+r.points+' نقطة</span>'+(r.me?'':dmBtn(r))+'</div>'}).join('')+'</div>';
-    h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b>'+esc(r.nick)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted"> · '+esc(r.stream)+'</span>':'')+(r.me?'':dmBtn(r))+'</span><b class="num">'+r.points+'</b></div>'}).join('')}
+    h+='<div class="podium">'+ord.map(function(r){return '<div class="pod p'+r.rank+(r.me?' me':'')+'"><span class="shape">'+PTS_SHAPE[r.rank]+'</span><b'+ptsNameStyle(r)+'>'+ptsNameHtml(r)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted">'+esc(r.stream)+'</span>':'')+'<span class="num small">'+r.points+' نقطة</span>'+(r.me?'':dmBtn(r))+'</div>'}).join('')+'</div>';
+    h+=PT.rows.slice(3).map(function(r){return '<div class="row" style="gap:10px;padding:8px 10px;border-radius:14px;'+(r.me?'background:var(--surface2)':'')+'"><b class="num" style="width:28px;text-align:center">'+r.rank+'</b><span class="grow"><b'+ptsNameStyle(r)+'>'+ptsNameHtml(r)+(r.me?' (أنت)':'')+'</b>'+(r.stream?'<span class="small muted"> · '+esc(r.stream)+'</span>':'')+(r.me?'':dmBtn(r))+'</span><b class="num">'+r.points+'</b></div>'}).join('')}
   return h+ptsExtra()+'</div>'}
+function ptsNameStyle(r){var c=r.uid&&GOLD[r.uid];return c?' style="color:'+c+'"':''}
+function ptsNameHtml(r){return (r.uid&&BADGES[r.uid]?esc(BADGES[r.uid])+' ':'')+esc(r.nick)}
 function ptsExtra(){var h='',arch=PT.arch||[];
   if(arch.length){var weeks={};arch.forEach(function(x){(weeks[x.week_start]=weeks[x.week_start]||[]).push(x)});h+='<h2 style="margin-top:10px">أرشيف الأسابيع</h2>'+Object.keys(weeks).map(function(w){return '<div class="card stack" style="padding:10px"><b class="small">أسبوع '+esc(w)+'</b>'+weeks[w].map(function(x){return '<div class="row" style="justify-content:space-between"><span>'+x.rank+'. '+esc(x.nick||'طالب')+'</span><b class="num">'+x.points+'</b></div>'}).join('')+'</div>'}).join('')}
   return h}

@@ -1639,7 +1639,7 @@ var PETD=[
  {id:'elephant',n:'الفيل',w:'الذاكرة القوية',a:[.48,.1,.4,.45,.5]},{id:'giraffe',n:'الزرافة',w:'الطموح والنظر بعيد',a:[.82,.01,.32,.8,.2]},
  {id:'penguin',n:'البطريق',w:'الاستمرار رغم الصعاب',a:[.5,.02,.4,.5,.55]},{id:'panda',n:'الباندا',w:'التوازن والراحة',a:[.5,.04,.42,.5,.62]},
  {id:'bear',n:'الدب',w:'القوة والدفء',a:[.5,.08,.4,.5,.62]},{id:'dolphin',n:'الدلفين',w:'الذكاء والمرح',a:[.27,.06,.28,.6,.5]},
- {id:'stitch',n:'ستيتش',w:'الحب والفضول',only:'e4d640da-4b3d-42af-8c0d-746e48c97cc3',a:[.5,.04,.4,.5,.55]}
+ {id:'stitch',n:'ستيتش',w:'الحب والفضول',only:['e4d640da-4b3d-42af-8c0d-746e48c97cc3','11e42c64-43d0-4d31-b39e-e9de18f5882e'],a:[.5,.04,.4,.5,.55]}
 ];
 var PSTG=[{m:0,n:'صغير'},{m:100,n:'ناشط',t:'حقيبة'},{m:300,n:'مجتهد',t:'كتب'},{m:600,n:'متفوق',t:'قبعة التخرج'},{m:1000,n:'بطل',t:'ميدالية'},{m:1500,n:'أسطورة',t:'تاج ولمعة'}];
 var PSVG={
@@ -1649,7 +1649,7 @@ var PSVG={
  bag:'<svg viewBox="0 0 60 70"><rect x="8" y="12" width="44" height="54" rx="14" fill="#3b6fb6"/><rect x="18" y="38" width="24" height="16" rx="5" fill="#7fa8e0"/><path d="M20 12c0-12 20-12 20 0" stroke="#27518a" stroke-width="5" fill="none"/></svg>',
  book:'<svg viewBox="0 0 70 56"><path d="M6 8c14-6 22-4 29 2 7-6 15-8 29-2v42c-14-6-22-4-29 2-7-6-15-8-29-2z" fill="#c0392b"/><path d="M35 10v42" stroke="#fff" stroke-width="3"/><path d="M12 16c10-3 16-2 20 2M12 26c10-3 16-2 20 2" stroke="#fff" stroke-width="2.5" fill="none" opacity=".8"/></svg>',
  star:'<svg viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#ffd34d"/></svg>'};
-function petOk(p){return !p.only||p.only===((cLoad()||{}).uid)}
+function petOk(p){return !p.only||[].concat(p.only).indexOf(((cLoad()||{}).uid))>=0}
 function petD(id){return PETD.filter(function(p){return p.id===id&&petOk(p)})[0]}
 function petPts(){try{return ptsTotal()}catch(e){return 0}}
 function petLv(p){p=p==null?petPts():p;var k=0;PSTG.forEach(function(s,i){if(p>=s.m)k=i});return k}

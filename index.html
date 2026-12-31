@@ -255,6 +255,7 @@ form.cmp{flex-wrap:wrap}form.cmp>.cmp-tray{flex:0 0 100%}
 .badge.on.t4 svg{filter:drop-shadow(0 0 6px rgba(34,184,230,.75))}
 .badge.on.t5 svg{filter:drop-shadow(0 0 9px rgba(192,38,211,.85));animation:bgl 3s ease-in-out infinite}
 .badge b{font-size:.82rem;line-height:1.3}
+.achtab[aria-pressed="false"]{opacity:.55}
 .badge span{font-size:.72rem;color:var(--muted);line-height:1.3}
 
 /* lists */
@@ -1220,10 +1221,47 @@ function renderHome(){
   h+='<div class="card stack"><div class="sec-title"><h2>آخر ٧ أيام</h2><span class="small muted">الخط المنقط = هدفك</span></div><div class="wk"><div class="week">'+cols+'</div><div class="goalline" style="bottom:'+(20+goal/max*90).toFixed(1)+'px"></div></div></div>';
   var s=stats(),on=ACH.filter(function(a){return S.unlocked[a.id]}).length;
   h+=rankCard();
-  h+='<div class="card stack"><div class="sec-title"><h2>الإنجازات</h2><span class="small muted num">'+on+' من '+ACH.length+'</span></div><div class="badges">'+
+  h+='<div class="card stack" id="achCard"><div class="row" style="gap:6px"><button class="btn sm achtab" data-a="achtab" data-v="ach" aria-pressed="true">الإنجازات</button><button class="btn sm achtab" data-a="achtab" data-v="cert" aria-pressed="false">الشهادات</button></div>'+
+    '<div id="achPanel"><div class="sec-title"><h2>الإنجازات</h2><span class="small muted num">'+on+' من '+ACH.length+'</span></div><div class="badges">'+
     achSorted(s).map(function(a){var u=!!S.unlocked[a.id],c=Math.min(a.cur(s),a.max),pct=Math.round(c/a.max*100);
-      return '<div class="badge'+(u?' on':'')+' t'+(TIERS[a.id]||1)+'">'+badgeSvg(a.id,TIERS[a.id]||1)+'<b>'+a.t+'</b><small class="tl">'+TIERN[TIERS[a.id]||1]+'</small><span>'+(u?'تم':a.d)+'</span>'+(u?'':'<div class="bar" style="width:80%;height:5px"><i style="width:'+pct+'%"></i></div>')+'</div>'}).join('')+'</div></div>';
+      return '<div class="badge'+(u?' on':'')+' t'+(TIERS[a.id]||1)+'">'+badgeSvg(a.id,TIERS[a.id]||1)+'<b>'+a.t+'</b><small class="tl">'+TIERN[TIERS[a.id]||1]+'</small><span>'+(u?'تم':a.d)+'</span>'+(u?'':'<div class="bar" style="width:80%;height:5px"><i style="width:'+pct+'%"></i></div>')+'</div>'}).join('')+'</div></div>'+
+    '<div id="certPanel" hidden></div></div>';
   $('#v-home').innerHTML=h;
+}
+/* الشهادات: لحد ما المالك يقرر النشر للكل، تظهر لحسابه بس */
+var CERT_PUBLIC=false;
+function achTab(t){var ap=$('#achPanel'),cp=$('#certPanel');if(!ap||!cp)return;var c=t==='cert';ap.hidden=c;cp.hidden=!c;$$('.achtab').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='cert')===c))});if(c)certDraw()}
+function certDraw(){var el=$('#certPanel');if(!el)return;var own=ANN.adm===true;
+  if(!own&&!CERT_PUBLIC){el.innerHTML='<div class="sec-title"><h2>الشهادات</h2></div><p class="small muted">الشهادات قريباً.</p>';return}
+  var got=ACH.filter(function(a){return S.unlocked[a.id]});
+  el.innerHTML='<div class="sec-title"><h2>الشهادات</h2><span class="small muted num">'+got.length+' شهادة</span></div>'+
+    (got.length?'<div class="stack" style="gap:6px">'+got.map(function(a){return '<div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><span><b>'+esc(a.t)+'</b> <span class="small muted num">'+esc(S.unlocked[a.id])+'</span></span><button class="btn sm" data-a="certopen" data-v="'+a.id+'">عرض وحفظ</button></div>'}).join('')+'</div>':'<div class="small muted">أكمل أول إنجاز عشان تنفتح شهادتك.</div>')+
+    (own?'<p class="small muted">تظهر لحسابك فقط الحين.</p>':'');
+  el.hidden=false}
+function certOpen(id){var a=ACH.filter(function(x){return x.id===id})[0];if(!a||!S.unlocked[id])return;
+  var name=((S.user&&S.user.name)||'').trim()||'طالب',date=S.unlocked[id];
+  var cv=document.createElement('canvas');cv.width=1400;cv.height=990;var g=cv.getContext('2d');
+  function draw(logo){
+    g.fillStyle='#FBF7EE';g.fillRect(0,0,1400,990);
+    g.strokeStyle='#B8912A';g.lineWidth=18;g.strokeRect(36,36,1328,918);
+    g.lineWidth=4;g.strokeRect(70,70,1260,850);
+    g.fillStyle='#B8912A';[[70,70],[1330,70],[70,920],[1330,920]].forEach(function(p){g.beginPath();g.arc(p[0],p[1],14,0,Math.PI*2);g.fill()});
+    if(logo)g.drawImage(logo,600,110,200,200);
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#1F2A44';
+    g.font='bold 60px serif';g.fillText('عهد التوجيهي',700,350);
+    g.font='bold 46px serif';g.fillStyle='#B8912A';g.fillText('شهادة تقدير',700,420);
+    g.fillStyle='#1F2A44';g.font='34px serif';g.fillText('تُمنح إلى',700,490);
+    g.font='bold 86px serif';g.fillText(name,700,580);
+    g.beginPath();g.strokeStyle='#B8912A';g.lineWidth=3;g.moveTo(420,630);g.lineTo(980,630);g.stroke();
+    g.font='34px serif';g.fillText('تقديراً لإنجازه',700,690);
+    g.font='bold 50px serif';g.fillText(a.t,700,755);
+    g.font='30px serif';g.fillStyle='#4A5468';g.fillText(a.d,700,808);
+    g.fillStyle='#1F2A44';g.font='26px serif';g.fillText('التاريخ: '+date,700,868);
+    g.font='italic 24px serif';g.fillStyle='#B8912A';g.fillText('Ahd Al-Tawjihi · Certificate of Achievement',700,905);
+    cv.toBlob(function(b){if(!b)return;var url=URL.createObjectURL(b);
+      socSheet('الشهادة','<img src="'+url+'" alt="شهادة" style="width:100%;border-radius:12px;display:block"><div class="row" style="justify-content:center;margin-top:10px"><a class="btn" href="'+url+'" download="certificate-'+id+'.png">حفظ الصورة</a></div>','certSheet')},'image/png');
+  }
+  var img=new Image();img.onload=function(){draw(img)};img.onerror=function(){draw(null)};img.src='icon-512.png';
 }
 function updatePrayerTile(){
   if(view!=='home'||!$('#pnName'))return;
@@ -3377,6 +3415,7 @@ function homeExtra(){
 /* --- actions & forms --- */
 function gramOpen(){var o=document.getElementById('gramOv');if(!o)return;o.hidden=false;var x=document.getElementById('gramX');if(x)x.onclick=function(){o.hidden=true};var f=document.getElementById('gramFr');if(f&&!f.getAttribute('src'))f.src='owner-grammar-7k3q9.html'}
 var ACT={
+achtab:function(v){achTab(v)},certopen:function(v){certOpen(v)},
 dmemo:function(){var e=$('#dmEmo');if(e)e.hidden=!e.hidden},dmemoadd:function(v){var i=$('#dmIn');if(i){i.value=(i.value||'')+v;i.focus()}},dmbg:function(){try{localStorage.setItem('ahd-dmbg',String((dmBgI()+1)%DMBG.length))}catch(e){}dmDraw()},
  plTasks:function(d){var x=buildPlan(14).filter(function(y){return y.d===d})[0];var items=planItems(d);var n=0;items.forEach(function(it){S.tasks.push({id:uid(),text:'مراجعة '+it.s+' ('+it.m+' دقيقة)',subject:it.s,done:false,ts:Date.now()});n++});save();toast('انضافت '+n+' مهام لليوم');render_plan()},
  plStart:function(sub){S.timer.subject=sub;save();go('timer');if(!T().running)setTimeout(function(){if(!T().running)tstart()},300)},

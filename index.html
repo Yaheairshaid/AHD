@@ -46,6 +46,48 @@
 :root{--navh:84px}
 form.cmp{position:fixed;left:0;right:0;bottom:calc(var(--kb,0px) + var(--navh));z-index:60;margin:0;padding:8px 12px;background:var(--bg,#161a22);box-sizing:border-box}
 #chList,#dmList{height:auto!important;flex:none!important;max-height:calc(100dvh - 210px)!important;padding-bottom:120px!important}
+
+/* أشكال المؤقت */
+#tRing[data-sk="pink"] svg circle.tr{stroke:#f9a8d4}#tRing[data-sk="pink"] svg circle.pr{stroke:#ec4899}#tRing[data-sk="pink"].run svg{filter:drop-shadow(0 0 10px #ec4899)}
+#tRing[data-sk="pink"]::before{content:"🎀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="pink"]::after{content:"💕";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="girl"] svg circle.tr{stroke:#e9d5ff}#tRing[data-sk="girl"] svg circle.pr{stroke:#c084fc}#tRing[data-sk="girl"].run svg{filter:drop-shadow(0 0 10px #c084fc)}
+#tRing[data-sk="girl"]{background:#2a1f3d;border-radius:24px;padding:.7rem 1rem .9rem}
+#tRing[data-sk="girl"]::before{content:"🎀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="girl"]::after{content:"🌸";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="girl"] .big{color:#fff}
+#tRing[data-sk="hourglass"] svg circle.tr{stroke:#fbcfe8}#tRing[data-sk="hourglass"] svg circle.pr{stroke:#f472b6}#tRing[data-sk="hourglass"].run svg{filter:drop-shadow(0 0 10px #f472b6)}
+#tRing[data-sk="hourglass"]::before{content:"🌸";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="hourglass"]::after{content:"🌸";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="crown"] svg circle.tr{stroke:#fbcfe8}#tRing[data-sk="crown"] svg circle.pr{stroke:#fb7185}#tRing[data-sk="crown"].run svg{filter:drop-shadow(0 0 10px #fb7185)}
+#tRing[data-sk="crown"]::before{content:"👑";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="crown"]::after{content:"🌼";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="bow"] svg circle.tr{stroke:#fdf2f8}#tRing[data-sk="bow"] svg circle.pr{stroke:#f9a8d4}#tRing[data-sk="bow"].run svg{filter:drop-shadow(0 0 10px #f9a8d4)}
+#tRing[data-sk="bow"]{background:#fbcfe8;border-radius:40% 40% 45% 45%/50% 50% 40% 40%;padding:.9rem}
+#tRing[data-sk="bow"]::before{content:"🎀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="bow"]::after{content:"🐱";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="neon"] svg circle.tr{stroke:#0e7490}#tRing[data-sk="neon"] svg circle.pr{stroke:#22d3ee}#tRing[data-sk="neon"].run svg{filter:drop-shadow(0 0 10px #22d3ee)}
+#tRing[data-sk="stopwatch"] svg circle.tr{stroke:#475569}#tRing[data-sk="stopwatch"] svg circle.pr{stroke:#ef4444}#tRing[data-sk="stopwatch"].run svg{filter:drop-shadow(0 0 10px #ef4444)}
+#tRing[data-sk="stopwatch"]{background:#111827;border-radius:50%;padding:.6rem}
+#tRing[data-sk="stopwatch"]::before{content:"⏱️";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="stopwatch"] .big{color:#fff}
+#tRing[data-sk="space"] svg circle.tr{stroke:#334155}#tRing[data-sk="space"] svg circle.pr{stroke:#60a5fa}#tRing[data-sk="space"].run svg{filter:drop-shadow(0 0 10px #60a5fa)}
+#tRing[data-sk="space"]::before{content:"🪐";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="space"]::after{content:"🌙";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="car"] svg circle.tr{stroke:#1e3a8a}#tRing[data-sk="car"] svg circle.pr{stroke:#38bdf8}#tRing[data-sk="car"].run svg{filter:drop-shadow(0 0 10px #38bdf8)}
+#tRing[data-sk="car"]{background:#0b1220;border:2px solid #38bdf8;border-radius:22px;padding:.8rem 1rem 1rem}
+#tRing[data-sk="car"]::before{content:"🏎️";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="car"] .big{color:#fff}
+#tRing[data-sk="mountain"] svg circle.tr{stroke:#cbd5e1}#tRing[data-sk="mountain"] svg circle.pr{stroke:#6366f1}#tRing[data-sk="mountain"].run svg{filter:drop-shadow(0 0 10px #6366f1)}
+#tRing[data-sk="mountain"]::before{content:"🏔️";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="mountain"]::after{content:"🌲";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="lantern"] svg circle.tr{stroke:#fde68a}#tRing[data-sk="lantern"] svg circle.pr{stroke:#f59e0b}#tRing[data-sk="lantern"].run svg{filter:drop-shadow(0 0 10px #f59e0b)}
+#tRing[data-sk="lantern"]::before{content:"🏮";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="lantern"]::after{content:"🌙";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="dino"] svg circle.tr{stroke:#bbf7d0}#tRing[data-sk="dino"] svg circle.pr{stroke:#22c55e}#tRing[data-sk="dino"].run svg{filter:drop-shadow(0 0 10px #22c55e)}
+#tRing[data-sk="dino"]::before{content:"🦕";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="dino"]::after{content:"🌿";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+.tmskins{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}.tmskins[hidden]{display:none}
 </style>
 <title>عهد التوجيهي</title>
 <meta name="description" content="عهد التوجيهي: مؤقّت دراسة، مهام وملاحظات، مكتبة مصادر، ترتيب الطلاب وإنجازات، ورفيق يشجعك. مجاني لطلاب التوجيهي.">
@@ -586,6 +628,7 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
           <div class="mid"><div class="big num" id="tTime" dir="ltr">25:00</div><div class="label" id="tSub"></div></div>
         </div></div>
         <div class="dots" id="tDots" aria-hidden="true"></div>
+        <div class="tmskins" id="tSkins" hidden></div>
         <p class="tmsg" id="tMsg"></p>
         <div class="tctl">
           <button class="rbtn" id="tSkip" data-a="tskip" aria-label="تخطي المرحلة"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM19 5v14"/></svg><span>تخطي</span></button>
@@ -1375,7 +1418,10 @@ var PRESETS=[[25,5,15,'كلاسيكي'],[50,10,20,'تركيز عميق'],[15,3,1
 var PL_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',PL_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 var TTL='عهد التوجيهي';
 function tPresetsHtml(){var p=S.pset;return PRESETS.map(function(x){return '<button class="chip" data-a="tpreset" data-v="'+x[0]+','+x[1]+','+x[2]+'" aria-pressed="'+(p.focus===x[0]&&p.short===x[1]&&p.long===x[2])+'">'+x[0]+' / '+x[1]+' · '+x[3]+'</button>'}).join('')}
-var TSKINS=[];
+var TSKINS=[["ring", "الدائرة", "⭕"], ["pink", "وردي", "💗"], ["girl", "البنت", "👧"], ["hourglass", "الساعة الرملية", "⏳"], ["crown", "التاج", "👑"], ["bow", "الفيونكة", "🎀"], ["neon", "النيون", "💠"], ["stopwatch", "المنبّه", "⏱️"], ["space", "الفضاء", "🧑‍🚀"], ["car", "السباق", "🏎️"], ["mountain", "الجبل", "⛰️"], ["lantern", "الفانوس", "🏮"], ["dino", "الديناصور", "🦖"]];
+/* الأشكال الجديدة للمالك فقط الحين. TSK_PUBLIC=true لما تقرر تنشرها للكل */
+var TSK_PUBLIC=false;
+function tskOk(id){return id==='ring'||TSK_PUBLIC||ANN.adm===true}
 function tmSkinBuild(){var box=$('#tSkins');if(!box)return;if(!box.children.length)box.innerHTML=TSKINS.map(function(k){return '<button class="tsk" type="button" data-a="tskin" data-v="'+k[0]+'" aria-label="شكل '+k[1]+'" aria-pressed="false">'+k[2]+'</button>'}).join('');if(!SOCME&&cLoad())socMeLoad().then(function(){tmSkinSync()}).catch(function(){})}
 var TMFX={base:0,last:0,n:0,lay:null};
 var TMFX_MAX=180,TMFX_EMO={};
@@ -1419,7 +1465,7 @@ function tmFxDraw(){var lay=$('#tmFx'),v=$('#v-timer'),ring=$('#tRing');if(!lay|
   while(lay.children.length>n)lay.removeChild(lay.lastChild);
   for(var i=lay.children.length;i<n&&i<P.length;i++){var e=document.createElement('i');e.textContent=em;e.style.left=P[i][0]+'px';e.style.top=P[i][1]+'px';if(em==='🌹')e.style.setProperty('--tilt',(((i*37)%41)-20)+'deg');if(!fresh)e.className='fxi';lay.appendChild(e)}
 }
-function tmSkinSync(){var box=$('#tSkins');if(!box)return;var sk=S.tskin||'ring';$('#tRing').dataset.sk=sk;
+function tmSkinSync(){var box=$('#tSkins');if(!box)return;var sk=tskOk(S.tskin||'ring')?(S.tskin||'ring'):'ring';$('#tRing').dataset.sk=sk;box.hidden=!(ANN.adm===true||TSK_PUBLIC);
   box.querySelectorAll('.tsk').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===sk))});
 }
 function updateTimer(){
@@ -3681,7 +3727,7 @@ oathset:function(){var cur=S.timerOath||'',v=prompt('اكتب الحلف (اخت
  bkcopy:function(){var tx=bkJson();try{navigator.clipboard.writeText(tx).then(function(){toast('تم النسخ، الصقه بمكان آمن')},function(){$('#bkTxt').value=tx;$('#bkTxt').select();toast('حدّد النص وانسخه')})}catch(e){$('#bkTxt').value=tx}},
  bkimp:function(){var tx=$('#bkTxt').value.trim(),f=$('#bkFile').files&&$('#bkFile').files[0];if(f){var r=new FileReader();r.onload=function(){bkImport(String(r.result))};r.readAsText(f)}else if(tx)bkImport(tx);else toast('الصق النص أو اختر ملف')},
  cmptray:function(v){var t=document.getElementById(v);if(t)t.hidden=!t.hidden},
- tskin:function(v){S.tskin=v;save();tmSkinSync();tmFxDraw()},
+ tskin:function(v){if(!tskOk(v))return;S.tskin=v;save();tmSkinSync();tmFxDraw()},
  setfont:function(v){S.font=v;save();applyFont();fontBox()}
 };
 var FORMS={

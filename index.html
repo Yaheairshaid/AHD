@@ -1678,7 +1678,7 @@ function petLines(){var o=[],t=S.tasks.filter(function(x){return !x.done})[0],dn
  if(S.tasks.length)o.push('أنجزت '+dn+' من '+S.tasks.length+' مهمة، كمّل');
  o.push('رفيقك '+(d?d.n:'')+' فخور فيك، كل دقيقة دراسة بتكبّرنا');
  return o}
-function petSay(t,ms){var s=$('#petSay');if(!s||PET.open)return;s.textContent=t;s.hidden=false;clearTimeout(PET.t);PET.t=setTimeout(function(){s.hidden=true},ms||7000)}
+function petSay(t,ms){var s=$('#petSay');if(!s||PET.open)return;s.textContent=t;s.hidden=false;petPlace();clearTimeout(PET.t);PET.t=setTimeout(function(){s.hidden=true},ms||7000)}
 function petPanel(){var p=$('#petPanel');if(!p)return;var ts=S.tasks.filter(function(x){return !x.done}).slice(0,4),sl=(S.sal&&S.sal.d===dk())?S.sal.n:0,k=petLv(),nx=PSTG[k+1],pt=petPts();
  p.innerHTML='<div class="row" style="justify-content:space-between"><b>'+esc(petD(S.pet).n)+' · '+PSTG[k].n+'</b><button class="btn sm" data-a="petclose">إغلاق</button></div>'+
   (nx?'<div class="small muted">التالي: '+nx.t+' عند '+nx.m+' نقطة (باقي '+(nx.m-pt)+')</div><div class="pbar"><i style="width:'+Math.round((pt-PSTG[k].m)*100/(nx.m-PSTG[k].m))+'%"></i></div>':'<div class="small muted">وصل لأعلى مستوى</div>')+
@@ -1698,7 +1698,9 @@ setInterval(petTick,40000);setTimeout(petTick,9000);
 function petBox(){var z=S.petSize||78;return [z+8,Math.round(z*1.4)+6]}
 function petPlace(){var w=$('#petWrap');if(!w||w.hidden)return;var pp=S.petPos,vw=window.innerWidth,vh=window.innerHeight,bw=petBox()[0],bh=petBox()[1];
  if(pp){w.classList.add('pos');var x=Math.max(4,Math.min(vw-bw-4,pp.x*(vw-bw))),y=Math.max(4,Math.min(vh-bh-4,pp.y*(vh-bh)));w.style.left=x+'px';w.style.top=y+'px'}else{w.classList.remove('pos');w.style.left=w.style.top=''}
- var r=w.getBoundingClientRect();w.classList.toggle('dn',r.top+bh/2<vh/2);w.classList.toggle('rt',r.left+bw/2>vw/2)}
+ var r=w.getBoundingClientRect();w.classList.toggle('dn',r.top+bh/2<vh/2);w.classList.toggle('rt',r.left+bw/2>vw/2);petFloat($('#petPanel'),r,bw,bh,vw,vh);petFloat($('#petSay'),r,bw,bh,vw,vh)}
+/* اللوحة والفقاعة تتحسب بالشاشة: ما تطلع برا الشاشة أبداً */
+function petFloat(el,r,bw,bh,vw,vh){if(!el||el.hidden)return;el.style.position='fixed';el.style.right='auto';el.style.width=el.style.width||'';var ew=Math.min(el.offsetWidth,vw-24),eh=el.offsetHeight;el.style.maxWidth=(vw-24)+'px';var x=Math.max(12,Math.min(vw-ew-12,r.left+bw/2-ew/2));el.style.left=x+'px';if(r.top+bh/2<vh/2){el.style.bottom='auto';el.style.top=Math.max(12,Math.min(vh-eh-12,r.bottom+6))+'px'}else{el.style.top='auto';el.style.bottom=Math.max(12,Math.min(vh-eh-12,vh-r.top+6))+'px'}}
 (function(){var st=null;
  document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('#petBtn');if(!b)return;var w=$('#petWrap'),r=w.getBoundingClientRect();st={x:e.clientX,y:e.clientY,l:r.left,t:r.top,id:e.pointerId,m:false}});
  document.addEventListener('pointermove',function(e){if(!st||e.pointerId!==st.id)return;var dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.m&&Math.hypot(dx,dy)<8)return;

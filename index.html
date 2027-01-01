@@ -1642,6 +1642,8 @@ var PETD=[
  {id:'stitch',n:'ستيتش',w:'الحب والفضول',only:['e4d640da-4b3d-42af-8c0d-746e48c97cc3','11e42c64-43d0-4d31-b39e-e9de18f5882e'],a:[.5,.04,.4,.5,.55]}
 ,
  {id:'gt3',n:'بورش GT3 RS',w:'السرعة والأناقة',only:'11e42c64-43d0-4d31-b39e-e9de18f5882e',sc:.5,a:[.42,.06,.42,.5,.5]}
+,
+ {id:'teddy',n:'دبدوب القلب',w:'الحب والدفء',a:[.5,.1,.42,.5,.58]}
 ];
 var PSTG=[{m:0,n:'صغير'},{m:100,n:'ناشط',t:'حقيبة'},{m:300,n:'مجتهد',t:'كتب'},{m:600,n:'متفوق',t:'قبعة التخرج'},{m:1000,n:'بطل',t:'ميدالية'},{m:1500,n:'أسطورة',t:'تاج ولمعة'}];
 var PSVG={
@@ -1670,6 +1672,9 @@ function petLines(){var o=[],t=S.tasks.filter(function(x){return !x.done})[0],dn
  o.push(t?'مهمتك الجاية: '+t.text:(S.tasks.length?'خلّصت كل مهامك، ما شاء الله عليك!':'ضيف مهمة وخلّينا نبدأ'));
  if(S.dream&&S.dream.title)o.push('تذكّر حلمك: '+S.dream.title+'. كمّل');
  o.push('سبحان الله وبحمده، سبحان الله العظيم');
+ o.push('أكمل أنت رائع 💪');
+ o.push('ما شاء الله عليك، استمر!');
+ o.push('خطوة صغيرة كل يوم تفرق كثير');
  if(S.tasks.length)o.push('أنجزت '+dn+' من '+S.tasks.length+' مهمة، كمّل');
  o.push('رفيقك '+(d?d.n:'')+' فخور فيك، كل دقيقة دراسة بتكبّرنا');
  return o}
@@ -3831,7 +3836,7 @@ document.addEventListener('click',function(e){
   else if(a==='tfinish')tfinish();
   else if(a==='tskip')tskip();
   else if(a==='filter'){filter=v;renderTasks()}
-  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;if(t.done)t.doneAt=Date.now();else delete t.doneAt;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));save();if(t.done){cPush().then(function(){return cReq('POST','rpc/task_award',{tid:v},null,false)}).then(function(r){if(!r)return;if(r.ok){toast('+10 نقاط، ما شاء الله');S.tp=r.tp;S.tpN=r.today;S.tpLog=S.tpLog||{};S.tpLog[dk()]=r.today;save()}else if(r.reason==='daily_limit')toast('أحسنت! النقاط للمهام الخمسة الأولى باليوم')}).catch(function(){})}checkAch();renderTasks()}}
+  else if(a==='toggle'){var t=S.tasks.filter(function(x){return x.id===v})[0];if(t){t.done=!t.done;if(t.done)t.doneAt=Date.now();else delete t.doneAt;S.doneCount=Math.max(0,S.doneCount+(t.done?1:-1));save();if(t.done){petJoy();petSay(['أحسنت! كمّل أنت رائع','ما شاء الله عليك، استمر!','صلّ على النبي ﷺ وكمّل'][Math.floor(Math.random()*3)],5000);cPush().then(function(){return cReq('POST','rpc/task_award',{tid:v},null,false)}).then(function(r){if(!r)return;if(r.ok){toast('+10 نقاط، ما شاء الله');S.tp=r.tp;S.tpN=r.today;S.tpLog=S.tpLog||{};S.tpLog[dk()]=r.today;save()}else if(r.reason==='daily_limit')toast('أحسنت! النقاط للمهام الخمسة الأولى باليوم')}).catch(function(){})}checkAch();renderTasks()}}
   else if(a==='del'){taskForget(S.tasks.filter(function(x){return x.id===v}));S.tasks=S.tasks.filter(function(x){return x.id!==v});save();renderTasks()}
   else if(a==='clearDone'){taskForget(S.tasks.filter(function(x){return x.done}));S.tasks=S.tasks.filter(function(x){return !x.done});save();renderTasks()}
   else if(a==='day'){selDay=+v;renderSched()}

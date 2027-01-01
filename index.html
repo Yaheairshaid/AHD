@@ -66,6 +66,13 @@ form.cmp{position:fixed;left:0;right:0;bottom:calc(var(--kb,0px) + var(--navh));
 #tRing[data-sk="bow"]{background:#fbcfe8;border-radius:40% 40% 45% 45%/50% 50% 40% 40%;padding:.9rem}
 #tRing[data-sk="bow"]::before{content:"🎀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
 #tRing[data-sk="bow"]::after{content:"🐱";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="bow"] .big{color:#fff}
+#tRing[data-sk="rose"] svg circle.tr{stroke:#fecdd3}#tRing[data-sk="rose"] svg circle.pr{stroke:#e11d48}#tRing[data-sk="rose"].run svg{filter:drop-shadow(0 0 10px #e11d48)}
+#tRing[data-sk="rose"]::before{content:"🌹";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="rose"]::after{content:"🌷";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+#tRing[data-sk="butterfly"] svg circle.tr{stroke:#ddd6fe}#tRing[data-sk="butterfly"] svg circle.pr{stroke:#a78bfa}#tRing[data-sk="butterfly"].run svg{filter:drop-shadow(0 0 10px #a78bfa)}
+#tRing[data-sk="butterfly"]::before{content:"🦋";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="butterfly"]::after{content:"🌸";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
 #tRing[data-sk="neon"] svg circle.tr{stroke:#0e7490}#tRing[data-sk="neon"] svg circle.pr{stroke:#22d3ee}#tRing[data-sk="neon"].run svg{filter:drop-shadow(0 0 10px #22d3ee)}
 #tRing[data-sk="stopwatch"] svg circle.tr{stroke:#475569}#tRing[data-sk="stopwatch"] svg circle.pr{stroke:#ef4444}#tRing[data-sk="stopwatch"].run svg{filter:drop-shadow(0 0 10px #ef4444)}
 #tRing[data-sk="stopwatch"]{background:#111827;border-radius:50%;padding:.6rem}
@@ -81,13 +88,20 @@ form.cmp{position:fixed;left:0;right:0;bottom:calc(var(--kb,0px) + var(--navh));
 #tRing[data-sk="mountain"] svg circle.tr{stroke:#cbd5e1}#tRing[data-sk="mountain"] svg circle.pr{stroke:#6366f1}#tRing[data-sk="mountain"].run svg{filter:drop-shadow(0 0 10px #6366f1)}
 #tRing[data-sk="mountain"]::before{content:"🏔️";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
 #tRing[data-sk="mountain"]::after{content:"🌲";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="lantern"] svg circle.tr{stroke:#fde68a}#tRing[data-sk="lantern"] svg circle.pr{stroke:#f59e0b}#tRing[data-sk="lantern"].run svg{filter:drop-shadow(0 0 10px #f59e0b)}
-#tRing[data-sk="lantern"]::before{content:"🏮";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="lantern"]::after{content:"🌙";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
 #tRing[data-sk="dino"] svg circle.tr{stroke:#bbf7d0}#tRing[data-sk="dino"] svg circle.pr{stroke:#22c55e}#tRing[data-sk="dino"].run svg{filter:drop-shadow(0 0 10px #22c55e)}
 #tRing[data-sk="dino"]::before{content:"🦕";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
 #tRing[data-sk="dino"]::after{content:"🌿";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-.tmskins{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}.tmskins[hidden]{display:none}
+#tRing[data-sk="rocket"] svg circle.tr{stroke:#e2e8f0}#tRing[data-sk="rocket"] svg circle.pr{stroke:#f97316}#tRing[data-sk="rocket"].run svg{filter:drop-shadow(0 0 10px #f97316)}
+#tRing[data-sk="rocket"]::before{content:"🚀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
+#tRing[data-sk="rocket"]::after{content:"⭐";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
+.tmpick{width:42px;height:42px;border-radius:50%;border:1px solid var(--surface2);background:var(--surface);font-size:1.4rem;line-height:1;cursor:pointer;color:var(--ink,inherit);align-self:center}.tmpick[hidden]{display:none}
+.tmpick-h{font-weight:700;margin:10px 0 6px;font-size:.95rem}
+.tmpick-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tmpick-o{border:2px solid var(--surface2);border-radius:14px;background:var(--surface);padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem}
+.tmpick-o[aria-pressed=true]{border-color:var(--primary)}
+.tmpick-o img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px}
+.tmpick-o .em{width:100%;aspect-ratio:1/1;display:grid;place-items:center;font-size:2rem;border-radius:10px;background:var(--surface2)}
+.tmskins[hidden]{display:none}
 </style>
 <title>عهد التوجيهي</title>
 <meta name="description" content="عهد التوجيهي: مؤقّت دراسة، مهام وملاحظات، مكتبة مصادر، ترتيب الطلاب وإنجازات، ورفيق يشجعك. مجاني لطلاب التوجيهي.">
@@ -623,12 +637,11 @@ nav.tabs .bar2{max-width:520px;margin:0 auto;background:color-mix(in srgb,var(--
       </div>
       <div class="card tmcard">
         <div class="phases" id="tPhases" aria-hidden="true"><span data-p="focus">تركيز</span><span data-p="short">راحة قصيرة</span><span data-p="long">راحة طويلة</span></div>
-        <div class="tmstage"><div class="ring tmring" id="tRing">
+        <div class="tmstage"><button class="tmpick" id="tPick" data-a="tpick" aria-label="اختيار شكل المؤقت" hidden>⋮</button><div class="ring tmring" id="tRing">
           <svg width="250" height="250" viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="52"/><circle class="pr" id="tArc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100" style="stroke-linecap:butt"/></svg>
           <div class="mid"><div class="big num" id="tTime" dir="ltr">25:00</div><div class="label" id="tSub"></div></div>
         </div></div>
         <div class="dots" id="tDots" aria-hidden="true"></div>
-        <div class="tmskins" id="tSkins" hidden></div>
         <p class="tmsg" id="tMsg"></p>
         <div class="tctl">
           <button class="rbtn" id="tSkip" data-a="tskip" aria-label="تخطي المرحلة"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM19 5v14"/></svg><span>تخطي</span></button>
@@ -1418,11 +1431,11 @@ var PRESETS=[[25,5,15,'كلاسيكي'],[50,10,20,'تركيز عميق'],[15,3,1
 var PL_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',PL_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 var TTL='عهد التوجيهي';
 function tPresetsHtml(){var p=S.pset;return PRESETS.map(function(x){return '<button class="chip" data-a="tpreset" data-v="'+x[0]+','+x[1]+','+x[2]+'" aria-pressed="'+(p.focus===x[0]&&p.short===x[1]&&p.long===x[2])+'">'+x[0]+' / '+x[1]+' · '+x[3]+'</button>'}).join('')}
-var TSKINS=[["ring", "الدائرة", "⭕"], ["pink", "وردي", "💗"], ["girl", "البنت", "👧"], ["hourglass", "الساعة الرملية", "⏳"], ["crown", "التاج", "👑"], ["bow", "الفيونكة", "🎀"], ["neon", "النيون", "💠"], ["stopwatch", "المنبّه", "⏱️"], ["space", "الفضاء", "🧑‍🚀"], ["car", "السباق", "🏎️"], ["mountain", "الجبل", "⛰️"], ["lantern", "الفانوس", "🏮"], ["dino", "الديناصور", "🦖"]];
+var TSKINS=[["ring", "الدائرة", "⭕", "a", null], ["pink", "وردي", "💗", "g", "girl_pink"], ["girl", "البنت", "👧", "g", "girl_portrait"], ["hourglass", "الساعة الرملية", "⏳", "g", "girl_hourglass"], ["crown", "التاج", "👑", "g", "girl_crown"], ["bow", "الفيونكة", "🎀", "g", "girl_bow"], ["rose", "الوردة", "🌹", "g", null], ["butterfly", "الفراشة", "🦋", "g", null], ["neon", "النيون", "💠", "b", "boy_neon"], ["stopwatch", "المنبّه", "⏱️", "b", "boy_stopwatch"], ["space", "الفضاء", "🧑‍🚀", "b", "boy_space"], ["car", "السباق", "🏎️", "b", "boy_car"], ["mountain", "الجبل", "⛰️", "b", "boy_mountain"], ["dino", "الديناصور", "🦖", "b", null], ["rocket", "الصاروخ", "🚀", "b", null]];
 /* الأشكال الجديدة للمالك فقط الحين. TSK_PUBLIC=true لما تقرر تنشرها للكل */
 var TSK_PUBLIC=false;
 function tskOk(id){return id==='ring'||TSK_PUBLIC||ANN.adm===true}
-function tmSkinBuild(){var box=$('#tSkins');if(!box)return;if(!box.children.length)box.innerHTML=TSKINS.map(function(k){return '<button class="tsk" type="button" data-a="tskin" data-v="'+k[0]+'" aria-label="شكل '+k[1]+'" aria-pressed="false">'+k[2]+'</button>'}).join('');if(!SOCME&&cLoad())socMeLoad().then(function(){tmSkinSync()}).catch(function(){})}
+function tmSkinBuild(){tmSkinSync()}
 var TMFX={base:0,last:0,n:0,lay:null};
 var TMFX_MAX=180,TMFX_EMO={};
 function tmFxLoad(){TMFX.day=dk();try{var o=JSON.parse(localStorage.getItem('ahd-tmfx')||'null');TMFX.base=(o&&o.d===TMFX.day&&o.v>0)?o.v:0}catch(e){TMFX.base=0}}
@@ -1465,9 +1478,11 @@ function tmFxDraw(){var lay=$('#tmFx'),v=$('#v-timer'),ring=$('#tRing');if(!lay|
   while(lay.children.length>n)lay.removeChild(lay.lastChild);
   for(var i=lay.children.length;i<n&&i<P.length;i++){var e=document.createElement('i');e.textContent=em;e.style.left=P[i][0]+'px';e.style.top=P[i][1]+'px';if(em==='🌹')e.style.setProperty('--tilt',(((i*37)%41)-20)+'deg');if(!fresh)e.className='fxi';lay.appendChild(e)}
 }
-function tmSkinSync(){var box=$('#tSkins');if(!box)return;var sk=tskOk(S.tskin||'ring')?(S.tskin||'ring'):'ring';$('#tRing').dataset.sk=sk;box.hidden=!(ANN.adm===true||TSK_PUBLIC);
-  box.querySelectorAll('.tsk').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===sk))});
-}
+function tmSkinSync(){var sk=tskOk(S.tskin||'ring')?(S.tskin||'ring'):'ring';var r=$('#tRing');if(r)r.dataset.sk=sk;var b=$('#tPick');if(b)b.hidden=!(ANN.adm===true||TSK_PUBLIC)}
+function tmPickOpen(){var cur=S.tskin||'ring';function one(k){var th=k[4]?'<img src="timer/'+k[4]+'.webp" alt="">':'<span class="em">'+k[2]+'</span>';return '<button type="button" class="tmpick-o" data-a="tskin" data-v="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'">'+th+'<span>'+k[1]+'</span></button>'}
+  var g=function(c){return TSKINS.filter(function(k){return k[3]===c}).map(one).join('')};
+  var html='<div class="tmpick-h">الأساسي</div><div class="tmpick-g">'+g('a')+'</div><div class="tmpick-h">للبنات</div><div class="tmpick-g">'+g('g')+'</div><div class="tmpick-h">للأولاد</div><div class="tmpick-g">'+g('b')+'</div>';
+  socSheet('اختر شكل المؤقت',html,'tmPickSheet')}
 function updateTimer(){
   var t=T(),isP=t.mode==='pomo',run=!!t.running,v=$('#v-timer');
   tmSkinSync();
@@ -3727,7 +3742,8 @@ oathset:function(){var cur=S.timerOath||'',v=prompt('اكتب الحلف (اخت
  bkcopy:function(){var tx=bkJson();try{navigator.clipboard.writeText(tx).then(function(){toast('تم النسخ، الصقه بمكان آمن')},function(){$('#bkTxt').value=tx;$('#bkTxt').select();toast('حدّد النص وانسخه')})}catch(e){$('#bkTxt').value=tx}},
  bkimp:function(){var tx=$('#bkTxt').value.trim(),f=$('#bkFile').files&&$('#bkFile').files[0];if(f){var r=new FileReader();r.onload=function(){bkImport(String(r.result))};r.readAsText(f)}else if(tx)bkImport(tx);else toast('الصق النص أو اختر ملف')},
  cmptray:function(v){var t=document.getElementById(v);if(t)t.hidden=!t.hidden},
- tskin:function(v){if(!tskOk(v))return;S.tskin=v;save();tmSkinSync();tmFxDraw()},
+ tskin:function(v){if(!tskOk(v))return;S.tskin=v;save();tmSkinSync();tmFxDraw();if(document.querySelector('#tmPickSheet'))tmPickOpen()},
+ tpick:function(){tmPickOpen()},
  setfont:function(v){S.font=v;save();applyFont();fontBox()}
 };
 var FORMS={

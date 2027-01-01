@@ -1641,7 +1641,7 @@ var PETD=[
  {id:'bear',n:'الدب',w:'القوة والدفء',a:[.5,.08,.4,.5,.62]},{id:'dolphin',n:'الدلفين',w:'الذكاء والمرح',a:[.27,.06,.28,.6,.5]},
  {id:'stitch',n:'ستيتش',w:'الحب والفضول',only:['e4d640da-4b3d-42af-8c0d-746e48c97cc3','11e42c64-43d0-4d31-b39e-e9de18f5882e'],a:[.5,.04,.4,.5,.55]}
 ,
- {id:'gt3',n:'بورش GT3 RS',w:'السرعة والأناقة',only:'11e42c64-43d0-4d31-b39e-e9de18f5882e',a:[.42,.06,.42,.5,.5]}
+ {id:'gt3',n:'بورش GT3 RS',w:'السرعة والأناقة',only:'11e42c64-43d0-4d31-b39e-e9de18f5882e',sc:.5,a:[.42,.06,.42,.5,.5]}
 ];
 var PSTG=[{m:0,n:'صغير'},{m:100,n:'ناشط',t:'حقيبة'},{m:300,n:'مجتهد',t:'كتب'},{m:600,n:'متفوق',t:'قبعة التخرج'},{m:1000,n:'بطل',t:'ميدالية'},{m:1500,n:'أسطورة',t:'تاج ولمعة'}];
 var PSVG={
@@ -1655,10 +1655,10 @@ function petOk(p){return !p.only||[].concat(p.only).indexOf(((cLoad()||{}).uid))
 function petD(id){return PETD.filter(function(p){return p.id===id&&petOk(p)})[0]}
 function petPts(){try{return ptsTotal()}catch(e){return 0}}
 function petLv(p){p=p==null?petPts():p;var k=0;PSTG.forEach(function(s,i){if(p>=s.m)k=i});return k}
-function petHtml(id,k,px,cls){var d=petD(id);if(!d)return '';var a=d.a,h='';
- if(k>=5)h+='<span class="ph" style="left:'+a[0]*100+'%;top:'+a[1]*100+'%;width:'+a[2]*100+'%">'+PSVG.crown+'</span>';
- else if(k>=3)h+='<span class="ph" style="left:'+a[0]*100+'%;top:'+a[1]*100+'%;width:'+a[2]*100*1.15+'%">'+PSVG.cap+'</span>';
- if(k>=4)h+='<span class="pm" style="left:'+a[3]*100+'%;top:'+a[4]*100+'%">'+PSVG.medal+'</span>';
+function petHtml(id,k,px,cls){var d=petD(id);if(!d)return '';var a=d.a,h='',sc=d.sc||1;
+ if(k>=5)h+='<span class="ph" style="left:'+a[0]*100+'%;top:'+a[1]*100+'%;width:'+a[2]*100*sc+'%">'+PSVG.crown+'</span>';
+ else if(k>=3)h+='<span class="ph" style="left:'+a[0]*100+'%;top:'+a[1]*100+'%;width:'+a[2]*100*1.15*sc+'%">'+PSVG.cap+'</span>';
+ if(k>=4)h+='<span class="pm" style="left:'+a[3]*100+'%;top:'+a[4]*100+'%;width:'+15*sc+'%">'+PSVG.medal+'</span>';
  if(k>=1)h+='<span class="pi" style="left:-6%">'+PSVG.bag+'</span>';
  if(k>=2)h+='<span class="pi" style="left:18%">'+PSVG.book+'</span>';
  if(k>=5)h+='<span class="pst" style="left:-4%;top:8%">'+PSVG.star+'</span><span class="pst" style="right:-2%;top:22%;animation-delay:.6s">'+PSVG.star+'</span><span class="pst" style="right:8%;top:-4%;animation-delay:1.2s">'+PSVG.star+'</span>';

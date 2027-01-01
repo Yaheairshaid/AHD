@@ -47,47 +47,58 @@
 form.cmp{position:fixed;left:0;right:0;bottom:calc(var(--kb,0px) + var(--navh));z-index:60;margin:0;padding:8px 12px;background:var(--bg,#161a22);box-sizing:border-box}
 #chList,#dmList{height:auto!important;flex:none!important;max-height:calc(100dvh - 210px)!important;padding-bottom:120px!important}
 
-/* أشكال المؤقت */
-#tRing[data-sk="pink"] svg circle.tr{stroke:#f9a8d4}#tRing[data-sk="pink"] svg circle.pr{stroke:#ec4899}#tRing[data-sk="pink"].run svg{filter:drop-shadow(0 0 10px #ec4899)}
-#tRing[data-sk="pink"]::before{content:"🎀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="pink"]::after{content:"💕";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="girl"] svg circle.tr{stroke:#e9d5ff}#tRing[data-sk="girl"] svg circle.pr{stroke:#c084fc}#tRing[data-sk="girl"].run svg{filter:drop-shadow(0 0 10px #c084fc)}
-#tRing[data-sk="girl"]{background:#2a1f3d;border-radius:24px;padding:.7rem 1rem .9rem}
-#tRing[data-sk="girl"]::before{content:"🎀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="girl"]::after{content:"🌸";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="girl"] .big{color:#fff}
-#tRing[data-sk="hourglass"] svg circle.tr{stroke:#fbcfe8}#tRing[data-sk="hourglass"] svg circle.pr{stroke:#f472b6}#tRing[data-sk="hourglass"].run svg{filter:drop-shadow(0 0 10px #f472b6)}
-#tRing[data-sk="hourglass"]::before{content:"🌸";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="hourglass"]::after{content:"🌸";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="crown"] svg circle.tr{stroke:#fbcfe8}#tRing[data-sk="crown"] svg circle.pr{stroke:#fb7185}#tRing[data-sk="crown"].run svg{filter:drop-shadow(0 0 10px #fb7185)}
-#tRing[data-sk="crown"]::before{content:"👑";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="crown"]::after{content:"🌼";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="bow"] svg circle.tr{stroke:#fdf2f8}#tRing[data-sk="bow"] svg circle.pr{stroke:#f9a8d4}#tRing[data-sk="bow"].run svg{filter:drop-shadow(0 0 10px #f9a8d4)}
-#tRing[data-sk="bow"]{background:#fbcfe8;border-radius:40% 40% 45% 45%/50% 50% 40% 40%;padding:.9rem}
-#tRing[data-sk="bow"]::before{content:"🎀";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="bow"]::after{content:"🐱";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="bow"] .big{color:#fff}
+/* أشكال المؤقت: التصميم الأصلي بالصورة، والرقم الحي فوقه */
+#tRing[data-sk="pink"] svg{display:none}#tRing[data-sk="girl"] svg{display:none}#tRing[data-sk="hourglass"] svg{display:none}#tRing[data-sk="crown"] svg{display:none}#tRing[data-sk="bow"] svg{display:none}#tRing[data-sk="neon"] svg{display:none}#tRing[data-sk="stopwatch"] svg{display:none}#tRing[data-sk="space"] svg{display:none}#tRing[data-sk="car"] svg{display:none}#tRing[data-sk="mountain"] svg{display:none}
+#tRing[data-sk="pink"]{aspect-ratio:1.12;width:min(86vw,300px);height:auto;background:url(timer/face_pink.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="pink"] .mid{z-index:3;position:absolute;left:50.7%;top:71.7%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="pink"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="pink"] .big,#tRing[data-sk="pink"] .label{color:#fff}
+#tRing[data-sk="girl"]{aspect-ratio:1.131;width:min(86vw,300px);height:auto;background:url(timer/face_girl.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="girl"] .mid{z-index:3;position:absolute;left:51.1%;top:86.7%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="girl"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="girl"] svg{display:none}
+#tRing[data-sk="girl"] .big,#tRing[data-sk="girl"] .label{color:#fff}
+#tRing[data-sk="hourglass"]{aspect-ratio:1.393;width:min(86vw,300px);height:auto;background:url(timer/face_hourglass.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="hourglass"] .mid{z-index:3;position:absolute;left:71.8%;top:68.0%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="hourglass"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="hourglass"] svg{display:none}
+#tRing[data-sk="hourglass"] .big,#tRing[data-sk="hourglass"] .label{color:#fff}
+#tRing[data-sk="crown"]{aspect-ratio:1.127;width:min(86vw,300px);height:auto;background:url(timer/face_crown.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="crown"] .mid{z-index:3;position:absolute;left:50.4%;top:70.5%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="crown"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="crown"] .big,#tRing[data-sk="crown"] .label{color:#fff}
+#tRing[data-sk="bow"]{aspect-ratio:1.124;width:min(86vw,300px);height:auto;background:url(timer/face_bow.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="bow"] .mid{z-index:3;position:absolute;left:50.5%;top:72.1%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="bow"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="bow"] .big,#tRing[data-sk="bow"] .label{color:#1f1b2e}
+#tRing[data-sk="neon"]{aspect-ratio:1.176;width:min(86vw,300px);height:auto;background:url(timer/face_neon.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="neon"] .mid{z-index:3;position:absolute;left:50.7%;top:69.7%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="neon"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="neon"] .big,#tRing[data-sk="neon"] .label{color:#fff}
+#tRing[data-sk="stopwatch"]{aspect-ratio:1.188;width:min(86vw,300px);height:auto;background:url(timer/face_stopwatch.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="stopwatch"] .mid{z-index:3;position:absolute;left:54.6%;top:69.7%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="stopwatch"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="stopwatch"] .big,#tRing[data-sk="stopwatch"] .label{color:#fff}
+#tRing[data-sk="space"]{aspect-ratio:1.479;width:min(86vw,300px);height:auto;background:url(timer/face_space.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="space"] .mid{z-index:3;position:absolute;left:59.2%;top:86.3%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="space"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="space"] svg{display:none}
+#tRing[data-sk="space"] .big,#tRing[data-sk="space"] .label{color:#fff}
+#tRing[data-sk="car"]{aspect-ratio:1.184;width:min(86vw,300px);height:auto;background:url(timer/face_car.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="car"] .mid{z-index:3;position:absolute;left:50.4%;top:86.4%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="car"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="car"] svg{display:none}
+#tRing[data-sk="car"] .big,#tRing[data-sk="car"] .label{color:#fff}
+#tRing[data-sk="mountain"]{aspect-ratio:1.18;width:min(86vw,300px);height:auto;background:url(timer/face_mountain.webp) center/100% 100% no-repeat;padding:0;border:0;box-shadow:none}
+#tRing[data-sk="mountain"] .mid{z-index:3;position:absolute;left:49.6%;top:70.7%;transform:translate(-50%,-50%);width:max-content}
+#tRing[data-sk="mountain"] svg{position:absolute;inset:8%;width:84%;height:84%}
+#tRing[data-sk="mountain"] .big,#tRing[data-sk="mountain"] .label{color:#fff}
 #tRing[data-sk="rose"] svg circle.tr{stroke:#fecdd3}#tRing[data-sk="rose"] svg circle.pr{stroke:#e11d48}#tRing[data-sk="rose"].run svg{filter:drop-shadow(0 0 10px #e11d48)}
 #tRing[data-sk="rose"]::before{content:"🌹";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
 #tRing[data-sk="rose"]::after{content:"🌷";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
 #tRing[data-sk="butterfly"] svg circle.tr{stroke:#ddd6fe}#tRing[data-sk="butterfly"] svg circle.pr{stroke:#a78bfa}#tRing[data-sk="butterfly"].run svg{filter:drop-shadow(0 0 10px #a78bfa)}
 #tRing[data-sk="butterfly"]::before{content:"🦋";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
 #tRing[data-sk="butterfly"]::after{content:"🌸";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="neon"] svg circle.tr{stroke:#0e7490}#tRing[data-sk="neon"] svg circle.pr{stroke:#22d3ee}#tRing[data-sk="neon"].run svg{filter:drop-shadow(0 0 10px #22d3ee)}
-#tRing[data-sk="stopwatch"] svg circle.tr{stroke:#475569}#tRing[data-sk="stopwatch"] svg circle.pr{stroke:#ef4444}#tRing[data-sk="stopwatch"].run svg{filter:drop-shadow(0 0 10px #ef4444)}
-#tRing[data-sk="stopwatch"]{background:#111827;border-radius:50%;padding:.6rem}
-#tRing[data-sk="stopwatch"]::before{content:"⏱️";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="stopwatch"] .big{color:#fff}
-#tRing[data-sk="space"] svg circle.tr{stroke:#334155}#tRing[data-sk="space"] svg circle.pr{stroke:#60a5fa}#tRing[data-sk="space"].run svg{filter:drop-shadow(0 0 10px #60a5fa)}
-#tRing[data-sk="space"]::before{content:"🪐";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="space"]::after{content:"🌙";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
-#tRing[data-sk="car"] svg circle.tr{stroke:#1e3a8a}#tRing[data-sk="car"] svg circle.pr{stroke:#38bdf8}#tRing[data-sk="car"].run svg{filter:drop-shadow(0 0 10px #38bdf8)}
-#tRing[data-sk="car"]{background:#0b1220;border:2px solid #38bdf8;border-radius:22px;padding:.8rem 1rem 1rem}
-#tRing[data-sk="car"]::before{content:"🏎️";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="car"] .big{color:#fff}
-#tRing[data-sk="mountain"] svg circle.tr{stroke:#cbd5e1}#tRing[data-sk="mountain"] svg circle.pr{stroke:#6366f1}#tRing[data-sk="mountain"].run svg{filter:drop-shadow(0 0 10px #6366f1)}
-#tRing[data-sk="mountain"]::before{content:"🏔️";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
-#tRing[data-sk="mountain"]::after{content:"🌲";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}
 #tRing[data-sk="dino"] svg circle.tr{stroke:#bbf7d0}#tRing[data-sk="dino"] svg circle.pr{stroke:#22c55e}#tRing[data-sk="dino"].run svg{filter:drop-shadow(0 0 10px #22c55e)}
 #tRing[data-sk="dino"]::before{content:"🦕";position:absolute;top:-10%;left:50%;transform:translateX(-50%);font-size:1.7rem;pointer-events:none;z-index:2}
 #tRing[data-sk="dino"]::after{content:"🌿";position:absolute;bottom:-8%;left:50%;transform:translateX(-50%);font-size:1.5rem;pointer-events:none;z-index:2}

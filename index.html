@@ -1637,26 +1637,12 @@ art:function(u){return glow(u,130,130,170,'#6366f1',.3)+'<defs>'+rad(u+'mn',[[0,
   spark(40,48,9,'#fff',0)+spark(182,36,6,'#7dd3fc',.8)+spark(196,112,10,'#a5f3fc',1.5)+spark(292,146,6,'#fff',2.2)+spark(20,150,4,'#fff',1.1)+C(154,66,2,'#fff',' class="fk-tw"')+C(230,142,2.500,'#fff',' class="fk-tw"')+C(300,176,1.800,'#fff')+C(150,22,1.600,'#fff')+C(100,34,1.800,'#fff')},
 upd:function(el,p){setBar(el,p)}};
 
-/* ---------- السباق ---------- */
-F.car={a:'#38bdf8',ink:'#04263f',glow:'#0ea5e9',x:160,y:236,
-art:function(u){
-  function wheel(x){var s='',i;for(i=0;i<5;i++)s+=P('M0 0L0-16',null,S('#cbd5e1',4.500)+' transform="rotate('+(i*72)+')"');
-    return G(T(x,148),C(0,0,29,'#05070d')+C(0,0,25,'#111827',S('#38bdf8',1.4)+' stroke-opacity=".5"')+C(0,0,18,'#1f2937',S('#94a3b8',2.500))+G(' class="fk-mv fk-roll"',C(0,0,18,'none')+s)+C(0,0,5,'#38bdf8'))}
-  var body='M20 142C18 122 26 112 46 108L92 100C118 72 148 60 184 62 214 64 234 82 252 98L280 106C300 112 308 124 308 138L306 146C304 152 298 152 292 152L270 152A36 36 0 0 0 198 152L122 152A36 36 0 0 0 50 152L30 150C23 149 21 147 20 142Z';
-  return glow(u,160,112,170,'#0ea5e9',.25)+'<defs>'+grad(u+'b',[[0,'#52627f'],[.45,'#1c2740'],[1,'#0a0f1d']])+grad(u+'gl',[[0,'#7dd3fc',.85],[1,'#0b1a33',.95]],0,0,.6,1)+grad(u+'bm',[[0,'#e0f7ff',.75],[1,'#38bdf8',0]],0,0,1,0)+grad(u+'pn',[[0,'#0d2142'],[1,'#060c1c']])+'</defs>'+
-  E(164,178,146,9,'#000',' opacity=".45"')+
-  P('M16 181H312',null,S('#38bdf8',2)+' opacity=".5"')+'<line class="fk-mv fk-road" x1="8" y1="189" x2="312" y2="189" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="26 18" opacity=".35"/>'+
-  G(' class="fk-mv fk-hum"',
-    P('M28 112L16 90 54 92 50 106Z','#111a2e',S('#38bdf8',1.2)+' stroke-opacity=".6"')+
-    P(body,'url(#'+u+'b)',S('#7dd3fc',1.4)+' stroke-opacity=".55"')+
-    P('M104 99C126 78 148 70 182 71 208 73 224 86 238 99Z','url(#'+u+'gl)',S('#0b1220',3))+P('M170 71L164 99',null,S('#0b1220',5))+P('M118 94Q134 78 156 74',null,S('#fff',3)+' opacity=".5"')+
-    P('M34 120C90 108 200 106 296 118',null,S('#fff',2)+' opacity=".3"')+P('M126 140H194',null,S('#38bdf8',3.500))+P('M206 110C196 122 192 132 192 142M116 108C112 122 112 134 116 142',null,S('#05070d',2))+R(142,114,18,4,2,'#94a3b8')+
-    P('M272 111L302 119 298 126 276 121Z','#e0f7ff')+P('M22 122L40 118 40 126 22 130Z','#f43f5e')+P('M280 138H304',null,S('#05070d',6)))+
-  wheel(86)+wheel(234)+
-  G(' class="fk-r"',P('M300 118L320 104V140L300 124Z','url(#'+u+'bm)')+C(292,118,14,'#7dd3fc',' opacity=".35" class="fk-tw"')+P('M2 118H14M0 132H12M4 146H18',null,S('#7dd3fc',2.500)+' opacity=".5"'))+
-  P('M42 200H278L298 220V278L278 298H42L22 278V220Z','url(#'+u+'pn)',S('#38bdf8',2.500))+P('M50 207H270L290 226V272L270 291H50L30 272V226Z',null,S('#38bdf8',1)+' stroke-opacity=".3"')+
-  P('M42 200H96M224 298H278',null,S('#a5f3fc',4))+bar(u,90,278,140,'#a5f3fc','#2563eb')+
-  spark(48,44,7,'#fff',.2)+spark(262,36,9,'#7dd3fc',1.1)+spark(140,26,5,'#fff',1.9)},
+/* ---------- السباق: صورة حقيقية للبورش ---------- */
+F.car={a:'#a3d977',ink:'#17290a',glow:'#65a30d',x:160,y:247,
+art:function(u){function lamp(x,y,r){return C(x,y,r,'url(#'+u+'hl)',' class="fk-r fk-tw"')}
+  return '<defs><clipPath id="'+u+'c"><rect x="2" y="2" width="316" height="316" rx="26"/></clipPath>'+grad(u+'sh',[[0,'#0b0a14',0],[.52,'#0b0a14',0],[.74,'#0b0a14',.78],[1,'#0b0a14',.96]])+rad(u+'hl',[[0,'#ffffff',.95],[.3,'#dff4ff',.55],[1,'#bfe9ff',0]])+'</defs>'+
+  '<g clip-path="url(#'+u+'c)"><image href="timer/car.webp" x="0" y="0" width="320" height="320" preserveAspectRatio="xMidYMid slice"/>'+R(0,0,320,320,0,'url(#'+u+'sh)')+lamp(185,125,20)+lamp(277,121,15)+'</g>'+
+  R(2,2,316,316,26,'none',S('#a3d977',2)+' stroke-opacity=".55"')+bar(u,90,290,140,'#d9f99d','#65a30d')},
 upd:function(el,p){setBar(el,p)}};
 
 /* ---------- الجبل ---------- */

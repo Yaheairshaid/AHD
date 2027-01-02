@@ -113,7 +113,12 @@ form.cmp{position:fixed;left:0;right:0;bottom:calc(var(--kb,0px) + var(--navh));
 #tRing:not([data-sk="ring"]) .tfin{display:block}
 #v-timer:not([data-sk="ring"]) .tctl [data-a="tfinish"]{display:none}
 #tRing .sand{width:7px;height:7px;border-radius:50%;background:#f9a8d4;box-shadow:0 0 8px #f472b6;left:32%;top:48%;animation:sandfall 2s linear infinite}
-#tRing[data-sk="hourglass"] .tfx::before{content:"";position:absolute;left:32%;top:48%;width:3px;height:16%;transform:translateX(-50%);background:linear-gradient(#f9a8d4,#f472b6aa);border-radius:2px;animation:stream 1.2s ease-in-out infinite}
+#tRing[data-sk="hourglass"] svg.hg{display:block;position:absolute;left:13%;top:8%;width:38%;height:87%;inset:auto;overflow:visible}
+#tRing .hgt,#tRing .hgb{fill:#f472b6;transform-box:fill-box;transform-origin:bottom;transition:transform .9s linear}
+#tRing .hgt{transform:scaleY(calc(1 - var(--p,0)))}
+#tRing .hgb{transform:scaleY(var(--p,0))}
+#tRing .hgs{fill:#f9a8d4;opacity:0}
+#tRing.run[data-sk="hourglass"] .hgs{opacity:1;animation:stream 1s ease-in-out infinite}
 @keyframes stream{0%,100%{opacity:.55}50%{opacity:1}}
 #tRing .sand:nth-child(2){animation-delay:.35s}#tRing .sand:nth-child(3){animation-delay:.7s}#tRing .sand:nth-child(4){animation-delay:1.05s}#tRing .sand:nth-child(5){animation-delay:1.4s}#tRing .sand:nth-child(6){animation-delay:1.75s}
 @keyframes sandfall{0%{transform:translate(-50%,0);opacity:0}10%{opacity:1}100%{transform:translate(-50%,120px);opacity:0}}
@@ -1557,7 +1562,7 @@ function tmFxDraw(){var lay=$('#tmFx'),v=$('#v-timer'),ring=$('#tRing');if(!lay|
   while(lay.children.length>n)lay.removeChild(lay.lastChild);
   for(var i=lay.children.length;i<n&&i<P.length;i++){var e=document.createElement('i');e.textContent=em;e.style.left=P[i][0]+'px';e.style.top=P[i][1]+'px';if(em==='🌹')e.style.setProperty('--tilt',(((i*37)%41)-20)+'deg');if(!fresh)e.className='fxi';lay.appendChild(e)}
 }
-var TFX={"hourglass": "<i class=\"sand\"></i><i class=\"sand\"></i><i class=\"sand\"></i><i class=\"sand\"></i><i class=\"sand\"></i><i class=\"sand\"></i>", "girl": "<i class=\"eye l\"></i><i class=\"eye r\"></i><i class=\"heart\">💗</i><i class=\"heart\">💖</i><i class=\"heart\">💕</i>", "car": "<i class=\"hl\" style=\"left:17%;top:37%\"></i><i class=\"hl b\" style=\"left:45.5%;top:38%\"></i>", "space": "<i class=\"hand\">👋</i>"};
+var TFX={"hourglass": "<svg class='hg' viewBox='0 0 100 200' preserveAspectRatio='xMidYMid meet' aria-hidden='true' style='position:absolute;left:13%;top:8%;width:38%;height:87%;display:block;overflow:visible;transform:none'><defs><clipPath id='hgT'><path d='M18 10H82C82 55 56 78 54 100C44 78 18 55 18 10Z'/></clipPath><clipPath id='hgB'><path d='M54 100C56 122 82 145 82 190H18C18 145 44 122 46 100Z'/></clipPath></defs><path d='M18 10H82C82 55 56 78 54 100C56 122 82 145 82 190H18C18 145 44 122 46 100C44 78 18 55 18 10Z' fill='#1d1838'/><g clip-path='url(#hgT)'><rect class='hgt' x='0' y='10' width='100' height='90'/></g><g clip-path='url(#hgB)'><rect class='hgb' x='0' y='100' width='100' height='90'/></g><path d='M18 10H82C82 55 56 78 54 100C56 122 82 145 82 190H18C18 145 44 122 46 100C44 78 18 55 18 10Z' fill='none' stroke='#e9d5ff' stroke-opacity='.75' stroke-width='2'/><rect x='10' y='2' width='80' height='8' rx='3' fill='#c9a6e4'/><rect x='10' y='190' width='80' height='9' rx='3' fill='#c9a6e4'/><rect class='hgs' x='48.6' y='100' width='2.8' height='46' rx='1.4'/></svg>", "girl": "<i class=\"eye l\"></i><i class=\"eye r\"></i><i class=\"heart\">💗</i><i class=\"heart\">💖</i><i class=\"heart\">💕</i>", "car": "<i class=\"hl\" style=\"left:17%;top:37%\"></i><i class=\"hl b\" style=\"left:45.5%;top:38%\"></i>", "space": "<i class=\"hand\">👋</i>"};
 function tmSkinSync(){var sk=tskOk(S.tskin||'ring')?(S.tskin||'ring'):'ring';var r=$('#tRing');if(r){r.dataset.sk=sk;if(r.dataset.fx!==sk){r.dataset.fx=sk;var o=r.querySelector('.tfx');if(!o){o=document.createElement('div');o.className='tfx';r.insertBefore(o,r.firstChild)}o.innerHTML=TFX[sk]||''}var fb=r.querySelector('.tfin');if(!fb){fb=document.createElement('button');fb.className='tfin';fb.type='button';fb.setAttribute('data-a','tfinish');fb.setAttribute('aria-label','إنهاء وحفظ');fb.textContent='✓ إنهاء';r.appendChild(fb)}}var vt=$('#v-timer');if(vt)vt.dataset.sk=sk;var b=$('#tPick');if(b)b.hidden=!(ANN.adm===true||TSK_PUBLIC)}
 function tmPickOpen(){var cur=S.tskin||'ring';function one(k){var th=k[4]?'<img src="timer/'+k[4]+'.webp" alt="">':'<span class="em">'+k[2]+'</span>';return '<button type="button" class="tmpick-o" data-a="tskin" data-v="'+k[0]+'" aria-pressed="'+(k[0]===cur)+'">'+th+'<span>'+k[1]+'</span></button>'}
   var g=function(c){return TSKINS.filter(function(k){return k[3]===c}).map(one).join('')};
@@ -1571,6 +1576,7 @@ function updateTimer(){
   var el=elapsed(),len=phaseLen();
   if(isP)$('#tTime').textContent=mmss(len-el);else{var s=Math.floor(el);$('#tTime').textContent=(s>=3600?pad(Math.floor(s/3600))+':':'')+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
   var arcV=(isP?Math.min(100,el/len*100):((el%3600)/3600*100));$('#tArc').setAttribute('stroke-dasharray',(arcV>0.2?arcV:0).toFixed(1)+' 100');
+  $('#tRing').style.setProperty('--p',(Math.max(0,Math.min(100,arcV))/100).toFixed(4));
   $('#tRing').classList.toggle('run',run);
   $('#tSub').textContent=isP?(t.phase==='focus'?'جلسة '+((S.pomos%4)+1)+' من 4':(t.phase==='short'?'راحة قصيرة':'راحة طويلة')):'بدون حد';
   var done=S.pomos%4,cyc=(t.phase==='long'&&S.pomos>0&&done===0)?4:done;
